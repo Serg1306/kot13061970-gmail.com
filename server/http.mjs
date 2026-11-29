@@ -1,6 +1,7 @@
 // HTTP-мелочи без фреймворков: ошибки, JSON, тело запроса, cookie, статика, лимиты.
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 
 export class HttpError extends Error {
   constructor(status, code, extra = {}) {
@@ -151,6 +152,17 @@ export function safeJoin(root, urlPath) {
   return full === base || full.startsWith(base + path.sep) ? full : null;
 }
 
+const GZIP_EXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.webmanifest', '.svg', '.xml', '.txt']);
+const gzCache = new Map();
+function gzipCached(file, st) {
+  const key = `${st.size}-${Math.floor(st.mtimeMs)}`;
+  const hit = gzCache.get(file);
+  if (hit && hit.key === key) return hit.buf;
+  const buf = zlib.gzipSync(fs.readFileSync(file), { level: 9 });
+  gzCache.set(file, { key, buf });
+  return buf;
+}
+
 // Отдача файла: ETag, 304, Range (нужен Safari для видео), HEAD.
 export function serveFile(req, res, file, cacheControl) {
   let st;
@@ -163,6 +175,24 @@ export function serveFile(req, res, file, cacheControl) {
     'content-type': type, 'cache-control': cacheControl, etag,
     'last-modified': st.mtime.toUTCString(), 'accept-ranges': 'bytes',
   };
+  // Сжатие текста (html, css, js, json, svg): главная весит ~600 КБ, со сжатием ~170 КБ.
+  if (GZIP_EXT.has(path.extname(file).toLowerCase()) && st.size > 1024 && !req.headers.range
+      && /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) {
+    headers.etag = etag.replace('W/"', 'W/"gz-');
+    headers.vary = 'Accept-Encoding';
+    if (req.headers['if-none-match'] === headers.etag) { res.writeHead(304, headers); res.end(); return true; }
+    let gz;
+    try { gz = gzipCached(file, st); } catch { gz = null; }
+    if (gz) {
+      headers['content-encoding'] = 'gzip';
+      headers['content-length'] = gz.length;
+      delete headers['accept-ranges'];
+      res.writeHead(200, headers);
+      res.end(req.method === 'HEAD' ? undefined : gz);
+      return true;
+    }
+    headers.etag = etag;
+  }
   if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); res.end(); return true; }
   let start = 0, end = st.size - 1, status = 200;
   const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
