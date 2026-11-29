@@ -138,7 +138,41 @@ test('разбор по дате рождения без входа: почта 
   assert.equal(rep.body.report.birth, PAIR.a);
   await new Promise(res => setTimeout(res, 50));
   const mail = srv.app.mailer.outbox.find(m => m.kind === 'report' && m.to === 'g@example.ru');
-  assert.ok(mail && mail.url.includes(`report=${invId}`) && mail.url.includes(`key=${key}`));
+  assert.ok(mail && mail.url.endsWith(`/razbor/${invId}/${key}`));
+  assert.equal(rep.body.page, `/razbor/${invId}/${key}`);
+  // Постоянная страница разбора: открывается без входа, скачивается файлом, чужой ключ — 404.
+  const page = await fetch(srv.base + rep.body.page);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('cache-control'), /no-store/);
+  const html = await page.text();
+  assert.match(html, /Разбор по дате рождения/);
+  assert.match(html, /Скачать PDF/);
+  assert.match(html, /noindex/);
+  assert.ok(html.length > 20000);
+  const file = await fetch(srv.base + rep.body.page + '?download=1');
+  assert.match(file.headers.get('content-disposition'), /attachment; filename="razbor-/);
+  assert.doesNotMatch(await file.text(), /<script/);
+  assert.equal((await fetch(`${srv.base}/razbor/${invId}/wrong-key-wrong-key-xx`)).status, 404);
+  assert.equal((await fetch(`${srv.base}/razbor/${invId}`)).status, 404);
+});
+
+test('страница разбора до оплаты говорит, что оплата обрабатывается; купленный после входа разбор тоже получает ссылку', async () => {
+  const g = srv.client();
+  const r = await g.post('/api/pay/guest', { product: 'pair_report', pair: PAIR, email: 'w@example.ru' });
+  const wait = await fetch(`${srv.base}/razbor/${r.body.invId}/${r.body.key}`);
+  assert.equal(wait.status, 202);
+  assert.match(await wait.text(), /Оплата обрабатывается/);
+  await notify(notification(r.body.invId, 9900));
+  const html = await (await fetch(`${srv.base}/razbor/${r.body.invId}/${r.body.key}`)).text();
+  assert.match(html, /Полный разбор пары/);
+  assert.match(html, /93%/);
+  const a = await srv.user('page@example.ru');
+  const inv = (await a.post('/api/pay', { product: 'birth_report', birth: PAIR.b })).body.invId;
+  await notify(notification(inv, 9900));
+  const rep = await a.get('/api/report?inv=' + inv);
+  assert.match(rep.body.page, new RegExp(`^/razbor/${inv}/[\\w-]{20,}$`));
+  assert.equal((await a.get('/api/report?inv=' + inv)).body.page, rep.body.page);
+  assert.equal((await fetch(srv.base + rep.body.page)).status, 200);
 });
 
 test('полный разбор пары без входа: обе даты обязательны, доступ по ключу после оплаты', async () => {

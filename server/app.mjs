@@ -1,5 +1,6 @@
 // Сборка приложения: база, почта, push, маршруты API, статика сайта и загрузок.
 import { pairPage, pairSlug, parsePairSlug } from './para.mjs';
+import { findReportOrder, reportPage, ensureReportKey, reportPath } from './reportPage.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -149,6 +150,25 @@ export function createApp(env = process.env, { log = console } = {}) {
     }
     // Скрытые файлы и папки (.env, .git) не отдаются никогда.
     if (p.split('/').some(seg => seg.startsWith('.'))) return sendText(res, 404, 'Not found');
+    // Купленный разбор по постоянной ссылке: /razbor/<заказ>/<ключ> (?download=1 — файлом). Вход не нужен.
+    if (p.startsWith('/razbor/')) {
+      const [inv, key] = p.slice('/razbor/'.length).split('/').map(x => { try { return decodeURIComponent(x || ''); } catch { return ''; } });
+      const order = findReportOrder(db, inv, key);
+      if (!order) return sendText(res, 404, 'Not found');
+      const noStore = { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' };
+      if (order.status !== 'paid' && order.status !== 'new') return sendText(res, 404, 'Not found');
+      if (order.status !== 'paid') {
+        const wait = Buffer.from('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="5"><title>Оплата обрабатывается</title><body style="font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 18px"><h1>Оплата обрабатывается</h1><p>Как только банк подтвердит оплату, разбор появится на этой странице. Она обновляется сама.</p></body>');
+        res.writeHead(202, { 'content-type': 'text/html; charset=utf-8', 'content-length': wait.length, ...noStore });
+        return res.end(req.method === 'HEAD' ? undefined : wait);
+      }
+      const download = url.searchParams.get('download') === '1';
+      const html = Buffer.from(reportPage(order, { base: config.publicUrl || `${isHttps(req, config.publicUrl) ? 'https' : 'http'}://${host}`, download }));
+      const head = { 'content-type': 'text/html; charset=utf-8', 'content-length': html.length, ...noStore };
+      if (download) head['content-disposition'] = `attachment; filename="razbor-${String(order.inv_id).replace(/[^\w-]/g, '')}.html"`;
+      res.writeHead(200, head);
+      return res.end(req.method === 'HEAD' ? undefined : html);
+    }
     // Разбор пары: /para/24-03-1992-i-17-02-1988 (форма без скрипта приходит на /para/?a=…&b=…).
     if (p === '/para' || p.startsWith('/para/')) {
       const slug = p.replace(/^\/para\/?/, '').replace(/\/$/, '');

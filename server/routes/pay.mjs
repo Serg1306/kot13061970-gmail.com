@@ -9,6 +9,7 @@ import { DAY, addEvent, walletOf } from '../model.mjs';
 import { birthReport } from '../birthReport.mjs';
 import { pairReport, validBirth } from '../pairReport.mjs';
 import crypto from 'node:crypto';
+import { ensureReportKey, reportPath } from '../reportPage.mjs';
 
 const PAID_TEXT = {
   ru: t => `Оплата получена: ${t}. Спасибо!`,
@@ -46,7 +47,7 @@ export function creditOrder(db, invId) {
 
 // Разбор, купленный без входа: ссылка с ключом приходит на почту из окна оплаты (на неё же банк шлёт чек).
 export function guestReportUrl(base, order) {
-  return `${String(base || '').replace(/\/$/, '')}/?report=${encodeURIComponent(order.inv_id)}&key=${encodeURIComponent(order.guest_key)}`;
+  return `${String(base || '').replace(/\/$/, '')}${reportPath(order)}`;
 }
 export async function mailGuestReport(app, invId) {
   const o = app.db.get('SELECT * FROM orders WHERE inv_id = ?', invId);
@@ -233,8 +234,8 @@ export default function payRoutes(route) {
     if (!ok || !o.pair_a || (o.product === 'pair_report' && !o.pair_b)) fail(404, 'not_found');
     if (o.status !== 'paid') fail(402, 'not_paid');
     return o.product === 'pair_report'
-      ? { invId: o.inv_id, kind: 'pair', report: pairReport(o.pair_a, o.pair_b) }
-      : { invId: o.inv_id, kind: 'birth', report: birthReport(o.pair_a) };
+      ? { invId: o.inv_id, kind: 'pair', page: reportPath(o), report: pairReport(o.pair_a, o.pair_b) }
+      : { invId: o.inv_id, kind: 'birth', page: reportPath(o), report: birthReport(o.pair_a) };
   }, { auth: 'none' });
 
   // Купленные разборы (для профиля) и сам разбор: только по оплаченному заказу этого пользователя.
@@ -250,7 +251,8 @@ export default function payRoutes(route) {
     if (!o || !o.pair_a) fail(404, 'not_found');
     if (o.status !== 'paid') fail(402, 'not_paid');
     const kind = KIND[o.product];
-    return { invId: o.inv_id, kind, report: kind === 'birth' ? birthReport(o.pair_a) : pairReport(o.pair_a, o.pair_b) };
+    const page = reportPath({ inv_id: o.inv_id, guest_key: ensureReportKey(app.db, o) });
+    return { invId: o.inv_id, kind, page, report: kind === 'birth' ? birthReport(o.pair_a) : pairReport(o.pair_a, o.pair_b) };
   }, { auth: 'user' });
 
   // Уведомление Т-Кассы об изменении платежа (NotificationURL). Ответ — строка OK, иначе Т-Касса повторит.
