@@ -9,7 +9,7 @@
   function write(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
 
   function startMetrika(id) {
-    if (window.__lvcYm) return; window.__lvcYm = 1;
+    if (window.__lvcYm) return; window.__lvcYm = 1; window.__lvcYmId = +id;
     window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
     window.ym.l = Date.now();
     var sc = document.createElement('script'); sc.async = true; sc.src = 'https://mc.yandex.ru/metrika/tag.js';
@@ -55,6 +55,25 @@
     if (ok === 'all') startMetrika(id);
     else if (!ok) banner(id);
   }
+
+  // Источник первого визита (как на главной): метки utm_* или внешний сайт, с которого пришли. Хранится в lvc.src
+  // и уходит на сервер при регистрации. Свои ссылки меток не несут, чтобы не сбивать источники в Метрике.
+  try {
+    if (!localStorage.getItem('lvc.src')) {
+      var q = new URLSearchParams(location.search), us = q.get('utm_source');
+      var ref = document.referrer && document.referrer.indexOf(location.origin) !== 0 ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+      if (us || ref) localStorage.setItem('lvc.src', JSON.stringify(us ? { s: us, m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' } : { s: ref, m: 'referral' }));
+    }
+  } catch (e) {}
+
+  // Переходы по своим ссылкам размечаются целью Метрики: <a data-goal="seo_cta" data-from="chisla-4-1">.
+  // Параметр визита internal_click виден в Метрике и без настройки цели.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-goal]') : null; if (!a || !window.ym || !window.__lvcYmId) return;
+    var from = a.getAttribute('data-from') || location.pathname;
+    window.ym(window.__lvcYmId, 'reachGoal', a.getAttribute('data-goal'), { from: from });
+    window.ym(window.__lvcYmId, 'params', { internal_click: { [a.getAttribute('data-goal')]: from } });
+  });
 
   fetch('/api/config').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(init);
 })();

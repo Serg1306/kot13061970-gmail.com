@@ -143,7 +143,8 @@ dt{font-weight:700;margin-top:.9rem}dd{margin:.2rem 0 0}
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slug = (x, y) => `muzhchina-${x}-zhenshchina-${y}.html`;
-const cta = c => `/sovmestimost.html?utm_source=seo&amp;utm_medium=chisla&amp;utm_campaign=${c}`;
+// Без utm-меток: свои ссылки не должны сбивать источники в Метрике; клик размечается целью (cookie-metrika.js).
+const cta = c => `href="/sovmestimost.html" data-goal="seo_cta" data-from="chisla-${c}"`;
 const FOOT = `<footer><p>Описание носит развлекательный характер. Сервис знакомств для лиц старше 18 лет.</p>
 <p>ООО «ЦИФРА И РЕШЕНИЕ», ИНН 6684050640 · <a href="/oferta.html">Оферта</a> · <a href="/privacy.html">Политика конфиденциальности</a> · <a href="/recommendations.html">Правила подбора</a></p></footer>`;
 
@@ -183,8 +184,8 @@ const FAQ_MASTER = ['А если получилось 11 или 22?', 'Это м
 function pairPage(x, y) {
   const k = kind(x, y), [plus, minus, tip] = PAIR[`${Math.min(x, y)}-${Math.max(x, y)}`];
   const url = `${BASE}${DIR}${slug(x, y)}`;
-  const title = `Совместимость чисел судьбы ${x} и ${y}: мужчина ${x} и женщина ${y} — Любовь в цифрах`;
-  const desc = `Мужчина с числом судьбы ${x} и женщина с числом ${y}: совместимость ${k.s}% по нумерологии. Что сближает пару, где сложности, кто ведёт и как проверить совместимость по полной дате рождения.`;
+  const title = `Совместимость чисел судьбы ${x} и ${y} в любви — Любовь в цифрах`;
+  const desc = `Мужчина с числом судьбы ${x} и женщина с числом ${y}: совместимость ${k.s}% по нумерологии. Что сближает пару, где сложности и кто в ней ведёт.`;
   const faqQ = `Совместимы ли мужчина ${x} и женщина ${y}?`;
   const faqA = `По числу судьбы — на ${k.s}% (${k.label.toLowerCase()}). ${k.why}`;
   const ld = [
@@ -201,7 +202,7 @@ function pairPage(x, y) {
 <div class="score"><div class="duo" aria-hidden="true"><span>${x}</span><span>${y}</span></div><div class="pct">${k.s}<small>%</small></div><div><b>${k.label}</b><br><span class="muted">по числу судьбы: ${NUM[x].nom.toLowerCase()} (${NUM[x].who}) + ${NUM[y].nom.toLowerCase()} (${NUM[y].who})</span></div></div>
 <p>${k.why}</p>
 <p class="muted">Число судьбы — одна из четырёх систем. Точный процент пары считается по полным датам рождения: число судьбы, знак и стихия, восточный год и аркан пары.</p>
-<a class="cta" href="${cta(`${x}-${y}`)}">Проверить совместимость по дате рождения</a>
+<a class="cta" ${cta(`${x}-${y}`)}>Проверить совместимость по дате рождения</a>
 </div>
 <h2>Мужчина с числом судьбы ${x}</h2><p>${NUM[x].man}</p>
 <h2>Женщина с числом судьбы ${y}</h2><p>${NUM[y].woman}</p>
@@ -226,8 +227,8 @@ ${nums.filter(a => a !== x).map(a => link(a, y)).join('\n')}
 
 function hubPage() {
   const url = BASE + DIR;
-  const title = 'Совместимость чисел судьбы в любви: таблица 9 × 9 — Любовь в цифрах';
-  const desc = 'Совместимость по числу судьбы для мужчины и женщины: таблица всех 81 пары чисел от 1 до 9 с процентами и описанием каждой пары. Проверьте свою пару по дате рождения бесплатно.';
+  const title = 'Совместимость чисел судьбы: таблица 9 × 9 — Любовь в цифрах';
+  const desc = 'Совместимость по числу судьбы для мужчины и женщины: таблица всех 81 пары чисел от 1 до 9 с процентами и описанием. Проверьте свою пару бесплатно.';
   const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   const rows = nums.map(x => `<tr><th scope="row">♂ ${x}</th>${nums.map(y => `<td><a class="s${score(x, y)}" href="${DIR}${slug(x, y)}" title="Мужчина ${x} и женщина ${y}">${score(x, y)}</a></td>`).join('')}</tr>`).join('\n');
   const ld = [
@@ -236,7 +237,7 @@ function hubPage() {
   ];
   const body = `<h1>Совместимость чисел судьбы</h1>
 <div class="card"><p>Число судьбы показывает, в каком ритме человек живёт и чего ждёт от любви. Найдите в таблице своё число (строка — мужчина, столбец — женщина) и откройте описание пары. А точный процент для вас двоих дадут полные даты рождения.</p>
-<a class="cta" href="${cta('hub')}">Проверить совместимость по дате рождения</a></div>
+<a class="cta" ${cta('hub')}>Проверить совместимость по дате рождения</a></div>
 <h2>Таблица совместимости, %</h2>
 <div class="tbl"><table>
 <thead><tr><th scope="col"></th>${nums.map(y => `<th scope="col">♀ ${y}</th>`).join('')}</tr></thead>
