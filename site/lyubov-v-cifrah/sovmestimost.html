@@ -181,8 +181,10 @@ footer a { color: inherit; }
   // Свои ссылки без utm-меток: переход размечается целью Метрики (data-goal) и параметром визита.
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-goal]'); if (!a || !window.ym || !METRIKA_ID) return;
-    window.ym(+METRIKA_ID, 'reachGoal', a.dataset.goal, { from: a.dataset.from || '' });
-    window.ym(+METRIKA_ID, 'params', { internal_click: { [a.dataset.goal]: a.dataset.from || '' } });
+    for (const g of a.dataset.goal.split(/\s+/).filter(Boolean)) {
+      window.ym(+METRIKA_ID, 'reachGoal', g, { from: a.dataset.from || '' });
+      window.ym(+METRIKA_ID, 'params', { internal_click: { [g]: a.dataset.from || '' } });
+    }
   });
 
   const SHARE_URL = 'https://lyubovvcifrah.ru/sovmestimost.html?utm_source=share&utm_medium=calc';
