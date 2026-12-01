@@ -196,7 +196,11 @@ export function createApp(env = process.env, { log = console } = {}) {
       res.writeHead(301, { location: p + '.html' + url.search }); return res.end();
     }
     const ext = path.extname(file).toLowerCase();
-    const cache = ['.html', '.js', '.mjs', '.css', '.webmanifest', '.json'].includes(ext) ? 'no-cache' : 'public, max-age=86400';
+    // Скрипты и стили с меткой версии (app.js?v=40) не меняются — браузер хранит их год и не перекачивает;
+    // при правке файла метку поднимают в index.html. Без метки — проверка при каждом заходе.
+    const versioned = (ext === '.js' || ext === '.css') && /^\d+$/.test(url.searchParams.get('v') || '');
+    const cache = versioned ? 'public, max-age=31536000, immutable'
+      : ['.html', '.js', '.mjs', '.css', '.webmanifest', '.json'].includes(ext) ? 'no-cache' : 'public, max-age=86400';
     if (!serveFile(req, res, file, cache)) sendText(res, 404, 'Not found');
   }
 

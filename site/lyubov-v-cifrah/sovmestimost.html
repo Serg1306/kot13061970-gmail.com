@@ -114,14 +114,14 @@ footer a { color: inherit; }
 
       <div class="unlock">
         <b>Подробный разбор каждой системы и анкеты людей с совместимостью выше 80% — после регистрации.</b>
-        <a class="btn rose" id="cta" href="/?utm_source=sovmestimost&amp;utm_medium=calc#join">Найти свою пару бесплатно</a>
+        <a class="btn rose" id="cta" href="/#join" data-goal="sovm_cta" data-from="calc">Найти свою пару бесплатно</a>
       </div>
 
       <div class="report-offer">
         <h2>Полный разбор по дате рождения <span>99 ₽</span></h2>
         <p>Подробный личный разбор по вашей дате рождения — пять систем и двадцать один раздел:</p>
         <ul><li>Главное: сильные стороны и ловушки</li><li>Число судьбы, детство и число дня рождения</li><li>Квадрат Пифагора и его линии</li><li>Знак, декада, стихия и восточный год</li><li>Матрица судьбы, род и предназначение</li><li>Любовь, работа и деньги</li><li>Совместимость со всеми знаками и числами</li><li>Этапы жизни, личный год и прогноз</li><li>Месяцы, неделя и удачные дни для свиданий</li></ul>
-        <a class="btn rose" id="reportBtn" href="/?utm_source=sovmestimost&amp;utm_medium=report#report">Открыть полный разбор</a>
+        <a class="btn rose" id="reportBtn" href="/#report" data-goal="sovm_cta" data-from="report">Открыть полный разбор</a>
         <p class="fine">Разбор считается по первой дате — вашей. Оплата картой или через СБП, чек придёт на почту. Разбор сохранится в вашем профиле.</p>
       </div>
 
@@ -175,8 +175,15 @@ footer a { color: inherit; }
   // чтобы при регистрации его можно было передать на сервер.
   const q = new URLSearchParams(location.search);
   if (q.get('ref') && !store.get('ref')) store.set('ref', q.get('ref').slice(0, 40));
-  // Метки первого визита (как на главной): utm_source, utm_medium, utm_campaign.
-  if (!store.get('src') && q.get('utm_source')) store.set('src', { s: q.get('utm_source'), m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' });
+  // Источник первого визита (как на главной): метки utm_* или внешний сайт, с которого пришли.
+  const extRef = document.referrer && !document.referrer.startsWith(location.origin) ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+  if (!store.get('src') && (q.get('utm_source') || extRef)) store.set('src', q.get('utm_source') ? { s: q.get('utm_source'), m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' } : { s: extRef, m: 'referral' });
+  // Свои ссылки без utm-меток: переход размечается целью Метрики (data-goal) и параметром визита.
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-goal]'); if (!a || !window.ym || !METRIKA_ID) return;
+    window.ym(+METRIKA_ID, 'reachGoal', a.dataset.goal, { from: a.dataset.from || '' });
+    window.ym(+METRIKA_ID, 'params', { internal_click: { [a.dataset.goal]: a.dataset.from || '' } });
+  });
 
   const SHARE_URL = 'https://lyubovvcifrah.ru/sovmestimost.html?utm_source=share&utm_medium=calc';
   function setShare(pct) {

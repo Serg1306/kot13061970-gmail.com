@@ -98,7 +98,7 @@ ${lines}
 <button class="btn rose" type="button" id="send" data-url="${esc(url)}?utm_source=share&amp;utm_medium=pair">Отправить разбор партнёру</button>
 <a class="btn sun" href="/#parabuy=${a},${b}">Полный разбор пары — 99 ₽</a>
 <a class="btn" href="/#story=${a},${b}">Скачать картинку для сторис</a>
-<a class="btn blue" href="/?utm_source=para&amp;utm_medium=match#join">Кто в вашем городе совпадает на 85%+</a>
+<a class="btn blue" href="/#join" data-goal="para_cta" data-from="match">Кто в вашем городе совпадает на 85%+</a>
 </div>
 </div>
 <p class="muted">В полном разборе — пятнадцать разделов: портреты обоих в любви, матрица судьбы и квадраты Пифагора пары, быт и деньги, год и месяцы пары, удачные даты. Без регистрации.</p>
@@ -125,6 +125,7 @@ document.getElementById('send').addEventListener('click', async function () {
   t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 3500);
 });
 </script>
+<script src="/cookie-metrika.js" defer></script>
 </body>
 </html>
 `;

@@ -76,3 +76,20 @@ test('страницы совместимости чисел судьбы: 81 п
   const para = await (await fetch(srv.base + '/para/24-03-1992-i-17-02-1988')).text();
   assert.match(para, /href="\/sovmestimost-chisel\/muzhchina-3-zhenshchina-9\.html"/);
 });
+
+test('главная: стили и скрипт — отдельными файлами, с меткой версии кэшируются на год', async () => {
+  const html = await (await fetch(srv.base + '/')).text();
+  assert.ok(html.length < 120000, `главная ${html.length} байт`);
+  const js = html.match(/src="(app\.js\?v=\d+)"/)?.[1], css = html.match(/href="(app\.css\?v=\d+)"/)?.[1];
+  assert.ok(js && css);
+  assert.match((await get('/' + js)).headers.get('cache-control'), /max-age=31536000, immutable/);
+  assert.match((await get('/' + css)).headers.get('cache-control'), /immutable/);
+  assert.equal((await get('/app.js')).headers.get('cache-control'), 'no-cache');
+});
+
+test('свои ссылки без utm-меток', async () => {
+  for (const p of ['/sovmestimost.html', '/sovmestimost-chisel/', '/sovmestimost-chisel/muzhchina-4-zhenshchina-1.html', '/para/24-03-1992-i-17-02-1988']) {
+    const html = await (await fetch(srv.base + p)).text();
+    assert.doesNotMatch(html.replace(/utm_source=share[^"']*/g, ''), /href="\/[^"]*utm_/, p);
+  }
+});
