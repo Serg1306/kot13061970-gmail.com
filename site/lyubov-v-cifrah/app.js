@@ -161,7 +161,11 @@
   }
   // Цели Яндекс Метрики (работают, только если посетитель разрешил Метрику в окне cookie).
   let metrikaGoalId = 0;
-  const goal = name => { try { if (metrikaGoalId && window.ym) window.ym(metrikaGoalId, 'reachGoal', name); } catch {} };
+  // Цели Метрики. До загрузки счётчика (он ждёт согласия на cookie и /api/config) цели копятся и уходят после init.
+  // signup, calc_done, pay_click, invite_share, cta_click (открыто окно регистрации), report_click (покупка разбора),
+  // pair_share (поделиться разбором пары), pair_match («Кто в вашем городе совпадает»).
+  const goalQueue = [];
+  const goal = name => { try { if (metrikaGoalId && window.ym) window.ym(metrikaGoalId, 'reachGoal', name); else if (goalQueue.length < 20) goalQueue.push(name); } catch {} };
   let calcGoalSent = false;
   function updateHero() {
     const a = $('#d1').value, b = $('#d2').value;
@@ -962,6 +966,7 @@
   }
   function openJoin() {
     if (OFFLINE) return showOffline(true);
+    goal('cta_click');
     if (document.body.classList.contains('in-app')) leaveApp();
     document.body.classList.add('join-open');
     $(store.get('user') && !editing ? '#joinedOpen' : '#fName').focus({ preventScroll: true });
@@ -2839,6 +2844,7 @@
   $('#shareCalc').addEventListener('click', () => shareStory($('#d1').value, $('#d2').value));
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-story]'); if (!b) return;
+    goal('pair_share');
     const [d1, d2] = b.closest('section').querySelectorAll('input[type=date]');
     shareStory(d1?.value, d2?.value);
   });
@@ -2883,7 +2889,7 @@
       try { await navigator.clipboard.writeText(`${text}: ${url}`); toast('Ссылка на разбор скопирована: отправьте её партнёру.'); }
       catch { d.close(); await ask(`${tr('Скопируйте ссылку и отправьте партнёру')}: ${url}`, 'Готово'); }
     }
-    if (act === 'story') { d.close(); shareStory(a, b); }
+    if (act === 'story') { goal('pair_share'); d.close(); shareStory(a, b); }
     if (act === 'card') { goal('pair_share'); sharePctCard(a, b); }
     if (act === 'full') { goal('report_click'); d.close(); openPairBuy(a, b); }
     if (act === 'match') {
@@ -3341,6 +3347,7 @@
     // Вебвизор выключен: он записывал бы экран, включая личную переписку.
     window.ym(+id, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
     metrikaGoalId = +id;
+    goalQueue.splice(0).forEach(goal);
   }
   // Запуск: если рядом есть сервер, работаем с настоящими анкетами, иначе — демо-режим в браузере.
   async function boot() {

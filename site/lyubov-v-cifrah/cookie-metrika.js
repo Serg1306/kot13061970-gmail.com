@@ -71,8 +71,11 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('[data-goal]') : null; if (!a || !window.ym || !window.__lvcYmId) return;
     var from = a.getAttribute('data-from') || location.pathname;
-    window.ym(window.__lvcYmId, 'reachGoal', a.getAttribute('data-goal'), { from: from });
-    window.ym(window.__lvcYmId, 'params', { internal_click: { [a.getAttribute('data-goal')]: from } });
+    a.getAttribute('data-goal').split(/\s+/).forEach(function (g) {
+      if (!g) return;
+      window.ym(window.__lvcYmId, 'reachGoal', g, { from: from });
+      var p = {}; p[g] = from; window.ym(window.__lvcYmId, 'params', { internal_click: p });
+    });
   });
 
   fetch('/api/config').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(init);
