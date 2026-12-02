@@ -93,3 +93,18 @@ test('свои ссылки без utm-меток', async () => {
     assert.doesNotMatch(html.replace(/utm_source=share[^"']*/g, ''), /href="\/[^"]*utm_/, p);
   }
 });
+
+test('несуществующая страница — 404 в оформлении сайта, файл — короткий ответ', async () => {
+  const page = await fetch(srv.base + '/net-takoy-stranicy');
+  assert.equal(page.status, 404);
+  assert.match(page.headers.get('content-type'), /text\/html/);
+  assert.match(await page.text(), /Такой страницы нет/);
+  assert.equal((await fetch(srv.base + '/para/99-99-1990-i-01-01-1990')).status, 404);
+  const file = await fetch(srv.base + '/media/net-takogo.jpg');
+  assert.equal(file.status, 404);
+  assert.match(file.headers.get('content-type'), /text\/plain/);
+});
+
+test('страница приложения /app.html для рекламы открывается', async () => {
+  assert.equal((await fetch(srv.base + '/app.html')).status, 200);
+});

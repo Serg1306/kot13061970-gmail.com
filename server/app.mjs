@@ -131,6 +131,20 @@ export function createApp(env = process.env, { log = console } = {}) {
     try { return config.publicUrl ? new URL(config.publicUrl).host.replace(/^www\./, '') : ''; } catch { return ''; }
   }
 
+  // Страница «нет такой страницы» в стиле сайта — для адресов страниц; для файлов (картинки, скрипты) — короткий текст.
+  function notFound(req, res, p) {
+    const ext = path.extname(p).toLowerCase();
+    if (ext === '' || ext === '.html') {
+      let html = null;
+      try { html = fs.readFileSync(path.join(config.siteDir, '404.html')); } catch { html = null; }
+      if (html) {
+        res.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'content-length': html.length, 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
+        return res.end(req.method === 'HEAD' ? undefined : html);
+      }
+    }
+    return sendText(res, 404, 'Not found');
+  }
+
   function handleStatic(req, res, url) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return sendText(res, 405, 'Method not allowed');
     const p = url.pathname;
@@ -179,7 +193,7 @@ export function createApp(env = process.env, { log = console } = {}) {
         return res.end();
       }
       const pair = parsePairSlug(slug);
-      if (!pair) return sendText(res, 404, 'Not found');
+      if (!pair) return notFound(req, res, p);
       const html = Buffer.from(pairPage(pair, config.publicUrl || `${isHttps(req, config.publicUrl) ? 'https' : 'http'}://${host}`));
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': html.length, 'cache-control': 'public, max-age=3600' });
       return res.end(req.method === 'HEAD' ? undefined : html);
@@ -201,7 +215,7 @@ export function createApp(env = process.env, { log = console } = {}) {
     const versioned = (ext === '.js' || ext === '.css') && /^\d+$/.test(url.searchParams.get('v') || '');
     const cache = versioned ? 'public, max-age=31536000, immutable'
       : ['.html', '.js', '.mjs', '.css', '.webmanifest', '.json'].includes(ext) ? 'no-cache' : 'public, max-age=86400';
-    if (!serveFile(req, res, file, cache)) sendText(res, 404, 'Not found');
+    if (!serveFile(req, res, file, cache)) notFound(req, res, p);
   }
 
   async function handle(req, res) {

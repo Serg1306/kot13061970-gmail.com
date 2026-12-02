@@ -76,11 +76,14 @@
       cur = k === i ? i : -1;
       place(x, y, w, h);
     }
-    // первый кадр сразу, остальные — когда страница загрузится
+    // первый кадр сразу, остальные — когда страница загрузится; на медленном интернете и в режиме экономии
+    // заранее грузим каждый третий кадр (~1 МБ вместо ~3,4 МБ), недостающие догружаются при прокрутке
     load(0);
+    const net = navigator.connection || {};
+    const stride = net.saveData || /(^|-)(2g|3g)$/.test(net.effectiveType || '') ? 3 : 1;
     addEventListener('load', () => {
       let i = 0;
-      const step = () => { for (let j = 0; j < 8 && i < n; j++, i++) load(i); if (i < n) setTimeout(step, 60); };
+      const step = () => { for (let j = 0; j < 8 && i < n; j++, i += stride) load(i); if (i < n) setTimeout(step, 60); };
       step();
     });
     addEventListener('resize', () => { cur = -1; });
