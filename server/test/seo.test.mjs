@@ -108,3 +108,19 @@ test('несуществующая страница — 404 в оформлен�
 test('страница приложения /app.html для рекламы открывается', async () => {
   assert.equal((await fetch(srv.base + '/app.html')).status, 200);
 });
+
+test('llms.txt и разметка: FAQPage на главной и в городах, Article на страницах знаков, og:url у /app.html', async () => {
+  const llms = await fetch(srv.base + '/llms.txt');
+  assert.equal(llms.status, 200);
+  assert.match(await llms.text(), /^# Любовь в цифрах/);
+  const ld = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m => JSON.parse(m[1])['@graph'] || []).map(n => n['@type']);
+  const home = await (await fetch(srv.base + '/')).text();
+  assert.ok(ld(home).includes('FAQPage') && ld(home).includes('Organization'));
+  assert.match(home, /href="app\.html"/);
+  assert.ok(ld(await (await fetch(srv.base + '/goroda/moskva.html')).text()).includes('FAQPage'));
+  const sign = await (await fetch(srv.base + '/sovmestimost-znakov/bliznecy-deva.html')).text();
+  assert.ok(ld(sign).includes('Article'));
+  assert.match(sign, /og:url" content="https:\/\/lyubovvcifrah\.ru\/sovmestimost-znakov\/bliznecy-deva\.html"/);
+  assert.match(sign, /og:image:width/);
+  assert.match(await (await fetch(srv.base + '/app.html')).text(), /og:url" content="https:\/\/lyubovvcifrah\.ru\/app\.html"/);
+});
