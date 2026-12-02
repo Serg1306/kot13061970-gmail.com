@@ -160,7 +160,7 @@ function page({ url, title, desc, crumbs, body, ld }) {
 <link rel="canonical" href="${url}">
 <meta name="rating" content="adult">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Любовь в цифрах"><meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}/og-image.jpg">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>${STYLE}</style>

@@ -113,3 +113,8 @@ footer p { margin: .25rem 0; max-width: none; }
 /* честный счётчик анкет (compat.js) */
 .city-count { margin: 1rem 0 0; padding: .7rem 1rem; border-radius: 14px; background: color-mix(in srgb, var(--rose) 14%, transparent); font-size: .95rem; }
 .city-n { color: var(--muted); font-size: .82em; white-space: nowrap; }
+
+/* Частые вопросы (их же размечает FAQPage в JSON-LD) */
+.faq details { border: 1px solid var(--line); border-radius: 14px; margin-top: .6rem; }
+.faq summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; min-height: 44px; }
+.faq details p { margin: 0; padding: 0 1rem .9rem; color: var(--muted); }

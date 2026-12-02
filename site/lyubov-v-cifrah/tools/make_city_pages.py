@@ -487,6 +487,13 @@ def city_page(c, base, all_cities):
          "dateModified": TODAY},
         breadcrumbs_ld(base, [("Главная", base + "/"), ("Города", base + "/goroda/"), (name, url)]),
     ]}
+    # Частые вопросы: видны на странице и размечены FAQPage (добавлено 02.12.2026)
+    faq = [(f"Как найти пару {prep}?", f"Создайте анкету, укажите город «{name}» и дату рождения. Анкеты людей рядом с вами будут отсортированы по совместимости с вашей датой: сначала самые подходящие."),
+           ("Сколько стоит знакомство?", "Регистрация, анкета, симпатии и переписка после взаимной симпатии бесплатны. VIP-статус и монеты — по желанию, цены указаны на странице «Цены»."),
+           ("Можно ли проверить совместимость без регистрации?", "Да. Калькулятор совместимости и разбор пары работают без регистрации: достаточно двух дат рождения. Анкета нужна только для знакомства и переписки.")]
+    ld["@graph"].append({"@type": "FAQPage", "@id": url + "#faq", "inLanguage": "ru", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
+    faq_html = "".join(f"    <details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>\n" for q, a in faq)
     current = ' aria-current="page"'  # вне f-строки: Python до 3.12 не разрешает обратную косую черту внутри {}
     others = "\n".join(
         f'    <li><a href="{o[0]}.html"{current if o[0] == slug else ""}>{esc(o[1])}</a></li>' for o in all_cities)
@@ -557,6 +564,10 @@ def city_page(c, base, all_cities):
       <p style="margin-top:.8rem">Для первой встречи выбирайте людное место и не переводите деньги людям, с которыми познакомились онлайн.</p>
     </div>
   </section>
+
+  <section class="block faq" aria-labelledby="faqTitle">
+    <h2 id="faqTitle">Частые вопросы</h2>
+{faq_html}  </section>
 
   <section class="block final">
     <h2>Ваша пара {esc(nprep)} уже может быть на сайте</h2>

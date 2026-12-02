@@ -1406,3 +1406,14 @@ body { overflow-x: clip; }
 .offline-bar b { display: block; font-size: 1.05rem; margin-bottom: .15rem; }
 .offline-bar button { flex: none; border: 0; border-radius: 999px; padding: .75rem 1.2rem; font: 600 .95rem/1 inherit; font-family: inherit; background: #FF4F8B; color: #fff; cursor: pointer; }
 .offline-bar button:disabled { opacity: .6; cursor: progress; }
+
+/* Частые вопросы под текстом о сервисе на главной (их же размечает FAQPage в JSON-LD) */
+.t-seo .seo-faq-title { font-size: 1.25rem; margin: 2.2rem 0 .8rem; }
+.t-seo .seo-faq { max-width: 64ch; display: grid; gap: 8px; }
+.t-seo .seo-faq details { border-radius: 16px; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.t-seo .seo-faq summary { cursor: pointer; list-style: none; padding: 14px 44px 14px 16px; font-weight: 600; position: relative; min-height: 44px; }
+.t-seo .seo-faq summary::-webkit-details-marker { display: none; }
+.t-seo .seo-faq summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; translate: 0 -70%; rotate: 45deg; transition: rotate .2s; }
+.t-seo .seo-faq details[open] summary::after { rotate: 225deg; translate: 0 -30%; }
+.t-seo .seo-faq p { margin: 0; padding: 0 16px 14px; }
+.js .t-seo[data-progress] .seo-faq p { -webkit-mask-image: none; mask-image: none; }
