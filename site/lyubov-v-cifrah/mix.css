@@ -448,3 +448,10 @@
 /* Длинные переводы заголовка (IN NUMBERS) не вылезают за край листа: размер ограничен его шириной */
 html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(clamp(56px, 6vw, 92px), 16cqi); }
 @media (max-width: 760px) { html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(10vw, 16cqi); } }
+
+/* Первый экран без скролл-сцены (02.12.2026, просьба владельца): календарь стоит, видео крутится само по кругу */
+.mx .mx-hero.mx-static { height: auto; }
+.mx .mx-hero.mx-static .mx-stage { position: relative; }
+.mx .mx-film video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 22px; }
+.rm .mx .mx-hero.mx-static .mx-sheet.mx-cover { display: grid; }
+@media (max-width: 760px) { .mx .mx-hero.mx-static .mx-sticky { display: none; } }

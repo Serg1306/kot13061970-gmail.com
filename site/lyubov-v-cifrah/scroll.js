@@ -130,6 +130,12 @@
   addEventListener('resize', () => { for (const s of scenes) s.last = -1; req(); });
   tick();
 
+  /* ---------- видео первого экрана: при «уменьшить движение» стоит на первом кадре ---------- */
+  document.querySelectorAll('.mx-static video').forEach(v => {
+    const sync = () => { if (still.matches) { v.pause(); v.removeAttribute('autoplay'); } else v.play?.().catch(() => {}); };
+    sync(); still.addEventListener?.('change', sync);
+  });
+
   /* ---------- появление ---------- */
   const groups = new Map();
   document.querySelectorAll('[data-reveal]').forEach(el => {
