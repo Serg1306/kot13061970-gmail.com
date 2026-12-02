@@ -1417,3 +1417,11 @@ body { overflow-x: clip; }
 .t-seo .seo-faq details[open] summary::after { rotate: 225deg; translate: 0 -30%; }
 .t-seo .seo-faq p { margin: 0; padding: 0 16px 14px; }
 .js .t-seo[data-progress] .seo-faq p { -webkit-mask-image: none; mask-image: none; }
+
+/* Окно входа не шире экрана (02.12.2026): сетка оверлея не растягивается по самой широкой кнопке,
+   на узких телефонах кнопки «Одноклассники» и «Mail.ru» — друг под другом */
+body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
+.t-join .t-tiles { max-width: 100%; margin-inline: auto; }
+.oauth-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.oauth-btn { min-width: 0; max-width: 100%; }
+@media (max-width: 440px) { .oauth-row { grid-template-columns: minmax(0, 1fr); } }
