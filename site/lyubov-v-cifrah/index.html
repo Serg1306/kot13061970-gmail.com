@@ -31,9 +31,9 @@
 <meta name="twitter:description" content="Сайт знакомств, который подбирает партнёра по дате рождения: число судьбы, знак зодиака, восточный год и аркан пары.">
 <meta name="twitter:image" content="https://lyubovvcifrah.ru/og-image.jpg">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="mix.css?v=41">
+<link rel="stylesheet" href="mix.css?v=42">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="app.css?v=41">
+<link rel="stylesheet" href="app.css?v=42">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://lyubovvcifrah.ru/#website","url":"https://lyubovvcifrah.ru/","name":"Любовь в цифрах","description":"Сайт знакомств, который подбирает партнёра по дате рождения: число судьбы, знак зодиака, восточный год и аркан пары.","inLanguage":"ru"},{"@type":"Organization","@id":"https://lyubovvcifrah.ru/#organization","name":"Любовь в цифрах","url":"https://lyubovvcifrah.ru/","logo":{"@type":"ImageObject","url":"https://lyubovvcifrah.ru/icons/favicon-120.png"}}]}</script>
 </head>
 <body>
@@ -59,7 +59,6 @@
     <section class="mx-hero" data-scene aria-labelledby="mxH1">
       <div class="mx-stage">
         <div class="mx-pad">
-          <p class="mx-hint">Листайте, чтобы оторвать лист</p>
           <div class="mx-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div class="mx-sheet mx-final" data-range=".78 1">
             <p class="mx-top"><span>Аркан 19</span><span>Солнце</span></p>
@@ -93,6 +92,7 @@
           <div class="mx-sticky mx-n2" data-range=".44 1"><b>Огонь + воздух</b>Стихии усиливают друг друга</div>
           <div class="mx-sticky mx-n3" data-range=".64 1"><b>Обезьяна + Дракон</b>Союзники по восточному кругу</div>
         </div>
+        <div class="mx-cta" data-range="0 .74"><a class="g3 g3-brand g3-sm" href="#join" data-cta>Создать анкету</a><a class="g3 g3-sm" href="#snimok">Проверить пару</a></div>
       </div>
     </section>
 
@@ -125,7 +125,7 @@
       </div>
     </section>
   
-    <section class="mx-booth" data-scene aria-labelledby="mxBoTitle">
+    <section class="mx-booth" id="snimok" data-scene aria-labelledby="mxBoTitle">
       <div class="mx-stage">
         <figure class="mx-bpola" style="--k:0" aria-hidden="true"><img src="media/pair-3.webp" alt="" width="600" height="800" loading="lazy" decoding="async"></figure>
         <figure class="mx-bpola" style="--k:1" aria-hidden="true"><img src="media/avatar-f-6.jpg" alt="" width="600" height="800" loading="lazy" decoding="async"></figure>
@@ -154,65 +154,6 @@
       </div>
     </section>
 
-    <section class="mx-rb" id="razbor" aria-labelledby="rbTitle">
-      <div class="mx-rb-in">
-        <div class="mx-rb-head">
-          <p class="mx-rb-kicker">Личный разбор · без регистрации</p>
-          <h2 id="rbTitle">Разбор по дате рождения</h2>
-          <p class="mx-rb-lead">Пять систем: нумерология, квадрат Пифагора, знак зодиака, восточный год и матрица судьбы. Двадцать один раздел о характере, любви, работе и деньгах.</p>
-        </div>
-        <ol class="mx-rb-list">
-          <li><span>01</span>Главное: сильные стороны и ловушки</li>
-          <li><span>02</span>Число судьбы, детство и число дня рождения</li>
-          <li><span>03</span>Квадрат Пифагора и его линии</li>
-          <li><span>04</span>Знак, декада, стихия и восточный год</li>
-          <li><span>05</span>Матрица судьбы, род и предназначение</li>
-          <li><span>06</span>Любовь, работа и деньги</li>
-          <li><span>07</span>Совместимость со всеми знаками и числами</li>
-          <li><span>08</span>Этапы жизни, личный год и прогноз</li>
-          <li><span>09</span>Месяцы, неделя и удачные дни для свиданий</li>
-        </ol>
-        <form class="mx-rb-form" data-rb-form>
-          <label><span>Ваша дата рождения</span><input type="date" name="birth" data-no-wheel min="1930-01-01" required></label>
-          <button class="g3 g3-brand" type="submit">Получить разбор · 99 ₽</button>
-        </form>
-        <p class="mx-rb-note">Оплата картой или по СБП. Разбор откроется сразу, а ссылка на него придёт на почту.</p>
-        <div class="mx-rb-mine-box" id="rbMine" hidden></div>
-      </div>
-    </section>
-
-    <section class="mx-rb" id="razbor-pary" aria-labelledby="rbpTitle">
-      <div class="mx-rb-in">
-        <div class="mx-rb-head">
-          <p class="mx-rb-kicker">Разбор пары · без регистрации</p>
-          <h2 id="rbpTitle">Полный разбор пары</h2>
-          <p class="mx-rb-lead">Пять систем для двоих: нумерология, квадрат Пифагора, знаки зодиака, восточный год и матрица судьбы. Пятнадцать разделов о любви, общении, быте и деньгах вашей пары.</p>
-        </div>
-        <ol class="mx-rb-list">
-          <li><span>01</span>Главное о паре: сила, ловушка и задача союза</li>
-          <li><span>02</span>Четыре системы совместимости с баллами</li>
-          <li><span>03</span>Где вам легко</li>
-          <li><span>04</span>Где будет искрить</li>
-          <li><span>05</span>Вы в любви: язык любви, свидание, что разрушает</li>
-          <li><span>06</span>Партнёр в любви: как его покорить и чего избегать</li>
-          <li><span>07</span>Как говорить друг с другом</li>
-          <li><span>08</span>Знаки зодиака и восточный год пары</li>
-          <li><span>09</span>Матрица судьбы пары: любовь, деньги, предназначение</li>
-          <li><span>10</span>Квадраты Пифагора рядом: в чём вы дополняете друг друга</li>
-          <li><span>11</span>Быт и деньги: кто за что отвечает</li>
-          <li><span>12</span>Год пары: этот и следующий</li>
-          <li><span>13</span>Месяцы пары на год вперёд</li>
-          <li><span>14</span>Удачные даты для свиданий</li>
-          <li><span>15</span>Советы для пары</li>
-        </ol>
-        <form class="mx-rb-form" data-rbp-form>
-          <label><span>Ваша дата рождения</span><input type="date" name="a" data-no-wheel min="1930-01-01" required></label>
-          <label><span>Дата партнёра</span><input type="date" name="b" data-no-wheel min="1930-01-01" required></label>
-          <button class="g3 g3-brand" type="submit">Получить разбор пары · 99 ₽</button>
-        </form>
-        <p class="mx-rb-note">Оплата картой или по СБП. Разбор откроется сразу, а ссылка на него придёт на почту.</p>
-      </div>
-    </section>
   </div>
 
   <section class="more-only t-calc" id="calc" aria-labelledby="calcTitle">
@@ -234,7 +175,7 @@
     </div>
   </section>
 
-  <section class="t-show carousel" data-progress aria-labelledby="carTitle">
+  <section class="t-show carousel" data-progress aria-labelledby="carTitle" hidden>
     <div class="t-head">
       <h2 id="carTitle">Сейчас на сайте</h2>
       <p>Процент на фото показывает совместимость с вашей датой из калькулятора.</p>
@@ -339,6 +280,72 @@
   </section>
 
   <div class="mx home-only">
+    <section class="mx-rb" id="razbor" aria-labelledby="rbTitle">
+      <div class="mx-rb-in">
+        <div class="mx-rb-head">
+          <p class="mx-rb-kicker">Личный разбор · без регистрации</p>
+          <h2 id="rbTitle">Разбор по дате рождения</h2>
+          <p class="mx-rb-lead">Пять систем: нумерология, квадрат Пифагора, знак зодиака, восточный год и матрица судьбы. Двадцать один раздел о характере, любви, работе и деньгах.</p>
+        </div>
+        <details class="mx-rb-more">
+          <summary>Что внутри</summary>
+        <ol class="mx-rb-list">
+          <li><span>01</span>Главное: сильные стороны и ловушки</li>
+          <li><span>02</span>Число судьбы, детство и число дня рождения</li>
+          <li><span>03</span>Квадрат Пифагора и его линии</li>
+          <li><span>04</span>Знак, декада, стихия и восточный год</li>
+          <li><span>05</span>Матрица судьбы, род и предназначение</li>
+          <li><span>06</span>Любовь, работа и деньги</li>
+          <li><span>07</span>Совместимость со всеми знаками и числами</li>
+          <li><span>08</span>Этапы жизни, личный год и прогноз</li>
+          <li><span>09</span>Месяцы, неделя и удачные дни для свиданий</li>
+        </ol>
+        </details>
+        <form class="mx-rb-form" data-rb-form>
+          <label><span>Ваша дата рождения</span><input type="date" name="birth" data-no-wheel min="1930-01-01" required></label>
+          <button class="g3 g3-brand" type="submit">Получить разбор · 99 ₽</button>
+        </form>
+        <p class="mx-rb-note">Оплата картой или по СБП. Разбор откроется сразу, а ссылка на него придёт на почту.</p>
+        <div class="mx-rb-mine-box" id="rbMine" hidden></div>
+      </div>
+    </section>
+
+    <section class="mx-rb" id="razbor-pary" aria-labelledby="rbpTitle">
+      <div class="mx-rb-in">
+        <div class="mx-rb-head">
+          <p class="mx-rb-kicker">Разбор пары · без регистрации</p>
+          <h2 id="rbpTitle">Полный разбор пары</h2>
+          <p class="mx-rb-lead">Пять систем для двоих: нумерология, квадрат Пифагора, знаки зодиака, восточный год и матрица судьбы. Пятнадцать разделов о любви, общении, быте и деньгах вашей пары.</p>
+        </div>
+        <details class="mx-rb-more">
+          <summary>Что внутри</summary>
+        <ol class="mx-rb-list">
+          <li><span>01</span>Главное о паре: сила, ловушка и задача союза</li>
+          <li><span>02</span>Четыре системы совместимости с баллами</li>
+          <li><span>03</span>Где вам легко</li>
+          <li><span>04</span>Где будет искрить</li>
+          <li><span>05</span>Вы в любви: язык любви, свидание, что разрушает</li>
+          <li><span>06</span>Партнёр в любви: как его покорить и чего избегать</li>
+          <li><span>07</span>Как говорить друг с другом</li>
+          <li><span>08</span>Знаки зодиака и восточный год пары</li>
+          <li><span>09</span>Матрица судьбы пары: любовь, деньги, предназначение</li>
+          <li><span>10</span>Квадраты Пифагора рядом: в чём вы дополняете друг друга</li>
+          <li><span>11</span>Быт и деньги: кто за что отвечает</li>
+          <li><span>12</span>Год пары: этот и следующий</li>
+          <li><span>13</span>Месяцы пары на год вперёд</li>
+          <li><span>14</span>Удачные даты для свиданий</li>
+          <li><span>15</span>Советы для пары</li>
+        </ol>
+        </details>
+        <form class="mx-rb-form" data-rbp-form>
+          <label><span>Ваша дата рождения</span><input type="date" name="a" data-no-wheel min="1930-01-01" required></label>
+          <label><span>Дата партнёра</span><input type="date" name="b" data-no-wheel min="1930-01-01" required></label>
+          <button class="g3 g3-brand" type="submit">Получить разбор пары · 99 ₽</button>
+        </form>
+        <p class="mx-rb-note">Оплата картой или по СБП. Разбор откроется сразу, а ссылка на него придёт на почту.</p>
+      </div>
+    </section>
+
     <section class="mx-today" data-scene aria-labelledby="mxTTitle">
       <div class="mx-stage">
         <div class="mx-big">
@@ -643,7 +650,6 @@
 <div class="cupids" id="cupids" aria-hidden="true"></div>
 
 
-<script src="app.js?v=41"></script>
 <script>
   // высота шапки с крупным логотипом: по ней первый экран опускается ниже шапки
   (() => {
@@ -665,20 +671,22 @@
   })();
 </script>
 <script>
-  // лист «Сегодня» на главной показывает настоящую дату
-  (() => {
+  // лист «Сегодня» на главной показывает настоящую дату (после app.js: он ставит язык страницы)
+  document.addEventListener('DOMContentLoaded', () => {
     const d = new Date(), en = document.documentElement.lang === 'en' ? 'en-GB' : 'ru-RU';
     document.getElementById('mxTD').textContent = d.getDate();
     document.getElementById('mxTM').textContent = d.toLocaleDateString(en, { day: 'numeric', month: 'long' }).replace(/^\d+\s|\s\d+$/g, '');
     document.getElementById('mxTY').textContent = d.getFullYear();
     document.getElementById('mxTW').textContent = d.toLocaleDateString(en, { weekday: 'long' });
-  })();
+  });
 </script>
-<script src="compat.js?v=41" defer></script>
-<script src="scroll.js?v=41" defer></script>
+<!-- Сначала то, что оживляет первый экран; код кабинета (app.js) — следом, страница его не ждёт -->
+<script src="scroll.js?v=42" defer></script>
+<script src="compat.js?v=42" defer></script>
 <script src="logo3d.js" defer></script>
+<script src="app.js?v=42" defer></script>
 <script src="globe.js" defer></script>
-<script src="alive.js?v=41" defer></script>
-<script src="wheel-date.js?v=41" defer></script>
+<script src="alive.js?v=42" defer></script>
+<script src="wheel-date.js?v=42" defer></script>
 </body>
 </html>

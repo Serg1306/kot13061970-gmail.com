@@ -2,7 +2,11 @@
    Собрано из redesign/kombo.html; классы с приставкой mx-, чтобы не пересекаться со стилями index.html. */
 @font-face { font-family: 'Forum'; src: url(fonts/Forum-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Oswald'; src: url(fonts/Oswald-var.woff2) format('woff2'); font-weight: 200 700; font-display: swap; }
-@font-face { font-family: 'Caveat'; src: url(fonts/Caveat-var.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+/* Caveat: только начертание 600 (другого на сайте нет), по алфавитам — браузер качает лишь нужные части (было 128 КБ одним файлом) */
+@font-face { font-family: 'Caveat'; src: url(fonts/Caveat-600-common.woff2) format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0020-0040, U+005B-0060, U+007B-007E, U+00A0-00BF, U+00D7, U+00F7, U+2000-206F, U+20AC, U+2116, U+2122, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Caveat'; src: url(fonts/Caveat-600-cyr.woff2) format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0493, U+049A-049B, U+04A2-04A3, U+04AE-04B1, U+04BA-04BB, U+04D8-04D9, U+04E8-04E9; }
+@font-face { font-family: 'Caveat'; src: url(fonts/Caveat-600-lat.woff2) format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC; }
+@font-face { font-family: 'Caveat'; src: url(fonts/Caveat-600-latext.woff2) format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0100-0130, U+0132-0151, U+0154-024F, U+0259, U+1E00-1EFF; }
 :root {
   --wine-950: #1f040b;
   --wine-900: #2e0611;
@@ -55,6 +59,7 @@
 .mx .mx-sheet .mx-who b { color: var(--mx-ink); }
 .mx .mx-sheet.mx-cover { background: var(--red); color: var(--mx-paper); }
 .mx .mx-sheet.mx-cover .mx-top { color: rgb(255 245 243 / .92); }
+.mx .mx-pad { container-type: inline-size; }
 .mx .mx-sheet.mx-cover h1 { font: 600 clamp(56px, 6vw, 92px)/.9 var(--cal); text-transform: uppercase; align-self: center; letter-spacing: .01em; }
 .mx .mx-sheet.mx-cover .mx-who { border-color: rgb(255 245 243 / .3); color: rgb(255 245 243 / .85); }
 .mx .mx-sheet.mx-final .mx-day { font-size: clamp(120px, 12vw, 190px); }
@@ -419,3 +424,27 @@
   .mx .mx-rb-form button { width: 100%; white-space: normal; line-height: 1.2; padding-left: 12px; padding-right: 12px; font-size: 15px; }
 }
 .pr-card { width: 100%; justify-content: center; }
+
+/* Кнопки первого экрана: видны сразу, до последнего листа (на нём своя кнопка) */
+.mx .mx-cta { position: absolute; z-index: 4; bottom: 22px; right: calc(50% + clamp(20px, 5vw, 80px) / 2);
+  display: flex; gap: 10px; justify-content: center; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.mx .mx-cta.on { opacity: 1; visibility: visible; }
+.rm .mx .mx-cta { position: static; opacity: 1; visibility: visible; grid-column: 1 / -1; margin-top: 24px; }
+@media (max-width: 760px) {
+  .mx .mx-cta { left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); gap: 8px; }
+  .mx .mx-cta a { flex: 1 1 0; min-width: 0; text-align: center; padding-left: 8px; padding-right: 8px; }
+}
+
+/* Разделы разборов свёрнуты под «Что внутри» — главная короче */
+.mx .mx-rb-more { margin: clamp(18px, 3vw, 28px) 0; }
+.mx .mx-rb-more > summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; list-style: none;
+  font: 600 15px/1 var(--ui); color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .35); }
+.mx .mx-rb-more > summary::-webkit-details-marker { display: none; }
+.mx .mx-rb-more > summary::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; transition: rotate .2s; }
+.mx .mx-rb-more[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+@media (hover: hover) and (pointer: fine) { .mx .mx-rb-more > summary:hover { background: rgb(255 255 255 / .08); } }
+.mx .mx-rb-more .mx-rb-list { margin: 14px 0 0; }
+
+/* Длинные переводы заголовка (IN NUMBERS) не вылезают за край листа: размер ограничен его шириной */
+html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(clamp(56px, 6vw, 92px), 16cqi); }
+@media (max-width: 760px) { html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(10vw, 16cqi); } }
