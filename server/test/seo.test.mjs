@@ -124,3 +124,12 @@ test('llms.txt и разметка: FAQPage на главной и в город
   assert.match(sign, /og:image:width/);
   assert.match(await (await fetch(srv.base + '/app.html')).text(), /og:url" content="https:\/\/lyubovvcifrah\.ru\/app\.html"/);
 });
+
+test('Метрика (после согласия на cookie) подключена на всех страницах сайта', async () => {
+  const pages = ['/', '/app.html', '/sovmestimost.html', '/oferta.html', '/privacy.html', '/terms.html', '/consent.html', '/recommendations.html',
+    '/goroda/moskva.html', '/sovmestimost-znakov/bliznecy-deva.html', '/sovmestimost-chisel/', '/para/24-03-1992-i-17-02-1988', '/net-takoy-stranicy'];
+  for (const p of pages) {
+    const html = await (await fetch(srv.base + p)).text();
+    assert.match(html, /cookie-metrika\.js|app\.js\?v=|mc\.yandex\.ru\/metrika\/tag\.js/, p);
+  }
+});
