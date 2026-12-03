@@ -543,3 +543,8 @@ html:not([lang="ru"]) .mx .mx-hlead { white-space: normal; }
    ставит окно разбора). До этого на главной один платный блок — личный разбор. Строка .pr-sys объясняет 4 системы против 5. */
 body:not(.seen-result) .mx-rb-after { display: none; }
 .pr-sys { font-size: .9em; opacity: .75; margin-top: .3rem; }
+
+/* Анализ сайта, п. 10 (03.12.2026): доверие — значок «фото проверено» на анкетах в окне результата
+   и число анкет на первом экране (#hCount, только от 30). */
+.pr-face .pr-ver { position: absolute; bottom: 1.5rem; left: .3rem; width: 1.35rem; height: 1.35rem; display: grid; place-items: center; border-radius: 50%; background: #3f7bff; color: #fff; font: 700 .8rem/1 var(--ui, system-ui); font-style: normal; }
+.mx-hcount b { font-weight: 700; }
