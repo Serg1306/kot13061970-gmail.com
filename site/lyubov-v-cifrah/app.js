@@ -29,6 +29,8 @@
   }
   const LIVE = { on: false, config: {}, me: null, call: async () => true, settings: async () => {}, pushOn() {}, pushOff() {}, signal() {}, sendText() {}, sendVoice() {} };
   const loc = () => LOCALES[LANG];
+  // app.js может загрузиться и после события load (его подгружает boot.js), тогда выполняем сразу
+  const onLoad = fn => document.readyState === 'complete' ? fn() : addEventListener('load', fn, { once: true });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---------- расчёты по дате ---------- */
@@ -986,7 +988,7 @@
     document.querySelectorAll('.dark-hero video').forEach(v => { if (!still && v.offsetParent) v.play().catch(() => {}); else v.pause(); });
   }
   matchMedia('(max-width: 760px)').addEventListener('change', heroVideos);
-  addEventListener('load', heroVideos);
+  onLoad(heroVideos);
   // пары на главной: процент считается тем же расчётом, что и в калькуляторе
   document.querySelectorAll('#stories .story').forEach(f => {
     const { d1, d2 } = f.dataset, dm = d => d.slice(8) + '.' + d.slice(5, 7);
@@ -1444,7 +1446,7 @@
     return '<p class="note">Откройте сайт в Chrome, Яндекс Браузере или Edge и выберите в меню «Установить приложение» или «Добавить на главный экран».</p>';
   }
   async function installApp() { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; renderSettings(); }
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) onLoad(() => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
   /* ---------- жалобы и блокировка ---------- */
   const REASONS = [['fake', 'Фейковая анкета или чужие фото'], ['scam', 'Просит деньги, мошенничество'], ['rude', 'Оскорбления, грубость'], ['photos', 'Непристойные фото'], ['minor', 'Похоже, что младше 18 лет'], ['other', 'Другое']];
@@ -3450,4 +3452,5 @@
   updateHero();
   renderPricing();
   boot();
+  dispatchEvent(new Event('lvc:app'));
 })();

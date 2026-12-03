@@ -130,10 +130,17 @@
   addEventListener('resize', () => { for (const s of scenes) s.last = -1; req(); });
   tick();
 
-  /* ---------- видео первого экрана: при «уменьшить движение» стоит на первом кадре ---------- */
+  /* ---------- видео первого экрана (1 МБ) ----------
+     В разметке preload="none": пока его не включили, качается только картинка-заставка.
+     Играет только на широком экране; на телефоне, при экономии трафика, медленной сети (2G/3G)
+     и при «уменьшить движение» остаётся заставка. */
   document.querySelectorAll('.mx-static video').forEach(v => {
-    const sync = () => { if (still.matches) { v.pause(); v.removeAttribute('autoplay'); } else v.play?.().catch(() => {}); };
-    sync(); still.addEventListener?.('change', sync);
+    const phone = matchMedia('(max-width: 760px)'), net = navigator.connection;
+    const sync = () => {
+      const poster = still.matches || phone.matches || net?.saveData || /2g|3g/.test(net?.effectiveType || '');
+      if (poster) v.pause(); else v.play?.().catch(() => {});
+    };
+    sync(); still.addEventListener?.('change', sync); phone.addEventListener?.('change', sync);
   });
 
   /* ---------- появление ---------- */

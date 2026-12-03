@@ -315,6 +315,7 @@ sed -i "s/server_name .*;/server_name $D www.$D;/" /etc/nginx/sites-available/ly
 nginx -t -q && systemctl reload nginx
 ADMIN=$(grep '^ADMIN_EMAILS=' "$ENV_FILE" | cut -d= -f2- | cut -d, -f1)
 certbot --nginx $NAMES --redirect -m "$ADMIN" --agree-tos -n
+bash /opt/lyubov/deploy/lyubov-http2.sh || true
 setenv PUBLIC_URL "https://$D"
 systemctl restart lyubov
 echo
@@ -327,6 +328,7 @@ set -e
 /usr/local/bin/lyubov-backup
 git -C "$APP" fetch -q origin "$BRANCH" && git -C "$APP" reset -q --hard "origin/$BRANCH"
 chown -R lyubov:lyubov "$APP"
+bash "$APP/deploy/lyubov-http2.sh" >/dev/null || true
 systemctl restart lyubov
 echo "Сайт обновлён до версии \$(git -C "$APP" rev-parse --short HEAD)"
 EOF

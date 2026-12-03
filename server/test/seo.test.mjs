@@ -80,9 +80,12 @@ test('страницы совместимости чисел судьбы: 81 п
 test('главная: стили и скрипт — отдельными файлами, с меткой версии кэшируются на год', async () => {
   const html = await (await fetch(srv.base + '/')).text();
   assert.ok(html.length < 120000, `главная ${html.length} байт`);
-  const js = html.match(/src="(app\.js\?v=\d+)"/)?.[1], css = html.match(/href="(app\.css\?v=\d+)"/)?.[1];
-  assert.ok(js && css);
+  // app.js подгружает boot.js (путь в data-app), сам boot.js — обычным тегом
+  const js = html.match(/data-app="(app\.js\?v=\d+)"/)?.[1], boot = html.match(/src="(boot\.js\?v=\d+)"/)?.[1];
+  const css = html.match(/href="(app\.css\?v=\d+)"/)?.[1];
+  assert.ok(js && boot && css);
   assert.match((await get('/' + js)).headers.get('cache-control'), /max-age=31536000, immutable/);
+  assert.match((await get('/' + boot)).headers.get('cache-control'), /max-age=31536000, immutable/);
   assert.match((await get('/' + css)).headers.get('cache-control'), /immutable/);
   assert.equal((await get('/app.js')).headers.get('cache-control'), 'no-cache');
 });
