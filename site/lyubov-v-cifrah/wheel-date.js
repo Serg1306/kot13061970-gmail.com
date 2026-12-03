@@ -5,7 +5,7 @@
 // Чтобы оставить у поля обычный календарь, добавьте ему атрибут data-no-wheel.
 // На телефоне: колёсики крутятся пальцем, строки 44 px, значение выбирается, когда колесо остановилось.
 // Если поле стоит внутри <label>, нажатие на колёсико не открывает календарь телефона.
-// Внутри фотобудки (.mx-booth) и калькулятора первого экрана (.mx-hcalc) колёсики компактнее: видно 3 строки по 36 px вместо 5.
+// Внутри фотобудки (.mx-booth) , калькулятора первого экрана (.mx-hcalc) и форм разборов (.mx-rb-form) колёсики компактнее: видно 3 строки по 36 px вместо 5.
 (() => {
   const ROW = 44;
   const MONTHS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -45,7 +45,7 @@
     const maxY = input.max ? +input.max.slice(0, 4) : now.getFullYear() - 18;
     const years = []; for (let y = minY; y <= maxY; y++) years.push(y);
 
-    const wrap = document.createElement('div'); wrap.className = input.closest('.mx-booth, .mx-hcalc') ? 'wd compact' : 'wd';
+    const wrap = document.createElement('div'); wrap.className = input.closest('.mx-booth, .mx-hcalc, .mx-rb-form') ? 'wd compact' : 'wd';
     // Поле внутри <label>: нажатие по колёсику иначе «нажимает» сам label, и телефон открывает свой календарь.
     wrap.addEventListener('click', e => e.preventDefault());
     // Высота строки из CSS (в фотобудке строки ниже)
