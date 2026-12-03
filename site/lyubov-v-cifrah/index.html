@@ -31,9 +31,9 @@
 <meta name="twitter:description" content="Сайт знакомств, который подбирает партнёра по дате рождения: число судьбы, знак зодиака, восточный год и аркан пары.">
 <meta name="twitter:image" content="https://lyubovvcifrah.ru/og-image.jpg">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="mix.css?v=53">
+<link rel="stylesheet" href="mix.css?v=56">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="app.css?v=53">
+<link rel="stylesheet" href="app.css?v=56">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://lyubovvcifrah.ru/#website","url":"https://lyubovvcifrah.ru/","name":"Любовь в цифрах","description":"Сайт знакомств, который подбирает партнёра по дате рождения: число судьбы, знак зодиака, восточный год и аркан пары.","inLanguage":"ru","publisher":{"@id":"https://lyubovvcifrah.ru/#organization"}},{"@type":"Organization","@id":"https://lyubovvcifrah.ru/#organization","name":"Любовь в цифрах","url":"https://lyubovvcifrah.ru/","logo":{"@type":"ImageObject","url":"https://lyubovvcifrah.ru/icons/favicon-120.png"},"legalName":"ООО «ЦИФРА И РЕШЕНИЕ»","email":"b1.u@bk.ru","address":{"@type":"PostalAddress","postalCode":"623107","addressRegion":"Свердловская обл.","addressLocality":"Первоуральск","streetAddress":"пер. Серова, д. 14","addressCountry":"RU"}},{"@type":"FAQPage","@id":"https://lyubovvcifrah.ru/#faq","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Как считается совместимость?","acceptedAnswer":{"@type":"Answer","text":"Мы сравниваем ваши даты рождения по четырём системам: число судьбы (30%), знак зодиака и стихия (25%), восточный год (25%) и аркан пары (20%). В анкете человека видно, из чего сложился процент."}},{"@type":"Question","name":"Нужна ли регистрация, чтобы узнать совместимость?","acceptedAnswer":{"@type":"Answer","text":"Нет. Калькулятор, разбор пары и разбор по дате рождения работают без регистрации. Анкета нужна только для знакомства и переписки."}},{"@type":"Question","name":"Кто видит мою дату рождения?","acceptedAnswer":{"@type":"Answer","text":"В анкете показываем возраст, знак и число судьбы. Сама дата нужна только для расчёта совместимости. С VIP можно скрыть и возраст."}},{"@type":"Question","name":"Как написать человеку?","acceptedAnswer":{"@type":"Answer","text":"Поставьте симпатию. Когда она станет взаимной, откроется переписка в разделе «Сообщения». С VIP-статусом можно писать сразу, а друзьям — всегда."}},{"@type":"Question","name":"Как не попасть на мошенников?","acceptedAnswer":{"@type":"Answer","text":"Не переводите деньги людям с сайта, не сообщайте коды из СМС и данные карты. Номера карт в переписке мы не пропускаем, а ссылки и телефоны — пока собеседник вам не ответил. Если кто-то просит деньги, нажмите в его анкете «Пожаловаться»."}}]}]}</script>
 </head>
 <body>
@@ -45,7 +45,7 @@
       <span class="logo-txt"><span class="logo-name">Любовь в цифрах</span><span class="logo-motto">В какой бы части Земли ты ни находился, мы найдём твою половинку!</span></span>
     </a>
     <nav>
-      <select class="btn lang" id="langSel" aria-label="Язык · Language" title="Язык · Language" data-lang><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option><option value="uk" lang="uk">Українська</option><option value="kk" lang="kk">Қазақша</option><option value="uz" lang="uz">Oʻzbekcha</option><option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option></select>
+      <select class="btn lang" id="langSel" aria-label="Язык · Language" title="Язык · Language" data-lang><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option><option value="kk" lang="kk">Қазақша</option><option value="uz" lang="uz">Oʻzbekcha</option><option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option></select>
       <button class="btn ghost" id="themeBtn" type="button" aria-label="Сменить тему">Тема</button>
       <a class="btn ghost" href="#how">Как это работает</a><a class="btn ghost" href="#prices">Цены</a>
       <button class="btn" type="button" id="navView" hidden>Моя анкета</button>
@@ -79,6 +79,7 @@
         </div>
         <p class="mx-hnote"><span>Бесплатно и без регистрации</span> · <a href="#join" data-cta>Создать анкету</a></p>
         <form class="mx-hcalc mx-hcalc-m" data-hero-calc novalidate>
+          <p class="mx-hlead">Две даты рождения — один процент</p>
           <label><span>Ваша дата</span><input type="date" name="a" min="1920-01-01" required></label>
           <label><span>Дата партнёра</span><input type="date" name="b" min="1920-01-01" required></label>
           <button class="g3 g3-brand g3-sm" type="submit">Узнать совместимость</button>
@@ -300,7 +301,7 @@
       </div>
     </section>
 
-    <section class="mx-rb" id="razbor-pary" aria-labelledby="rbpTitle">
+    <section class="mx-rb mx-rb-after" id="razbor-pary" aria-labelledby="rbpTitle">
       <div class="mx-rb-in">
         <div class="mx-rb-head">
           <p class="mx-rb-kicker">Разбор пары · без регистрации</p>
@@ -384,7 +385,7 @@
         <ol class="steps-list" id="steps">
           <li class="on">Имя и кого вы ищете</li>
           <li>Дата рождения: сразу покажем ваши числа</li>
-          <li>Город и пара слов о себе</li>
+          <li>Город определим сами, его можно поменять</li>
           <li>До 10 фото в анкету</li>
           <li>Лента людей с фото и видео, отсортированная по совместимости</li>
         </ol>
@@ -397,15 +398,9 @@
           <div class="field" id="codeField" hidden><label for="fCode" id="codeLabel">Код из письма</label><input id="fCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр"></div>
           <button class="linkish auth-alt" type="button" id="authAlt" hidden>Войти по почте</button>
         </div>
-        <div class="wiz-head reg-only" id="wizHead"><span>Шаг <b id="wizNum">1</b> из 3</span><span class="wiz-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <div class="wiz-head reg-only" id="wizHead" hidden><span>Шаг <b id="wizNum">1</b></span></div>
         <div class="wstep" data-step="1">
-        <div class="row2 reg-only">
-          <div class="field"><label for="fName">Имя</label><input id="fName" autocomplete="given-name" maxlength="30" required></div>
-          <div class="field"><label for="fCity">Город</label>
-            <input id="fCity" list="cityList" autocomplete="address-level2" maxlength="60" placeholder="Начните вводить, например Москва" required>
-            <datalist id="cityList"></datalist>
-          </div>
-        </div>
+        <div class="field reg-only"><label for="fName">Имя</label><input id="fName" autocomplete="given-name" maxlength="30" required></div>
         <div class="field reg-only"><label>Я</label>
           <div class="seg">
             <input type="radio" name="g" id="gM" value="m"><label for="gM">мужчина</label>
@@ -419,12 +414,16 @@
             <input type="radio" name="s" id="sA" value="a"><label for="sA">не важно</label>
           </div>
         </div>
-        </div>
-        <div class="wstep" data-step="2">
         <div class="field reg-only"><label for="fBirth">Дата рождения</label><input type="date" id="fBirth" required></div>
         <div class="preview reg-only" id="preview" aria-live="polite"></div>
-        <div class="field reg-only"><label for="fAbout">О себе <span style="opacity:.7">(необязательно)</span></label><input id="fAbout" maxlength="500" placeholder="Например: люблю походы и старое кино"></div>
+        <div class="field reg-only"><label for="fCity">Город</label>
+          <input id="fCity" list="cityList" autocomplete="address-level2" maxlength="60" placeholder="Начните вводить, например Москва" required>
+          <datalist id="cityList"></datalist>
+        </div>
+        </div>
+        <div class="wstep" data-step="2">
         <div class="details edit-only">
+          <div class="field"><label for="fAbout">О себе <span style="opacity:.7">(необязательно)</span></label><input id="fAbout" maxlength="500" placeholder="Например: люблю походы и старое кино"></div>
           <div class="row2">
             <div class="field"><label for="fGoal">Цель знакомства</label><select id="fGoal"><option value="">Не указано</option></select></div>
             <div class="field"><label for="fHeight">Рост, см</label><input type="number" id="fHeight" min="140" max="220" inputmode="numeric" placeholder="Например, 170"></div>
@@ -681,12 +680,12 @@
   addEventListener('lvc:app', today);
 </script>
 <!-- Сначала то, что оживляет первый экран; код кабинета (app.js) подгружает boot.js, когда он понадобится -->
-<script src="scroll.js?v=53" defer></script>
-<script src="compat.js?v=53" defer></script>
+<script src="scroll.js?v=56" defer></script>
+<script src="compat.js?v=56" defer></script>
 <script src="logo3d.js" defer></script>
-<script src="boot.js?v=53" data-app="app.js?v=53" defer></script>
+<script src="boot.js?v=56" data-app="app.js?v=56" defer></script>
 <script src="globe.js" defer></script>
-<script src="alive.js?v=53" defer></script>
-<script src="wheel-date.js?v=53" defer></script>
+<script src="alive.js?v=56" defer></script>
+<script src="wheel-date.js?v=56" defer></script>
 </body>
 </html>

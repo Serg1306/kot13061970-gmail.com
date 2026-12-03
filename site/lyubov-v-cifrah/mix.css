@@ -513,3 +513,33 @@ html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(clamp(56px, 6vw
   .mx .mx-rb-form:has(.wd) { align-items: stretch; }
   .mx .mx-rb-form label:has(.wd) { flex: 0 0 auto; max-width: none; width: 100%; }
 }
+
+/* Телефон, 03.12.2026 (просьба владельца, анализ сайта п. 1): калькулятор — первым, сразу под шапкой, без прокрутки.
+   Люди приходят из постов «проверь совместимость» и должны сразу видеть колёсики и кнопку; на 360×640 кнопка была на 750 px.
+   Календарь и видео остаются, но стоят под калькулятором. Над колёсиками — строка-подсказка .mx-hlead (на компьютере скрыта). */
+.mx .mx-hlead { display: none; }
+@media (max-width: 760px) {
+  .mx .mx-hero.mx-static .mx-stage:not(#_) { grid-template-rows: auto auto auto; min-height: 0; padding-top: calc(var(--head-h, 64px) + 10px); padding-bottom: 28px; }
+  .mx .mx-hcalc-m:not(#_) { grid-row: 1; margin-top: 0; }
+  .mx .mx-hlead { display: block; grid-column: 1 / -1; margin: 0; text-align: center; font: 600 clamp(16px, 5vw, 20px)/1.2 var(--ui); color: #fff; letter-spacing: -.01em; white-space: nowrap; }
+  .mx .mx-hnote:not(#_), .rm .mx .mx-hnote:not(#_) { grid-row: 2; margin: 10px 0 20px; }
+  .mx .mx-hero.mx-static .mx-film:not(#_):not(#_) { grid-row: 3; height: min(62svh, 460px); }
+  .mx .mx-pad:not(#_) { grid-row: 3; align-self: start; }
+}
+html:not([lang="ru"]) .mx .mx-hlead { white-space: normal; }
+
+/* Окно разбора пары, 03.12.2026 (анализ сайта, п. 3): сразу под процентом — «Кто на сайте подходит вам»:
+   четыре настоящие анкеты с фото и их процент с вашей датой, кнопка регистрации. */
+.pr-people { display: grid; gap: .6rem; padding: .9rem; border-radius: 18px; background: rgb(255 79 139 / .14); box-shadow: inset 0 0 0 1px rgb(255 194 212 / .3); }
+.pr-people h3 { margin: 0; font-size: 1.05rem; }
+.pr-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.pr-face { position: relative; display: grid; gap: .25rem; text-align: center; min-width: 0; }
+.pr-face img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; display: block; }
+.pr-face b { position: absolute; top: .3rem; right: .3rem; padding: .1rem .4rem; border-radius: 999px; background: #ff4f8b; color: #fff; font-size: .8rem; line-height: 1.3; }
+.pr-face small { font-size: .8rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-people .btn:not(#_):not(#_) { width: 100%; justify-content: center; padding-inline: .7rem; font-size: .95rem; min-width: 0; }
+
+/* Анализ сайта, п. 9 (03.12.2026): «Разбор пары · 99 ₽» на главной — только после бесплатного результата (класс seen-result
+   ставит окно разбора). До этого на главной один платный блок — личный разбор. Строка .pr-sys объясняет 4 системы против 5. */
+body:not(.seen-result) .mx-rb-after { display: none; }
+.pr-sys { font-size: .9em; opacity: .75; margin-top: .3rem; }

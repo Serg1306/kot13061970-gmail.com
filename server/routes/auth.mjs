@@ -28,10 +28,6 @@ const WELCOME = {
     support: 'Welcome to Love in Numbers! Ask us anything about the site, payments or your profile here.',
     event: 'Your account is ready. Fill in your profile and add photos to get noticed faster.',
   },
-  uk: {
-    support: 'Ласкаво просимо до «Любов у цифрах»! Тут можна поставити запитання про сайт, оплату чи анкету.',
-    event: 'Акаунт створено. Заповніть анкету й додайте фото — так вас помітять швидше.',
-  },
   kk: {
     support: '«Махаббат сандарда»-ға қош келдіңіз! Мұнда сайт, төлем немесе анкета туралы сұрақ қоюға болады.',
     event: 'Аккаунт жасалды. Анкетаны толтырып, сурет қосыңыз — сонда сізді тезірек байқайды.',

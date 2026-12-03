@@ -148,6 +148,21 @@ const cta = c => `href="/sovmestimost.html" data-goal="seo_cta" data-from="chisl
 const FOOT = `<footer><p>Описание носит развлекательный характер. Сервис знакомств для лиц старше 18 лет.</p>
 <p>ООО «ЦИФРА И РЕШЕНИЕ», ИНН 6684050640 · <a href="/oferta.html">Оферта</a> · <a href="/privacy.html">Политика конфиденциальности</a> · <a href="/recommendations.html">Правила подбора</a></p></footer>`;
 
+/* Анализ сайта, п. 8 (03.12.2026): люди приходят на эти страницы из поиска бесплатно, но уходили, прочитав текст.
+   Теперь на каждой — калькулятор с колёсиками (две даты → страница разбора пары /para/) и кнопка
+   «Посмотреть, кто на сайте подходит вам» (регистрация). Колёсики — /wheel-date.js, без JS работает обычный выбор даты. */
+const CALC_CSS = '.seo-calc{margin-top:1.2rem}.seo-calc h2{margin-top:0}.seo-calc form{display:grid;gap:.8rem;margin-top:.6rem}.seo-calc label{display:grid;gap:.2rem;font-weight:600}.seo-calc button.cta{border:0;font:inherit;font-weight:600;cursor:pointer;justify-self:start}.seo-calc .cta2{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rose);color:#fff}';
+const calcBlock = from => `<section class="card seo-calc" aria-labelledby="seoCalcT">
+<h2 id="seoCalcT">Узнайте точный процент вашей пары</h2>
+<p class="muted">Число судьбы — только одна из четырёх систем. Выберите обе даты рождения: посчитаем число судьбы, знак, восточный год и аркан пары. Бесплатно и без регистрации.</p>
+<form action="/para/" method="get">
+<label>Ваша дата рождения<input type="date" name="a" min="1920-01-01" value="1992-03-24" required></label>
+<label>Дата партнёра<input type="date" name="b" min="1920-01-01" value="1988-02-17" required></label>
+<button class="cta" type="submit" data-goal="seo_calc" data-from="chisla-${from}">Узнать совместимость</button>
+</form>
+<a class="cta cta2" href="/#join" data-goal="seo_cta seo_join" data-from="chisla-${from}-join">Посмотреть, кто на сайте подходит вам — бесплатно</a>
+</section>`;
+
 function page({ url, title, desc, crumbs, body, ld }) {
   return `<!doctype html>
 <html lang="ru">
@@ -163,7 +178,7 @@ function page({ url, title, desc, crumbs, body, ld }) {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<style>${STYLE}</style>
+<style>${STYLE}${CALC_CSS}</style>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
@@ -173,6 +188,8 @@ function page({ url, title, desc, crumbs, body, ld }) {
 ${body}
 ${FOOT}
 </div>
+<script src="/wheel-date.js" defer></script>
+<script src="/cookie-metrika.js" defer></script>
 </body>
 </html>
 `;
@@ -204,6 +221,7 @@ function pairPage(x, y) {
 <p class="muted">Число судьбы — одна из четырёх систем. Точный процент пары считается по полным датам рождения: число судьбы, знак и стихия, восточный год и аркан пары.</p>
 <a class="cta" ${cta(`${x}-${y}`)}>Проверить совместимость по дате рождения</a>
 </div>
+${calcBlock(`${x}-${y}`)}
 <h2>Мужчина с числом судьбы ${x}</h2><p>${NUM[x].man}</p>
 <h2>Женщина с числом судьбы ${y}</h2><p>${NUM[y].woman}</p>
 <h2>Что сближает пару</h2><p>${plus}</p>
@@ -238,6 +256,7 @@ function hubPage() {
   const body = `<h1>Совместимость чисел судьбы</h1>
 <div class="card"><p>Число судьбы показывает, в каком ритме человек живёт и чего ждёт от любви. Найдите в таблице своё число (строка — мужчина, столбец — женщина) и откройте описание пары. А точный процент для вас двоих дадут полные даты рождения.</p>
 <a class="cta" ${cta('hub')}>Проверить совместимость по дате рождения</a></div>
+${calcBlock('hub')}
 <h2>Таблица совместимости, %</h2>
 <div class="tbl"><table>
 <thead><tr><th scope="col"></th>${nums.map(y => `<th scope="col">♀ ${y}</th>`).join('')}</tr></thead>

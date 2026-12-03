@@ -18,13 +18,6 @@ const PUSH_TEXT = {
     call: n => ({ title: 'Incoming call', body: `${n} is calling you` }),
     support: () => ({ title: 'Support', body: 'New message from Love in Numbers support' }),
   },
-  uk: {
-    message: n => ({ title: 'Нове повідомлення', body: `${n} написав(ла) вам` }),
-    match: n => ({ title: 'Взаємна симпатія!', body: `Ви сподобалися одне одному з ${n}` }),
-    friend_req: n => ({ title: 'Запит у друзі', body: `${n} хоче додати вас у друзі` }),
-    call: n => ({ title: 'Вхідний дзвінок', body: `${n} дзвонить вам` }),
-    support: () => ({ title: 'Підтримка', body: 'Нове повідомлення від підтримки «Любов у цифрах»' }),
-  },
   kk: {
     message: n => ({ title: 'Жаңа хабар', body: `${n} сізге жазды` }),
     match: n => ({ title: 'Өзара ұнату!', body: `Сіз бен ${n} бір-біріңізге ұнадыңыздар` }),
