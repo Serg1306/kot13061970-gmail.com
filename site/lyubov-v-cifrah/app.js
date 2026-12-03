@@ -398,7 +398,7 @@
   function afterRegister(user) {
     if (editing) { setEditing(false); enterApp('me'); toast('Анкета сохранена.'); return; }
     const a = ageOf(user.birth);
-    $('#fAgeFrom').value = Math.max(18, a - 8); $('#fAgeTo').value = a + 8; syncAge();
+    setAgeWindow(a);
     fillCityLists();
     // лента сразу по своему городу, если там есть анкеты, иначе — весь мир
     $('#fCityF').value = PEOPLE.some(p => p.city === user.city) ? user.city : '';
@@ -419,6 +419,7 @@
     const u = store.get('user');
     if (!u) return;
     document.body.classList.add('in-app');
+    if (!store.get('ageTouched') && valid(u.birth)) setAgeWindow(ageOf(u.birth));
     closeJoin();
     setEditing(false);
     setNav();
@@ -1107,9 +1108,20 @@
   const admirersN = all => LIVE.on && !isVip() ? LIVE.admirersCount : admirersOf(all).length;
   const guestsN = all => LIVE.on && !isVip() ? LIVE.guestsCount : guestsOf(all).length;
   // Фотолинейка, как в Мамбе: сверху каждой вкладки — поднятые и VIP-анкеты, затем самые совместимые; своя анкета попадает сюда после поднятия
+  /* Анализ сайта, п. 6 (03.12.2026): человеку 52 лет первыми показывались анкеты 18–19 лет (фильтр по умолчанию 18–60),
+     а в фотолинейке были анкеты вроде «Тт» без фото. Теперь возраст по умолчанию — от «возраст − 12» до «возраст + 7»
+     (человек может поменять ползунками, тогда его выбор не трогаем), а в фотолинейку и «Совпадение дня» берём
+     только анкеты с фото и нормальным именем, сначала — подходящих по возрасту. */
+  function setAgeWindow(a) {
+    if (!(a >= 18)) return;
+    $('#fAgeFrom').value = Math.max(18, Math.min(80, a - 12)); $('#fAgeTo').value = Math.max(18, Math.min(80, a + 7)); syncAge();
+  }
+  function goodName(n) { const t = String(n || '').trim(); return t.length >= 2 && /^[\p{L}][\p{L} '’.-]*$/u.test(t) && new Set(t.toLowerCase().replace(/[^\p{L}]/gu, '')).size > 1; };
+  function showcase(p) { return p.hasPhoto !== false && (!p.media || p.media.length > 0) && goodName(p.name); }
+  function inAgeWindow(p) { const a = ageOf(p.birth); return a >= +$('#fAgeFrom').value && a <= +$('#fAgeTo').value; }
   function renderPhotoline(all) {
     const box = $('#photoline'); if (!box) return;
-    const top = all.filter(p => !blocked.has(p.id) && p.hasPhoto !== false).sort((a, b) => (b.boosted || b.vip ? 1 : 0) - (a.boosted || a.vip ? 1 : 0) || b.res.total - a.res.total).slice(0, 16);
+    const top = all.filter(p => !blocked.has(p.id) && showcase(p)).sort((a, b) => (b.boosted || b.vip ? 1 : 0) - (a.boosted || a.vip ? 1 : 0) || inAgeWindow(b) - inAgeWindow(a) || b.res.total - a.res.total).slice(0, 16);
     const me = store.get('user'), boosted = wallet().boostUntil > Date.now();
     box.innerHTML = `<button class="pl-item pl-add" type="button" ${boosted ? 'disabled' : 'data-boost'} aria-label="${boosted ? 'Вы в фотолинейке' : `Попасть сюда за ${BOOST_COST} монет`}">
         <span class="pl-ava">${boosted ? avatar(me, false, myPhotos[0]?.src) : '+'}</span><span class="pl-name">${boosted ? 'Вы здесь' : 'Попасть сюда'}</span></button>
@@ -1257,7 +1269,8 @@
     box.hidden = tab !== 'feed';
     if (box.hidden) return;
     const n = dayNumber(u.birth);
-    const pool = all.filter(p => !likes.has(p.id) && !passes.has(p.id) && !matches.has(p.id)).slice(0, 20);
+    const fresh = all.filter(p => !likes.has(p.id) && !passes.has(p.id) && !matches.has(p.id) && showcase(p) && p.media?.[0]?.src);
+    const pool = (fresh.some(inAgeWindow) ? fresh.filter(inAgeWindow) : fresh).slice(0, 20);
     const pick = pool.length ? pool[hashStr(today() + u.birth) % pool.length] : null;
     box.innerHTML = `<div class="day"><span class="k">Ваше число дня</span><p style="margin-top:.4rem"><b class="num">${n}</b>${DAY_TEXT[n]}</p></div>` +
       (pick ? `<div><span class="k">Совпадение дня</span><div class="pick" style="margin-top:.5rem"><img src="${pick.media[0].src}" alt="">
@@ -1791,7 +1804,7 @@
     $('#ageFill').style.left = `${(a.value - 18) / span * 100}%`;
     $('#ageFill').style.right = `${(80 - b.value) / span * 100}%`;
   }
-  ['#fAgeFrom', '#fAgeTo'].forEach(id => $(id).addEventListener('input', syncAge));
+  ['#fAgeFrom', '#fAgeTo'].forEach(id => $(id).addEventListener('input', e => { if (e.isTrusted) store.set('ageTouched', 1); syncAge(e); }));
   syncAge();
   $('#howMore').addEventListener('click', () => {
     const open = $('#how').classList.toggle('open');
