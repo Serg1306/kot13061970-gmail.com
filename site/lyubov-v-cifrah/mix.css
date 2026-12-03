@@ -497,3 +497,8 @@ html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(clamp(56px, 6vw
   .mx .mx-hero.mx-static .mx-film:has(~ .mx-hcalc-m .wd) { height: max(220px, calc(100svh - var(--head-h, 150px) - 385px)); }
   .cookie-open .mx .mx-hero.mx-static .mx-film:has(~ .mx-hcalc-m .wd) { height: max(180px, calc(100svh - var(--head-h, 150px) - 385px - var(--cookie-h, 0px))); }
 }
+/* На невысоких телефонах (360×640 с панелями браузера) колёсики не помещались в экран высотой 100svh и обрезались
+   блоком «Уже на сайте»: первый экран растёт по содержимому, видео при этом остаётся не ниже 180–220 px. */
+@media (max-width: 760px) {
+  .mx .mx-hero.mx-static .mx-stage { height: auto; min-height: 100vh; min-height: 100svh; overflow: visible; overflow-x: clip; }
+}
