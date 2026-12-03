@@ -385,7 +385,7 @@
         <ol class="steps-list" id="steps">
           <li class="on">Имя и кого вы ищете</li>
           <li>Дата рождения: сразу покажем ваши числа</li>
-          <li>Город и пара слов о себе</li>
+          <li>Город определим сами, его можно поменять</li>
           <li>До 10 фото в анкету</li>
           <li>Лента людей с фото и видео, отсортированная по совместимости</li>
         </ol>
@@ -398,15 +398,9 @@
           <div class="field" id="codeField" hidden><label for="fCode" id="codeLabel">Код из письма</label><input id="fCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр"></div>
           <button class="linkish auth-alt" type="button" id="authAlt" hidden>Войти по почте</button>
         </div>
-        <div class="wiz-head reg-only" id="wizHead"><span>Шаг <b id="wizNum">1</b> из 3</span><span class="wiz-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <div class="wiz-head reg-only" id="wizHead" hidden><span>Шаг <b id="wizNum">1</b></span></div>
         <div class="wstep" data-step="1">
-        <div class="row2 reg-only">
-          <div class="field"><label for="fName">Имя</label><input id="fName" autocomplete="given-name" maxlength="30" required></div>
-          <div class="field"><label for="fCity">Город</label>
-            <input id="fCity" list="cityList" autocomplete="address-level2" maxlength="60" placeholder="Начните вводить, например Москва" required>
-            <datalist id="cityList"></datalist>
-          </div>
-        </div>
+        <div class="field reg-only"><label for="fName">Имя</label><input id="fName" autocomplete="given-name" maxlength="30" required></div>
         <div class="field reg-only"><label>Я</label>
           <div class="seg">
             <input type="radio" name="g" id="gM" value="m"><label for="gM">мужчина</label>
@@ -420,12 +414,16 @@
             <input type="radio" name="s" id="sA" value="a"><label for="sA">не важно</label>
           </div>
         </div>
-        </div>
-        <div class="wstep" data-step="2">
         <div class="field reg-only"><label for="fBirth">Дата рождения</label><input type="date" id="fBirth" required></div>
         <div class="preview reg-only" id="preview" aria-live="polite"></div>
-        <div class="field reg-only"><label for="fAbout">О себе <span style="opacity:.7">(необязательно)</span></label><input id="fAbout" maxlength="500" placeholder="Например: люблю походы и старое кино"></div>
+        <div class="field reg-only"><label for="fCity">Город</label>
+          <input id="fCity" list="cityList" autocomplete="address-level2" maxlength="60" placeholder="Начните вводить, например Москва" required>
+          <datalist id="cityList"></datalist>
+        </div>
+        </div>
+        <div class="wstep" data-step="2">
         <div class="details edit-only">
+          <div class="field"><label for="fAbout">О себе <span style="opacity:.7">(необязательно)</span></label><input id="fAbout" maxlength="500" placeholder="Например: люблю походы и старое кино"></div>
           <div class="row2">
             <div class="field"><label for="fGoal">Цель знакомства</label><select id="fGoal"><option value="">Не указано</option></select></div>
             <div class="field"><label for="fHeight">Рост, см</label><input type="number" id="fHeight" min="140" max="220" inputmode="numeric" placeholder="Например, 170"></div>
