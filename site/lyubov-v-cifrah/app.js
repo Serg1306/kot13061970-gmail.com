@@ -2897,7 +2897,7 @@
     if (!valid(a) || ageOf(a) < 18) return '';
     const u = store.get('user'), seek = u?.seek, me = ageOf(a);
     const city = u?.city || store.get('liveCity') || tzCity();
-    const base = PEOPLE.filter(p => visible(p) && p.hasPhoto && ageOf(p.birth) >= 18 && (!seek || !['m', 'f'].includes(seek) || p.g === seek));
+    const base = PEOPLE.filter(p => visible(p) && p.hasPhoto && goodName(p.name) && ageOf(p.birth) >= 18 && (!seek || !['m', 'f'].includes(seek) || p.g === seek));
     const near = base.filter(p => { const d = ageOf(p.birth) - me; return d >= -15 && d <= 10; });
     const pool = near.length >= 4 ? near : base;
     const top = pool.map(p => ({ p, pct: compat(a, p.birth).total }))
@@ -3004,6 +3004,9 @@
   });
   if (CHECK) setTimeout(async () => {
     goal('check_open');
+    // Вошедший человек сидит в кабинете, где калькулятора нет, а его дата известна из анкеты — сразу показываем общий процент.
+    const mine = store.get('user')?.birth;
+    if (valid(mine || '')) { pairReport(mine, CHECK); return; }
     await ask('Вас позвали проверить совместимость. Дата того, кто позвал, уже стоит. Выберите свою дату рождения и нажмите «Узнать совместимость».', 'Выбрать свою дату');
     const f = [...document.querySelectorAll('[data-hero-calc]')].find(x => x.offsetParent);
     f?.scrollIntoView({ block: 'center' }); f?.a?.focus?.({ preventScroll: true });
