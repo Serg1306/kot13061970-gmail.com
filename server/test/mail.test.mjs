@@ -98,7 +98,7 @@ test('тексты писем на двух языках', () => {
 });
 
 test('письма на всех языках сайта, неизвестный язык — по-русски', () => {
-  for (const [lang, re] of [['uk', /^Код для входу/], ['kk', /^Кіру коды/], ['uz', /^Kirish kodi/], ['de', /^Dein Anmeldecode/], ['es', /^Tu código/], ['fr', /^Votre code/], [undefined, /^Код для входа/]]) {
+  for (const [lang, re] of [['kk', /^Кіру коды/], ['uz', /^Kirish kodi/], ['de', /^Dein Anmeldecode/], ['es', /^Tu código/], ['fr', /^Votre code/], [undefined, /^Код для входа/]]) {
     assert.match(renderMail('code', lang, { code: '123456' }).subject, re);
   }
   assert.match(renderMail('message', 'es', { name: 'Ana', url: 'https://x' }).text, /Ana te ha escrito/);

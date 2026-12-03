@@ -7,13 +7,13 @@
     del(k) { try { localStorage.removeItem('lvc.' + k); } catch {} }
   };
   // Языки сайта: русский — исходный, английский — словарь EN ниже, остальные словари лежат в i18n/<код>.json и грузятся при выборе.
-  const LANGS = { ru: 'Русский', en: 'English', uk: 'Українська', kk: 'Қазақша', uz: 'Oʻzbekcha', de: 'Deutsch', es: 'Español', fr: 'Français' };
-  const LOCALES = { ru: 'ru-RU', en: 'en-GB', uk: 'uk-UA', kk: 'kk-KZ', uz: 'uz-UZ', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
+  const LANGS = { ru: 'Русский', en: 'English', kk: 'Қазақша', uz: 'Oʻzbekcha', de: 'Deutsch', es: 'Español', fr: 'Français' };
+  const LOCALES = { ru: 'ru-RU', en: 'en-GB', kk: 'kk-KZ', uz: 'uz-UZ', de: 'de-DE', es: 'es-ES', fr: 'fr-FR' };
   // первый визит: язык браузера, если он есть среди наших, иначе русский
   const browserLang = () => (navigator.languages || [navigator.language || '']).map(x => String(x).slice(0, 2).toLowerCase()).find(x => LANGS[x]) || 'ru';
   let LANG = LANGS[store.get('lang')] ? store.get('lang') : browserLang();
   // названия городов латиницей (как в английском) для языков на латинице
-  const latin = () => !['ru', 'uk', 'kk'].includes(LANG);
+  const latin = () => !['ru', 'kk'].includes(LANG);
   // Живой режим: сайт работает с сервером (server/server.mjs). Без сервера — демо-режим, всё хранится в браузере.
   // OFFLINE: сайт открыт с сервера, но сервер не ответил. Тогда никаких анкет-примеров, только «Нет соединения».
   let OFFLINE = false;

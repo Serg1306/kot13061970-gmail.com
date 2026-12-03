@@ -27,7 +27,6 @@ export const isPhone = login => String(login || '').startsWith('+');
 const CODE_TEXT = {
   ru: c => `Код входа в «Любовь в цифрах»: ${c}`,
   en: c => `Love in Numbers sign-in code: ${c}`,
-  uk: c => `Код входу в «Любов у цифрах»: ${c}`,
   kk: c => `«Махаббат сандарда» кіру коды: ${c}`,
   uz: c => `«Sevgi raqamlarda» kirish kodi: ${c}`,
   de: c => `Anmeldecode für „Liebe in Zahlen“: ${c}`,

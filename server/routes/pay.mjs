@@ -14,7 +14,6 @@ import { ensureReportKey, reportPath } from '../reportPage.mjs';
 const PAID_TEXT = {
   ru: t => `Оплата получена: ${t}. Спасибо!`,
   en: t => `Payment received: ${t}. Thank you!`,
-  uk: t => `Оплату отримано: ${t}. Дякуємо!`,
   kk: t => `Төлем алынды: ${t}. Рахмет!`,
   uz: t => `Toʻlov qabul qilindi: ${t}. Rahmat!`,
   de: t => `Zahlung erhalten: ${t}. Danke!`,
@@ -59,7 +58,6 @@ export async function mailGuestReport(app, invId) {
 const REFUND_TEXT = {
   ru: t => `Покупка «${t}» отменена, деньги возвращаются на карту.`,
   en: t => `Purchase "${t}" was cancelled and refunded.`,
-  uk: t => `Покупку «${t}» скасовано, гроші повертаються на картку.`,
   kk: t => `«${t}» сатып алуы тоқтатылды, ақша картаға қайтарылады.`,
   uz: t => `«${t}» xaridi bekor qilindi, pul kartaga qaytariladi.`,
   de: t => `Der Kauf „${t}“ wurde storniert, das Geld wird auf die Karte zurückerstattet.`,
