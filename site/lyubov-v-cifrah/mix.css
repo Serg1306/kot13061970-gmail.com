@@ -483,3 +483,22 @@ html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(clamp(56px, 6vw
   .mx .mx-hcalc-m label { color: #ffc2d4; }
   .mx .mx-hnote, .rm .mx .mx-hnote { position: static; transform: none; white-space: normal; grid-row: 4; grid-column: 1; margin-top: 8px; font-size: 13px; }
 }
+
+/* Колёсики дат в калькуляторе первого экрана (03.12.2026, просьба владельца: вводить дату руками неудобно).
+   wheel-date.js ставит колёсики день/месяц/год (по 3 строки) вместо полей; подпись слева, колёсики справа. */
+.mx .mx-hcalc:has(.wd) { grid-template-columns: minmax(0, 1fr); }
+.mx .mx-hcalc label:has(.wd) { grid-template-columns: minmax(0, 5.4em) minmax(0, 1fr); align-items: center; }
+.mx .mx-hcalc .wd { margin-top: 0; max-width: none; }
+/* на компьютере в листе календаря мало высоты: две даты рядом, подпись над колёсиками */
+.mx .mx-hcalc-in:has(.wd):not(#_) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.mx .mx-hcalc-in label:has(.wd):not(#_) { grid-template-columns: minmax(0, 1fr); }
+.mx .mx-hcalc-in .wd { gap: calc(3px * var(--k)); }
+.mx .mx-hcalc-in .wd-col { border-radius: calc(10px * var(--k)); }
+.mx .mx-hcalc-in .wd-col li small { display: none; }
+.mx .mx-hcalc-in .wd.compact { --wd-row: calc(30px * var(--k)); }
+.mx .mx-hcalc-in .wd.compact .wd-col li { font-size: calc(15px * var(--k)); }
+.mx .mx-hcalc-in .wd.compact .wd-col li.on { font-size: calc(17px * var(--k)); }
+@media (max-width: 760px) {
+  .mx .mx-hero.mx-static .mx-film:has(~ .mx-hcalc-m .wd) { height: max(220px, calc(100svh - var(--head-h, 150px) - 330px)); }
+  .cookie-open .mx .mx-hero.mx-static .mx-film:has(~ .mx-hcalc-m .wd) { height: max(180px, calc(100svh - var(--head-h, 150px) - 330px - var(--cookie-h, 0px))); }
+}

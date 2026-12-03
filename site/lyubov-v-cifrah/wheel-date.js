@@ -5,7 +5,7 @@
 // Чтобы оставить у поля обычный календарь, добавьте ему атрибут data-no-wheel.
 // На телефоне: колёсики крутятся пальцем, строки 44 px, значение выбирается, когда колесо остановилось.
 // Если поле стоит внутри <label>, нажатие на колёсико не открывает календарь телефона.
-// Внутри фотобудки на главной (.mx-booth) колёсики компактнее: видно 3 строки по 36 px вместо 5.
+// Внутри фотобудки (.mx-booth) и калькулятора первого экрана (.mx-hcalc) колёсики компактнее: видно 3 строки по 36 px вместо 5.
 (() => {
   const ROW = 44;
   const MONTHS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -45,11 +45,13 @@
     const maxY = input.max ? +input.max.slice(0, 4) : now.getFullYear() - 18;
     const years = []; for (let y = minY; y <= maxY; y++) years.push(y);
 
-    const wrap = document.createElement('div'); wrap.className = input.closest('.mx-booth') ? 'wd compact' : 'wd';
+    const wrap = document.createElement('div'); wrap.className = input.closest('.mx-booth, .mx-hcalc') ? 'wd compact' : 'wd';
     // Поле внутри <label>: нажатие по колёсику иначе «нажимает» сам label, и телефон открывает свой календарь.
     wrap.addEventListener('click', e => e.preventDefault());
     // Высота строки из CSS (в фотобудке строки ниже)
-    const rowH = () => D.ul.firstElementChild?.offsetHeight || ROW;
+    // Высота строки бывает дробной (в листе календаря на главной она масштабируется), а offsetHeight округляет её,
+    // и на сотом году колесо уезжало на строку. Поэтому берём точный шаг: расстояние от первой строки до последней.
+    const rowH = (c = D) => { const u = c.ul, n = u.children.length; return n > 1 ? (u.lastElementChild.offsetTop - u.firstElementChild.offsetTop) / (n - 1) || ROW : u.firstElementChild?.offsetHeight || ROW; };
     const mk = (cls, label, items, fmt) => {
       const col = document.createElement('div'); col.className = 'wd-col ' + cls; col.tabIndex = 0;
       col.setAttribute('role', 'spinbutton'); col.setAttribute('aria-label', label);
@@ -84,7 +86,7 @@
       c.i = Math.max(0, Math.min(c.items.length - 1, i));
       c.h = c.col.clientHeight;
       quiet = true;
-      c.col.scrollTo({ top: c.i * rowH(), behavior: smooth ? 'smooth' : 'auto' });
+      c.col.scrollTo({ top: c.i * rowH(c), behavior: smooth ? 'smooth' : 'auto' });
       setTimeout(() => { quiet = false; }, smooth ? 350 : 50);
     }
     function commit() {
@@ -114,7 +116,7 @@
       const settle = () => {
         if (quiet || finger || !c.col.clientHeight) return;
         if (c.h !== c.col.clientHeight) { scrollTo(c, c.i); return; }
-        const i = Math.max(0, Math.min(c.items.length - 1, Math.round(c.col.scrollTop / rowH())));
+        const i = Math.max(0, Math.min(c.items.length - 1, Math.round(c.col.scrollTop / rowH(c))));
         if (i === c.i) return;
         c.i = i; touched = true; commit();
       };
