@@ -1448,3 +1448,7 @@ body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
   body:not(.in-app) .top .logo .logo-ball, body:not(.in-app) .top .logo svg { width: 8.5vw; height: 8.5vw; }
   body:not(.in-app) .top nav .g3-sm:not(#_):not(#_) { padding-inline: .7rem; font-size: 14px; }
 }
+
+/* 03.12.2026: регистрация стала одним длинным экраном — пока открыта плашка cookie, под формой запас на её высоту,
+   чтобы кнопку «Показать мои совпадения» можно было прокрутить над плашкой (раньше её низ оставался под плашкой). */
+.cookie-open body.join-open #landing > .t-join { padding-bottom: calc(16px + var(--cookie-h, 0px)) !important; }

@@ -969,8 +969,17 @@
     if (more && !document.body.classList.contains('in-app')) requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView());
     heroVideos();
   }
+  // Анализ сайта, п. 4: город в регистрации угадываем сами (выбор в «Уже на сайте» или часовой пояс), человек может поменять.
+  // try: при открытии по ссылке #join функция может сработать раньше, чем объявлены tzCity и guestBirth.
+  function guessCity() {
+    try { if (store.get('user') || editing || $('#fCity').value) return; const c = store.get('liveCity') || tzCity(); if (c) $('#fCity').value = cityName(c); } catch {}
+  }
+  function guessBirth() {
+    try { if (store.get('user') || editing || $('#fBirth').value) return; const b = guestBirth(); if (b) { $('#fBirth').value = b; $('#fBirth').dispatchEvent(new Event('input')); } } catch {}
+  }
   function openJoin() {
     if (OFFLINE) return showOffline(true);
+    guessCity(); guessBirth();
     goal('cta_click');
     if (document.body.classList.contains('in-app')) leaveApp();
     document.body.classList.add('join-open');
@@ -3003,6 +3012,8 @@
   // и в формы платных разборов, чтобы человеку не крутить колёсики заново.
   function syncDates(a, b) {
     const set = (i, v) => { if (i && valid(v) && i.value !== v) i.value = v; };
+    // Анализ сайта, п. 4: первая дата калькулятора — дата человека; она же встаёт в регистрацию (если ему 18+ и анкеты ещё нет).
+    if (!store.get('user') && valid(a) && ageOf(a) >= 18) { store.set('guestBirth', a); if (!editing) set($('#fBirth'), a); }
     const booth = document.querySelectorAll('.mx-booth form[data-calc] input[type=date]');
     set(booth[0], a); set(booth[1], b);
     const rbp = document.querySelector('[data-rbp-form]'); set(rbp?.a, a); set(rbp?.b, b);
