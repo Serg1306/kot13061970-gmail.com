@@ -2922,7 +2922,9 @@
   document.querySelectorAll('[data-hero-calc]').forEach(f => {
     const today = new Date().toISOString().slice(0, 10);
     f.querySelectorAll('input[type=date]').forEach(i => { i.max = today; });
-    if (!f.a.value) f.a.value = [store.get('user')?.birth, guestBirth()].find(valid) || '';
+    // Как в фотобудке: колёсики сразу стоят на датах-примерах, человек докручивает свои.
+    if (!f.a.value) f.a.value = [store.get('user')?.birth, guestBirth()].find(valid) || '1992-03-24';
+    if (!f.b.value) f.b.value = '1988-02-17';
     f.addEventListener('submit', e => {
       e.preventDefault();
       const [a, b] = [f.a.value, f.b.value];
