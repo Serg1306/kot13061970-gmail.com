@@ -513,3 +513,17 @@ html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(clamp(56px, 6vw
   .mx .mx-rb-form:has(.wd) { align-items: stretch; }
   .mx .mx-rb-form label:has(.wd) { flex: 0 0 auto; max-width: none; width: 100%; }
 }
+
+/* Телефон, 03.12.2026 (просьба владельца, анализ сайта п. 1): калькулятор — первым, сразу под шапкой, без прокрутки.
+   Люди приходят из постов «проверь совместимость» и должны сразу видеть колёсики и кнопку; на 360×640 кнопка была на 750 px.
+   Календарь и видео остаются, но стоят под калькулятором. Над колёсиками — строка-подсказка .mx-hlead (на компьютере скрыта). */
+.mx .mx-hlead { display: none; }
+@media (max-width: 760px) {
+  .mx .mx-hero.mx-static .mx-stage:not(#_) { grid-template-rows: auto auto auto; min-height: 0; padding-top: calc(var(--head-h, 64px) + 10px); padding-bottom: 28px; }
+  .mx .mx-hcalc-m:not(#_) { grid-row: 1; margin-top: 0; }
+  .mx .mx-hlead { display: block; grid-column: 1 / -1; margin: 0; text-align: center; font: 600 clamp(16px, 5vw, 20px)/1.2 var(--ui); color: #fff; letter-spacing: -.01em; white-space: nowrap; }
+  .mx .mx-hnote:not(#_), .rm .mx .mx-hnote:not(#_) { grid-row: 2; margin: 10px 0 20px; }
+  .mx .mx-hero.mx-static .mx-film:not(#_):not(#_) { grid-row: 3; height: min(62svh, 460px); }
+  .mx .mx-pad:not(#_) { grid-row: 3; align-self: start; }
+}
+html:not([lang="ru"]) .mx .mx-hlead { white-space: normal; }
