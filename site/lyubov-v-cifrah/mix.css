@@ -502,3 +502,14 @@ html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(clamp(56px, 6vw
 @media (max-width: 760px) {
   .mx .mx-hero.mx-static .mx-stage { height: auto; min-height: 100vh; min-height: 100svh; overflow: visible; overflow-x: clip; }
 }
+
+/* Колёсики дат в формах «Разбор по дате рождения» и «Разбор пары» (03.12.2026): те же, что в фотобудке и калькуляторе.
+   Подпись над колёсиками; даты рядом на компьютере, друг под другом на телефоне. Пока дата не выбрана, колёсики серые. */
+.mx .mx-rb-form:has(.wd) { align-items: end; }
+.mx .mx-rb-form label:has(.wd) { flex: 1 1 280px; max-width: 420px; min-width: 0; }
+.mx .mx-rb-form .wd { margin-top: 0; max-width: none; }
+.mx .mx-rb-form:has(.wd) button { flex: 0 0 auto; }
+@media (max-width: 560px) {
+  .mx .mx-rb-form:has(.wd) { align-items: stretch; }
+  .mx .mx-rb-form label:has(.wd) { flex: 0 0 auto; max-width: none; width: 100%; }
+}
