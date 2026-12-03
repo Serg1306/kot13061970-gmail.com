@@ -19,6 +19,7 @@ import { createPush } from './push.mjs';
 import { scanFaces } from './photos.mjs';
 import { createSms } from './sms.mjs';
 import { createVkBot } from './vkbot.mjs';
+import { createTgBot } from './tgbot.mjs';
 import actionRoutes from './routes/actions.mjs';
 import adminRoutes from './routes/admin.mjs';
 import authRoutes from './routes/auth.mjs';
@@ -211,6 +212,12 @@ export function createApp(env = process.env, { log = console } = {}) {
       res.writeHead(301, { location: p + '.html' + url.search }); return res.end();
     }
     const ext = path.extname(file).toLowerCase();
+    // Калькулятор /calc/ открывается как Telegram Mini App: в веб-версии Telegram это рамка (iframe) на web.telegram.org,
+    // поэтому только этой странице разрешаем показ внутри Telegram. Остальные страницы по-прежнему нельзя встраивать.
+    if (p === '/calc/' || p === '/calc/index.html') {
+      res.setHeader('Content-Security-Policy', String(res.getHeader('Content-Security-Policy')).replace("frame-ancestors 'none'", 'frame-ancestors https://web.telegram.org https://*.telegram.org'));
+      res.removeHeader('X-Frame-Options');
+    }
     // Скрипты и стили с меткой версии (app.js?v=40) не меняются — браузер хранит их год и не перекачивает;
     // при правке файла метку поднимают в index.html. Без метки — проверка при каждом заходе.
     const versioned = (ext === '.js' || ext === '.css') && /^\d+$/.test(url.searchParams.get('v') || '');
@@ -260,13 +267,16 @@ export function createApp(env = process.env, { log = console } = {}) {
   // Бот «ПАРА» в сообщениях сообщества ВК (включается командой lyubov-vkbot).
   const vkBot = config.vkBot ? createVkBot(config.vkBot, { log: logger, publicUrl: config.publicUrl }).start() : null;
   if (vkBot) logger.info?.('Бот ВК «ПАРА» включён');
+  // Telegram-бот «ПАРА» с калькулятором (включается командой lyubov-tgbot).
+  const tgBot = config.tgBot ? createTgBot(config.tgBot, { log: logger, publicUrl: config.publicUrl }).start() : null;
+  if (tgBot) logger.info?.('Telegram-бот «ПАРА» включён');
 
   const server = http.createServer((req, res) => { handle(req, res); });
   server.requestTimeout = 60e3;
   server.headersTimeout = 20e3;
 
   return {
-    app, server, cleanup, checkOrders, faces, vkBot,
+    app, server, cleanup, checkOrders, faces, vkBot, tgBot,
     listen(port = config.port, host = config.host) {
       return new Promise(resolve => server.listen(port, host, () => resolve(server.address().port)));
     },
@@ -275,6 +285,7 @@ export function createApp(env = process.env, { log = console } = {}) {
       clearInterval(payTimer);
       faces.stop();
       vkBot?.stop();
+      tgBot?.stop();
       server.closeAllConnections?.();
       return new Promise(resolve => server.close(() => { db.close(); resolve(); }));
     },

@@ -11,6 +11,7 @@
 #   lyubov-yandex     — вход через Яндекс ID: ClientID и Client secret приложения
 #   lyubov-mail       — настроить почту для кодов входа (Яндекс)
 #   lyubov-vkbot      — бот «ПАРА» в сообщениях сообщества ВК: ключ доступа сообщества
+#   lyubov-tgbot      — Telegram-бот «ПАРА» с калькулятором: ключ бота от @BotFather
 #   lyubov-domain     — подключить домен и HTTPS
 #   lyubov-update     — обновить сайт до последней версии
 #   lyubov-backup     — сделать резервную копию (делается и сама каждую ночь)
@@ -230,6 +231,12 @@ cat > /usr/local/bin/lyubov-vkbot <<EOF
 exec bash "$APP/deploy/lyubov-vkbot.sh" "\$@"
 EOF
 
+cat > /usr/local/bin/lyubov-tgbot <<EOF
+#!/bin/sh
+# Telegram-бот «ПАРА» с калькулятором: сам скрипт лежит в репозитории и обновляется вместе с сайтом.
+exec bash "$APP/deploy/lyubov-tgbot.sh" "\$@"
+EOF
+
 cat > /usr/local/bin/lyubov-sms <<'EOF'
 #!/usr/bin/env bash
 # Вход по номеру телефона: СМС с кодом через SMS.ru. Ключ остаётся на сервере.
@@ -340,8 +347,8 @@ systemctl restart lyubov
 echo "Сайт обновлён до версии \$(git -C "$APP" rev-parse --short HEAD)"
 EOF
 rm -f /usr/local/bin/lyubov-robokassa
-chmod +x /usr/local/bin/lyubov-backup /usr/local/bin/lyubov-tkassa /usr/local/bin/lyubov-sms /usr/local/bin/lyubov-vk /usr/local/bin/lyubov-yandex /usr/local/bin/lyubov-mail /usr/local/bin/lyubov-vkbot /usr/local/bin/lyubov-domain /usr/local/bin/lyubov-update
-ok "Команды lyubov-tkassa, lyubov-sms, lyubov-vk, lyubov-yandex, lyubov-mail, lyubov-vkbot, lyubov-domain, lyubov-update, lyubov-backup готовы"
+chmod +x /usr/local/bin/lyubov-backup /usr/local/bin/lyubov-tkassa /usr/local/bin/lyubov-sms /usr/local/bin/lyubov-vk /usr/local/bin/lyubov-yandex /usr/local/bin/lyubov-mail /usr/local/bin/lyubov-vkbot /usr/local/bin/lyubov-tgbot /usr/local/bin/lyubov-domain /usr/local/bin/lyubov-update
+ok "Команды lyubov-tkassa, lyubov-sms, lyubov-vk, lyubov-yandex, lyubov-mail, lyubov-vkbot, lyubov-tgbot, lyubov-domain, lyubov-update, lyubov-backup готовы"
 
 say "8/8. Проверка"
 if curl -fsS http://127.0.0.1/api/config | grep -q '"live":true'; then ok "Сайт работает: http://$IP/"; else warn "Сайт не ответил, журнал: journalctl -u lyubov -n 50"; fi

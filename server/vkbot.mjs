@@ -79,11 +79,11 @@ function personLine(L, iso) {
 }
 
 // Текст результата и ссылки.
-export function resultText(a, b, publicUrl) {
+export function resultText(a, b, publicUrl, utm = UTM) {
   const L = lvc();
   const r = L.compat(a, b);
   const site = String(publicUrl || 'https://lyubovvcifrah.ru').replace(/\/+$/, '');
-  const join = `${site}/?${UTM}#join`;
+  const join = `${site}/?${utm}#join`;
   const text = [
     `💞 Совместимость пары — ${r.total}%`,
     `${L.verdictOf(r.total)}.`,
@@ -92,7 +92,7 @@ export function resultText(a, b, publicUrl) {
     personLine(L, b),
     `Аркан пары — ${r.pairArcanum}, «${r.arc[0]}»: ${r.arc[1]}`,
     '',
-    `Разбор пары по четырём системам: ${site}/para/${pairSlug(a, b)}?${UTM}`,
+    `Разбор пары по четырём системам: ${site}/para/${pairSlug(a, b)}?${utm}`,
     '',
     `Полный разбор и подходящие вам люди — после бесплатной регистрации на сайте: ${join}`,
     '',
@@ -102,7 +102,8 @@ export function resultText(a, b, publicUrl) {
 }
 
 // Один шаг разговора. dialog — { a?: дата первого } или null. Возвращает { reply, dialog, result? } или null (молчать).
-export function step(dialog, message, { now = Date.now(), publicUrl } = {}) {
+// utm — метка источника ссылок (у Telegram-бота своя, см. server/tgbot.mjs).
+export function step(dialog, message, { now = Date.now(), publicUrl, utm } = {}) {
   const t = norm(message.text);
   let cmd = null;
   try { cmd = message.payload ? JSON.parse(message.payload).command : null; } catch { cmd = null; }
@@ -112,7 +113,7 @@ export function step(dialog, message, { now = Date.now(), publicUrl } = {}) {
   const engaged = !!dialog || isTrigger(t) || isStart(t) || cmd === 'start' || cmd === 'pair' || dates.length >= 2;
   if (!engaged) return null;
   if (all.length >= 2) {
-    const res = resultText(all[0], all[1], publicUrl);
+    const res = resultText(all[0], all[1], publicUrl, utm);
     return { reply: res.text, dialog: null, result: res };
   }
   if (all.length === 1) return { reply: TEXTS.askB(all[0]), dialog: { a: all[0] } };

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { oauthConfig } from './oauth.mjs';
 import { normPhone } from './sms.mjs';
 import { vkBotConfig } from './vkbot.mjs';
+import { tgBotConfig } from './tgbot.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE_DIR = path.join(ROOT, 'site', 'lyubov-v-cifrah');
@@ -44,6 +45,8 @@ export function loadConfig(env = process.env) {
     oauth: oauthConfig(env),
     // Бот «ПАРА» в сообщениях сообщества ВК, см. server/vkbot.mjs.
     vkBot: vkBotConfig(env),
+    // Telegram-бот «ПАРА» с калькулятором (Mini App), см. server/tgbot.mjs.
+    tgBot: tgBotConfig(env),
     devCodes: env.DEV_CODES === '1',
     // Вход и регистрация по коду из СМС или письма. По умолчанию выключены: регистрация только через VK ID и Яндекс ID.
     // Админы из ADMIN_EMAILS входят по коду всегда (страница /#admin-login).
