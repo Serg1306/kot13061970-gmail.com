@@ -3359,8 +3359,20 @@
     n.innerHTML = ym
       ? '<span>Мы используем cookie, чтобы вы оставались в аккаунте. С вашего разрешения включим ещё Яндекс Метрику — статистику посещений. Подробнее — в <a href="privacy.html#ru-10">политике конфиденциальности</a>.</span><span class="cookie-btns"><button class="btn" type="button" data-ck="essential">Только нужные</button><button class="btn rose" type="button" data-ck="all">Принять</button></span>'
       : '<span>Мы используем cookie и память браузера, чтобы сайт работал и вы оставались в аккаунте. Подробнее — в <a href="privacy.html#ru-10">политике конфиденциальности</a>.</span><span class="cookie-btns"><button class="btn rose" type="button" data-ck="essential">Понятно</button></span>';
-    n.onclick = e => { const b = e.target.closest('[data-ck]'); if (!b) return; store.set('cookieOk', b.dataset.ck); n.remove(); if (b.dataset.ck === 'all' && ym) startMetrika(id); };
+    // Пока плашка открыта, первый экран сжимается на её высоту (--cookie-h), чтобы поля калькулятора не оказались под ней;
+    // пока человек вводит что-то в форму, плашка уезжает вниз и не мешает (выбор при этом не запоминается).
+    const root = document.documentElement, fit = () => root.style.setProperty('--cookie-h', n.offsetHeight + 'px');
+    const typing = e => n.classList.toggle('away', e.type === 'focusin' && !n.contains(e.target) && e.target.matches('input, select, textarea'));
+    n.onclick = e => {
+      const b = e.target.closest('[data-ck]'); if (!b) return;
+      store.set('cookieOk', b.dataset.ck); n.remove();
+      root.classList.remove('cookie-open'); root.style.removeProperty('--cookie-h');
+      removeEventListener('resize', fit); document.removeEventListener('focusin', typing); document.removeEventListener('focusout', typing);
+      if (b.dataset.ck === 'all' && ym) startMetrika(id);
+    };
     document.body.appendChild(n);
+    root.classList.add('cookie-open'); fit(); addEventListener('resize', fit);
+    document.addEventListener('focusin', typing); document.addEventListener('focusout', typing);
   }
   function startMetrika(id) {
     window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); }; window.ym.l = Date.now();

@@ -476,6 +476,8 @@ html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(clamp(56px, 6vw
 @media (max-width: 760px) {
   .mx .mx-hero.mx-static .mx-stage { grid-template-rows: auto 1fr auto auto; padding-bottom: 14px; }
   .mx .mx-hero.mx-static .mx-film { height: max(260px, calc(100svh - var(--head-h, 150px) - 196px)); }
+  /* пока внизу открыта плашка о cookie, видео ниже на её высоту — поля калькулятора остаются над плашкой */
+  .cookie-open .mx .mx-hero.mx-static .mx-film { height: max(200px, calc(100svh - var(--head-h, 150px) - 196px - var(--cookie-h, 0px))); }
   .mx .mx-hcalc-in { display: none; }
   .mx .mx-hcalc-m { display: grid; grid-row: 3; grid-column: 1; margin-top: 14px; }
   .mx .mx-hcalc-m label { color: #ffc2d4; }

@@ -623,9 +623,11 @@ footer .legal { flex-basis: 100%; max-width: none; padding-top: 1rem; border-top
 .cookie-note { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 60; max-width: 36rem; margin-inline: auto; display: flex; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: .8rem 1rem; box-shadow: 0 10px 30px #23163a33; font-size: .88rem; }
 /* телефон: полоска внизу не выше пятой части экрана, обе кнопки в одну строку и целиком на экране */
 @media (max-width: 640px) {
-  .cookie-note { left: 0; right: 0; bottom: 0; max-width: none; border-radius: 16px 16px 0 0; flex-direction: column; align-items: stretch; gap: .55rem; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); font-size: .8rem; line-height: 1.35; max-height: 22vh; max-height: 22svh; overflow: auto; }
-  .cookie-note .cookie-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); flex-wrap: nowrap; width: 100%; }
-  .cookie-note .cookie-btns .btn { min-width: 0; width: 100%; padding: .55rem .6rem; font-size: .85rem; white-space: normal; line-height: 1.15; justify-content: center; }
+  .cookie-note { left: 0; right: 0; bottom: 0; max-width: none; border-radius: 16px 16px 0 0; gap: .7rem; padding: .55rem .8rem calc(.55rem + env(safe-area-inset-bottom)); font-size: .74rem; line-height: 1.3; max-height: 22vh; max-height: 22svh; overflow: auto; transition: transform .2s ease-out; }
+  .cookie-note .cookie-btns { flex-wrap: nowrap; }
+  .cookie-note .cookie-btns .btn { min-width: 0; padding: .45rem .8rem; font-size: .8rem; white-space: nowrap; line-height: 1.15; justify-content: center; }
+  /* пока вводят дату или текст — плашка уезжает вниз, чтобы не закрывать поле */
+  .cookie-note.away { transform: translateY(110%); }
 }
 .tile .badge.wait { left: auto; right: .4rem; background: var(--sun); color: #23163a; }
 .safety { display: flex; gap: 1.2rem; flex-wrap: wrap; border-top: 1px dashed var(--line); padding-top: .7rem; }
