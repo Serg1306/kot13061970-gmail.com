@@ -527,3 +527,14 @@ html:not([lang="ru"]) .mx .mx-sheet.mx-cover h1 { font-size: min(clamp(56px, 6vw
   .mx .mx-pad:not(#_) { grid-row: 3; align-self: start; }
 }
 html:not([lang="ru"]) .mx .mx-hlead { white-space: normal; }
+
+/* Окно разбора пары, 03.12.2026 (анализ сайта, п. 3): сразу под процентом — «Кто на сайте подходит вам»:
+   четыре настоящие анкеты с фото и их процент с вашей датой, кнопка регистрации. */
+.pr-people { display: grid; gap: .6rem; padding: .9rem; border-radius: 18px; background: rgb(255 79 139 / .14); box-shadow: inset 0 0 0 1px rgb(255 194 212 / .3); }
+.pr-people h3 { margin: 0; font-size: 1.05rem; }
+.pr-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.pr-face { position: relative; display: grid; gap: .25rem; text-align: center; min-width: 0; }
+.pr-face img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; display: block; }
+.pr-face b { position: absolute; top: .3rem; right: .3rem; padding: .1rem .4rem; border-radius: 999px; background: #ff4f8b; color: #fff; font-size: .8rem; line-height: 1.3; }
+.pr-face small { font-size: .8rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-people .btn:not(#_):not(#_) { width: 100%; justify-content: center; padding-inline: .7rem; font-size: .95rem; min-width: 0; }

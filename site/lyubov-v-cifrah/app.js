@@ -2406,6 +2406,8 @@
   // короткие куски переводим только целиком, чтобы «по» не ломало «по городам»
   const EN_EXACT = {"или": "or", "Поделиться": "Share", "Сохранить": "Save", "по": "under the", "и даю": "and give my", "Войти": "Sign in", "Другое": "Other", "Приложение": "App", "Пью": "Drink", "Вы": "You", "Партнёр": "Partner"};
   const CYR = /[А-Яа-яЁё]/;
+  // Тексты блока «Кто на сайте подходит вам» (03.12.2026) — отдельной строкой, чтобы не переписывать длинный словарь.
+  Object.assign(EN, { "Кто на сайте подходит вам": "Who on the site matches you", "Смотреть всех — бесплатно": "See them all — free" });
   const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Граница слова нужна только там, где ключ начинается или заканчивается буквой: «Одна стихия (» должно совпасть перед «вода».
   const L = 'А-Яа-яЁё';
@@ -2864,6 +2866,23 @@
   const dmy = s => s.split('-').reverse().join('-');
   const pairPath = (a, b) => `/para/${dmy(a)}-i-${dmy(b)}`;
   const pairUrl = (a, b) => `${location.origin}${pairPath(a, b)}`;
+  // Сразу после процента — настоящие люди с сайта и их совместимость с первой датой (анализ сайта, п. 3, 03.12.2026):
+  // любопытство «кто подходит мне» — главный повод зарегистрироваться. Только анкеты с фото, 18+, подходящего пола
+  // (если человек вошёл) и близкого возраста; свой город — выше. Нет подходящих — блока нет, остаётся прежняя кнопка.
+  function matchPeople(a) {
+    if (!valid(a) || ageOf(a) < 18) return '';
+    const u = store.get('user'), seek = u?.seek, me = ageOf(a);
+    const city = u?.city || store.get('liveCity') || tzCity();
+    const base = PEOPLE.filter(p => visible(p) && p.hasPhoto && ageOf(p.birth) >= 18 && (!seek || !['m', 'f'].includes(seek) || p.g === seek));
+    const near = base.filter(p => { const d = ageOf(p.birth) - me; return d >= -15 && d <= 10; });
+    const pool = near.length >= 4 ? near : base;
+    const top = pool.map(p => ({ p, pct: compat(a, p.birth).total }))
+      .sort((x, y) => (y.pct + (y.p.city === city ? 6 : 0)) - (x.pct + (x.p.city === city ? 6 : 0))).slice(0, 4).sort((x, y) => y.pct - x.pct);
+    if (top.length < 2) return '';
+    return `<section class="pr-people"><h3>Кто на сайте подходит вам</h3>
+      <div class="pr-faces">${top.map(({ p, pct }) => `<span class="pr-face"><img src="${esc(p.media[0].src)}" alt="" loading="lazy"><b>${pct}%</b><small>${esc(p.name)}${ageTxt(p)}</small></span>`).join('')}</div>
+      <button class="btn rose g3 g3-brand" type="button" data-pr="match">Смотреть всех — бесплатно</button></section>`;
+  }
   function pairReport(a, b) {
     const r = compat(a, b), fa = factsOf(a), fb = factsOf(b);
     const pts = p => Math.round(p.v * p.w), max = p => Math.round(p.w * 100);
@@ -2871,9 +2890,11 @@
       num: `${fa.life} и ${fb.life}`, zod: `${fa.z.name} и ${fb.z.name}`, east: `${fa.e.name} и ${fb.e.name}`, arc: `${r.pairArcanum}, ${r.arc[0]}`
     };
     const why = p => p.key === 'arc' ? r.arc[1] : p.why;
+    const people = matchPeople(a);
     $('#pairDlgBody').innerHTML = `
       <div class="head"><h2 id="pairDlgT">${a.split('-').reverse().join('.')} + ${b.split('-').reverse().join('.')}</h2><button class="x" type="button" data-close aria-label="Закрыть">×</button></div>
       <div class="pr-top"><b class="pr-pct">${r.total}<small>%</small></b><span>${esc(verdictOf(r.total))}</span></div>
+      ${people}
       <button class="btn rose g3 g3-brand pr-card" type="button" data-pr="card">Поделиться с друзьями: «Мы совместимы на ${r.total}%»</button>
       <ul class="pr-lines">${r.parts.map(p => `<li style="--c:${p.c}"><div><b>${esc(p.t)}</b><span class="pr-who">${esc(head[p.key] || '')}</span><span class="pr-pts">${pts(p)} / ${max(p)}</span></div><p>${esc(why(p))}</p></li>`).join('')}</ul>
       <section class="pr-full"><h3>Полный разбор пары <span>${rub(SHOP.pair_report.price)}</span></h3>
@@ -2882,7 +2903,7 @@
       <div class="pr-btns">
         <button class="btn g3" type="button" data-pr="send">Отправить разбор партнёру</button>
         <button class="btn g3" type="button" data-pr="story">Скачать картинку для сторис</button>
-        <button class="btn g3 g3-blue" type="button" data-pr="match">Кто в вашем городе совпадает на 85%+</button>
+        ${people ? '' : '<button class="btn g3 g3-blue" type="button" data-pr="match">Кто в вашем городе совпадает на 85%+</button>'}
       </div>
       <p class="pr-more"><a href="${pairPath(a, b)}">Открыть разбор отдельной страницей</a></p>`;
     const d = $('#pairDlg'); d.dataset.a = a; d.dataset.b = b;
@@ -2929,12 +2950,23 @@
       e.preventDefault();
       const [a, b] = [f.a.value, f.b.value];
       if (!valid(a) || !valid(b)) return toast(f.querySelector('.wd') ? 'Покрутите колёсики: выберите обе даты рождения.' : 'Укажите обе даты рождения.');
+      syncDates(a, b);
       pairReport(a, b);
     });
   });
+  // Анализ сайта, п. 2 (03.12.2026): даты вводятся один раз. После расчёта те же даты встают в фотобудку
+  // и в формы платных разборов, чтобы человеку не крутить колёсики заново.
+  function syncDates(a, b) {
+    const set = (i, v) => { if (i && valid(v) && i.value !== v) i.value = v; };
+    const booth = document.querySelectorAll('.mx-booth form[data-calc] input[type=date]');
+    set(booth[0], a); set(booth[1], b);
+    const rbp = document.querySelector('[data-rbp-form]'); set(rbp?.a, a); set(rbp?.b, b);
+    set(document.querySelector('[data-rb-form]')?.birth, a);
+  }
   // Фотобудка: после «Щёлк!» вспышка, затем тот же разбор.
   document.querySelector('.mx-booth form[data-calc]')?.addEventListener('submit', e => {
     const [a, b] = [...e.currentTarget.querySelectorAll('input[type=date]')].map(i => i.value);
+    if (valid(a) && valid(b)) syncDates(a, b);
     if (valid(a) && valid(b)) setTimeout(() => pairReport(a, b), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
   });
   // Блок «Разбор по дате рождения» на главной: дата → окно оплаты (вход не нужен).
