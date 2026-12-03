@@ -8,7 +8,7 @@ import path from 'node:path';
 import { loadConfig } from './config.mjs';
 import { openDb } from './db.mjs';
 import {
-  HttpError, TEXT, clientIp, createLimiter, isHttps, parseCookies, readBody, safeJoin, securityHeaders, sendJson, sendText, serveFile,
+  HttpError, TEXT, clientIp, createLimiter, isHttps, parseCookies, readBody, safeJoin, securityHeaders, allowTelegramFrame, sendJson, sendText, serveFile,
 } from './http.mjs';
 import { createMailer } from './mail.mjs';
 import { isSafeName } from './media.mjs';
@@ -25,6 +25,7 @@ import oauthRoutes from './routes/oauth.mjs';
 import payRoutes, { checkPendingOrders } from './routes/pay.mjs';
 import peopleRoutes from './routes/people.mjs';
 import profileRoutes from './routes/profile.mjs';
+import telegramRoutes from './routes/telegram.mjs';
 
 const COOKIE = 'lvc_s';
 const SESSION_TTL = 60 * 24 * 3600 * 1000;
@@ -67,7 +68,7 @@ export function createApp(env = process.env, { log = console } = {}) {
   app.notify = createNotifier(app);
 
   const router = createRouter();
-  for (const add of [authRoutes, oauthRoutes, profileRoutes, peopleRoutes, actionRoutes, payRoutes, adminRoutes]) add(router.route);
+  for (const add of [authRoutes, oauthRoutes, profileRoutes, peopleRoutes, actionRoutes, payRoutes, adminRoutes, telegramRoutes]) add(router.route);
 
   // Пользователь по cookie сессии. Время последней активности обновляется не чаще раза в минуту.
   function sessionUser(token) {
@@ -197,6 +198,12 @@ export function createApp(env = process.env, { log = console } = {}) {
       const html = Buffer.from(pairPage(pair, config.publicUrl || `${isHttps(req, config.publicUrl) ? 'https' : 'http'}://${host}`));
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': html.length, 'cache-control': 'public, max-age=3600' });
       return res.end(req.method === 'HEAD' ? undefined : html);
+    }
+    // Лёгкий калькулятор: /calc без перенаправления на /calc.html (на мобильном интернете каждый лишний запрос — заметная пауза).
+    if (p === '/calc' || p === '/calc/' || p === '/calc.html') {
+      allowTelegramFrame(res);
+      if (!serveFile(req, res, path.join(config.siteDir, 'calc.html'), 'no-cache')) notFound(req, res, p);
+      return;
     }
     let file = safeJoin(config.siteDir, p.endsWith('/') ? p + 'index.html' : p);
     if (!file) return sendText(res, 400, 'Bad request');

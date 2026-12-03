@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор совместимости по дате рождения — Любовь в цифрах</title>
+<meta name="description" content="Две даты рождения — один процент. Бесплатный калькулятор совместимости пары: число судьбы, знак зодиака, восточный год и аркан. Без регистрации.">
+<link rel="canonical" href="https://lyubovvcifrah.ru/calc">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Любовь в цифрах">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="💞 Проверьте совместимость по датам рождения">
+<meta property="og:description" content="Покрутите две даты и узнайте процент совместимости пары. Бесплатно, без регистрации.">
+<meta property="og:url" content="https://lyubovvcifrah.ru/calc">
+<meta property="og:image" content="https://lyubovvcifrah.ru/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#470a1b">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preload" href="/fonts/GolosText-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* Открыта внутри Telegram (Mini App)? Telegram передаёт параметры запуска в адресе после #.
+   Только тогда подгружаем скрипт Telegram (свой экземпляр, с нашего сервера): на обычном сайте он не нужен. */
+(function () {
+  var h = location.hash || '', q = location.search || '';
+  if (/tgWebApp(Data|Platform|Version)=/.test(h) || /tgWebAppStartParam=/.test(q) || /[?&]tg=1\b/.test(q)) {
+    document.documentElement.className += ' tg';
+    document.write('<script src="/tg/telegram-web-app.js?v=1"><\/script>');
+  }
+})();
+</script>
+<style>
+/* Шрифт Golos Text — только кириллица и латиница, со своего сервера (переменный файл, любые веса). */
+@font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/GolosText-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/GolosText-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root {
+  --bg: #470a1b; --card: #2e0611; --deep: #1f040b; --ink: #fff5f3; --muted: #e6c6cf; --line: rgb(246 228 232 / .22);
+  --rose: #ff4f8b; --blue: #4f7cff; --brand: linear-gradient(100deg, #ff4f8b, #4f7cff);
+  --ui: "Golos Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 400 16px/1.5 var(--ui); min-height: 100svh; -webkit-text-size-adjust: 100%;
+  padding: calc(env(safe-area-inset-top) + var(--tg-top, 0px)) 16px calc(env(safe-area-inset-bottom) + 20px); }
+a { color: #ffb3cb; }
+.wrap { max-width: 440px; margin: 0 auto; }
+.top { display: flex; align-items: center; gap: 10px; padding: 14px 0 6px; text-decoration: none; color: var(--ink); }
+.logo { width: 34px; height: 34px; flex: none; }
+.top b { font-weight: 700; font-size: 17px; letter-spacing: .01em; }
+h1 { margin: 10px 0 4px; font-size: clamp(26px, 7.4vw, 34px); line-height: 1.1; font-weight: 800; letter-spacing: -.01em; }
+.lead { margin: 0 0 16px; color: var(--muted); }
+form { display: grid; gap: 14px; }
+label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; color: var(--muted); }
+label > span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; background: var(--rose); vertical-align: 0; }
+label.b > span::before { background: var(--blue); }
+input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px; background: #fff; color: #3b0a18; font: 600 16px var(--ui); width: 100%; }
+.wd { max-width: none !important; margin-top: 0 !important; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 20px; border: 0; border-radius: 999px;
+  font: 700 17px/1.2 var(--ui); color: #fff; text-decoration: none; cursor: pointer; background: var(--brand);
+  box-shadow: 0 8px 24px rgb(255 79 139 / .28); transition: transform .15s ease, opacity .15s ease; -webkit-tap-highlight-color: transparent; }
+.btn:active { transform: scale(.98); }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.free { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
+
+.res { margin-top: 22px; padding: 20px 18px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); }
+.res[hidden] { display: none; }
+.pct { display: flex; align-items: center; gap: 16px; }
+.rings { position: relative; width: 112px; height: 76px; flex: none; }
+.rings i { position: absolute; top: 0; width: 76px; height: 76px; border-radius: 50%; mix-blend-mode: screen; }
+.rings i:first-child { left: 0; background: var(--rose); }
+.rings i:last-child { right: 0; background: var(--blue); transform: translateX(calc((1 - var(--k, .5)) * 18px)); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.num { font-size: 56px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.num small { font-size: 28px; }
+.verdict { margin: 6px 0 0; font-weight: 600; font-size: 15px; line-height: 1.3; }
+.facts { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+.facts li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.facts b { color: var(--ink); font-weight: 600; text-align: right; }
+.more { margin: 14px 0 0; font-size: 14px; }
+
+.join { margin-top: 18px; padding-top: 18px; border-top: 1.5px solid var(--line); }
+.join h2 { margin: 0 0 4px; font-size: 19px; line-height: 1.25; }
+.join p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.auth { display: grid; gap: 10px; }
+.auth a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; border-radius: 999px; text-decoration: none; font-weight: 600; color: #fff; }
+.auth a b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-size: 13px; font-weight: 800; flex: none; background: rgb(255 255 255 / .18); }
+.auth .vk { background: #0077ff; }
+.auth .ya { background: #fff; color: #1f040b; }
+.auth .ya b { background: #fc3f1d; color: #fff; }
+.auth .mail { background: transparent; border: 1.5px solid var(--line); }
+.auth .mail b { background: var(--deep); }
+.note { margin: 12px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
+
+.foot { margin: 26px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+.foot a { color: var(--muted); }
+.close { display: none; margin: 16px auto 0; background: none; border: 1.5px solid var(--line); color: var(--ink); border-radius: 999px; padding: 10px 22px; font: 600 15px var(--ui); cursor: pointer; }
+.tg .close { display: block; }
+.tg .site-only { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="top site-only" href="/" aria-label="Любовь в цифрах — на главную">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="20" r="12" fill="#ff4f8b"/><circle cx="25" cy="20" r="12" fill="#4f7cff" style="mix-blend-mode:screen"/></svg>
+    <b>Любовь в цифрах</b>
+  </a>
+  <h1>Две даты рождения — один процент</h1>
+  <p class="lead">Покрутите колёсики: ваша дата и дата партнёра.</p>
+
+  <form id="calc" novalidate>
+    <label><span>Ваша дата рождения</span><input type="date" name="a" min="1920-01-01" required></label>
+    <label class="b"><span>Дата рождения партнёра</span><input type="date" name="b" min="1920-01-01" required></label>
+    <button class="btn" type="submit">💞 Узнать совместимость</button>
+    <p class="free">Бесплатно и без регистрации</p>
+  </form>
+
+  <section class="res" id="res" hidden aria-live="polite">
+    <div class="pct">
+      <div class="rings" aria-hidden="true"><i></i><i></i></div>
+      <div><div class="num" id="num">0<small>%</small></div><p class="verdict" id="verdict"></p></div>
+    </div>
+    <ul class="facts" id="facts"></ul>
+    <p class="more"><a id="paraLink" href="/">Подробнее о вашей паре →</a></p>
+
+    <div class="join">
+      <h2>Полный разбор и подходящие люди — после бесплатной регистрации</h2>
+      <p>Покажем, кто из анкет совпадает с вами на 85% и выше. Вход за минуту, без пароля.</p>
+      <div class="auth">
+        <a class="vk" id="inVk" href="/api/oauth/vk" data-goal="cta_click" data-from="calc-vk"><b>VK</b>Войти через VK ID</a>
+        <a class="ya" id="inYa" href="/api/oauth/yandex" data-goal="cta_click" data-from="calc-yandex"><b>Я</b>Войти с Яндекс ID</a>
+        <a class="mail" id="inMail" href="/#join" data-goal="cta_click" data-from="calc-mail"><b>@</b>Войти по почте — пришлём код</a>
+      </div>
+      <p class="note">Сайт получит только имя, пол, дату рождения и фото профиля. 18+</p>
+    </div>
+  </section>
+
+  <button class="close" type="button" id="close">Закрыть</button>
+  <p class="foot site-only"><a href="/">lyubovvcifrah.ru</a> · <a href="/privacy.html">Конфиденциальность</a> · <a href="/terms.html">Соглашение</a></p>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<script>
+/* Калькулятор /calc: тот же расчёт, что на главной (compat.js), колёсики — wheel-date.js. Больше ничего не грузится.
+   Внутри Telegram (Mini App): цвета шапки под сайт, раскрытие на весь экран, свайп вниз не закрывает окно (мешал бы колёсикам),
+   ссылки входа открываются во внешнем браузере. */
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var inTg = !!(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
+  if (!inTg) document.documentElement.classList.remove('tg');
+  var store = {
+    get: function (k) { try { var v = localStorage.getItem('lvc.' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem('lvc.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var valid = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(new Date(s)) && s >= '1920-01-01' && s <= today; };
+  var today = new Date().toISOString().slice(0, 10);
+  var ageOf = function (s) { var b = new Date(s), n = new Date(), a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; return a; };
+
+  // Цели Метрики (как на главной): calc_done — посчитан процент, cta_click — нажата кнопка входа (data-goal), tg_open — открыто в Telegram.
+  var goals = [];
+  function goal(name, params) {
+    try { if (window.ym && window.__lvcYmId) window.ym(window.__lvcYmId, 'reachGoal', name, params || {}); else if (goals.length < 10) goals.push([name, params]); } catch (e) {}
+  }
+  var flush = setInterval(function () { if (window.ym && window.__lvcYmId) { clearInterval(flush); goals.splice(0).forEach(function (g) { goal(g[0], g[1]); }); } }, 1500);
+  setTimeout(function () { clearInterval(flush); }, 60000);
+
+  // Откуда пришли: utm_* или startapp из ссылки Telegram (t.me/бот?startapp=vk_post) — уходит на сервер при регистрации.
+  var q = new URLSearchParams(location.search);
+  var startParam = inTg ? ((tg.initDataUnsafe && tg.initDataUnsafe.start_param) || q.get('tgWebAppStartParam') || '') : '';
+  if (!store.get('src')) {
+    if (q.get('utm_source')) store.set('src', { s: q.get('utm_source'), m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' });
+    else if (inTg) store.set('src', { s: 'telegram', m: 'miniapp', c: startParam.replace(/[^\w-]/g, '').slice(0, 40) });
+  }
+
+  if (inTg) {
+    try {
+      tg.ready(); tg.expand();
+      if (tg.isVersionAtLeast && tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('#470a1b'); tg.setBackgroundColor('#470a1b'); }
+      if (tg.isVersionAtLeast && tg.isVersionAtLeast('7.10') && tg.setBottomBarColor) tg.setBottomBarColor('#470a1b');
+      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+      // Отступ под кнопки Telegram в полноэкранном режиме
+      var inset = function () { var c = tg.contentSafeAreaInset, s = tg.safeAreaInset; document.documentElement.style.setProperty('--tg-top', ((c && c.top) || 0) + ((s && s.top) || 0) + 'px'); };
+      inset(); tg.onEvent && tg.onEvent('contentSafeAreaChanged', inset); tg.onEvent && tg.onEvent('safeAreaChanged', inset);
+    } catch (e) {}
+    goal('tg_open', { from: startParam || 'tg' });
+    $('#close').addEventListener('click', function () { try { tg.close(); } catch (e) { history.back(); } });
+  }
+
+  // Даты: из ссылки (?a=…&b=… или ?d1=…&d2=…), из прошлого раза, иначе примеры — колёсики сразу стоят на них.
+  var f = $('#calc');
+  f.a.max = f.b.max = today;
+  var qa = q.get('a') || q.get('d1'), qb = q.get('b') || q.get('d2');
+  f.a.value = [qa, store.get('guestBirth')].filter(valid)[0] || '1992-03-24';
+  f.b.value = valid(qb) ? qb : '1988-02-17';
+  // На невысоком экране (iPhone SE, окно Telegram) — компактные колёсики по 3 строки, как на первом экране главной.
+  if (innerHeight < 760) f.classList.add('mx-hcalc');
+
+  function fmt(s) { return s.split('-').reverse().join('.'); }
+  function slug(a, b) { return a.split('-').reverse().join('-') + '-i-' + b.split('-').reverse().join('-'); }
+  function oauthQuery() {
+    var src = store.get('src') || {}, p = new URLSearchParams({ lang: 'ru' });
+    if (src.s) { p.set('s', src.s); p.set('m', src.m || ''); p.set('c', src.c || ''); }
+    var r = store.get('ref'); if (r) p.set('r', r);
+    return p.toString();
+  }
+  $('#inVk').href = '/api/oauth/vk?' + oauthQuery();
+  $('#inYa').href = '/api/oauth/yandex?' + oauthQuery();
+  // В Telegram вход открываем во внешнем браузере: там человек останется на сайте с входом, а не во временном окне.
+  if (inTg) document.querySelectorAll('.auth a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var url = new URL(a.getAttribute('href'), location.href);
+      if (a.id === 'inMail') { var A = f.a.value, B = f.b.value; url.search = '?d1=' + A + '&d2=' + B + '&utm_source=telegram&utm_medium=miniapp'; }
+      try { tg.openLink(url.href); } catch (err) { location.href = url.href; }
+    });
+  });
+
+  var sent = false;
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = f.a.value, b = f.b.value;
+    if (!valid(a) || !valid(b) || !window.LVC) { alertMsg('Покрутите колёсики: выберите обе даты рождения.'); return; }
+    var L = window.LVC, r = L.compat(a, b), pa = L.parse(a), pb = L.parse(b);
+    var za = L.zodiac(pa), zb = L.zodiac(pb), ea = L.eastern(pa), eb = L.eastern(pb);
+    $('#num').innerHTML = r.total + '<small>%</small>';
+    $('#verdict').textContent = L.verdictOf(r.total);
+    var rows = [
+      ['Числа судьбы', L.lifePath(pa) + ' и ' + L.lifePath(pb)],
+      ['Знаки', za.glyph + ' ' + za.name + ' и ' + zb.glyph + ' ' + zb.name],
+      ['Восточный год', ea.name + ' и ' + eb.name],
+      ['Аркан пары', r.pairArcanum + ', ' + r.arc[0]]
+    ];
+    $('#facts').innerHTML = '';
+    rows.forEach(function (x) { var li = document.createElement('li'), s = document.createElement('span'), v = document.createElement('b'); s.textContent = x[0]; v.textContent = x[1]; li.append(s, v); $('#facts').append(li); });
+    $('#paraLink').href = '/para/' + slug(a, b);
+    $('#paraLink').textContent = 'Подробнее о паре ' + fmt(a) + ' + ' + fmt(b) + ' →';
+    $('.rings').style.setProperty('--k', String(r.total / 100));
+    var res = $('#res'); res.hidden = false;
+    if (ageOf(a) >= 18) store.set('guestBirth', a);
+    setTimeout(function () { res.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }, 60);
+    if (inTg) { try { tg.HapticFeedback.notificationOccurred('success'); } catch (err) {} }
+    if (!sent) { sent = true; goal('calc_done', { from: inTg ? 'tg' : 'calc' }); }
+  });
+  function alertMsg(t) { if (inTg && tg.showAlert) { try { tg.showAlert(t); return; } catch (e) {} } alert(t); }
+})();
+</script>
+<script src="/compat.js?v=52" defer></script>
+<script src="/wheel-date.js?v=52" defer></script>
+<script src="/cookie-metrika.js" defer></script>
+</body>
+</html>

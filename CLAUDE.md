@@ -20,6 +20,8 @@
 
 Кэш: service worker (`sw.js`) отдаёт `*.css` и `*.js` сначала из сети; ссылки на `app.css`, `app.js`, `mix.css` и скрипты главной в `index.html` несут метку `?v=NN` — при правке этих файлов поднимайте её (во всех ссылках сразу) вместе с `VERSION` в `sw.js`. Файлы с меткой сервер отдаёт с кэшем на год (`immutable`), так что без новой метки посетители правку не увидят.
 
+Лёгкий калькулятор `/calc` (03.12.2026): отдельная страница `calc.html` без видео и `app.js` — колёсики (`wheel-date.js`), расчёт (`compat.js`), Метрика (`cookie-metrika.js`), под процентом вход VK ID / Яндекс ID / почта. Сервер отдаёт её по `/calc` без перенаправления и разрешает показ во фрейме `web.telegram.org` (`allowTelegramFrame` в `server/http.mjs`). Она же — Telegram Mini App: внутри Telegram подгружается своя копия `tg/telegram-web-app.js`, вход открывается во внешнем браузере. Бот: `server/routes/telegram.mjs` (вебхук `/api/tg/webhook`, на /start — кнопка калькулятора), настройка на сервере — `deploy/lyubov-telegram.sh` (токен, кнопка меню, `knopka <ссылка на пост>` — кнопка под постом канала) и `deploy/tg-bot.mjs`. Цели: `calc_done` (параметр from = calc|tg), `cta_click` (data-from calc-vk|calc-yandex|calc-mail), `tg_open`.
+
 Свои ссылки — без `utm_`: метки только у ссылок, которые уходят наружу (поделиться, реклама). Внутренний клик размечается целью Метрики: `<a data-goal="seo_cta" data-from="…">` (обработчик в `cookie-metrika.js` и `sovmestimost.html`); источник первого визита пишет в `lvc.src` и `cookie-metrika.js`.
 
 ## Языки
