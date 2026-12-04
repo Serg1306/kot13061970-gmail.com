@@ -76,6 +76,8 @@ export default function peopleRoutes(route) {
     const { db } = app;
     const me = user.id;
     const vip = isVip(user);
+    // Всё, что вам написали, теперь у вас на устройстве: отправителю покажем «доставлено».
+    db.run('UPDATE messages SET delivered = 1, upd = ? WHERE to_id = ? AND delivered IS NOT 1', Date.now(), me);
     const hidden = hiddenIds(db, me);
     const ids = sql => db.all(sql, me).map(r => r.id).filter(id => !hidden.has(id));
     const likes = ids('SELECT to_id AS id FROM likes WHERE from_id = ? ORDER BY t DESC');
@@ -123,7 +125,10 @@ export default function peopleRoutes(route) {
     const hidden = hiddenIds(db, me);
     const vip = isVip(user);
     const win = { me, since, now };
-    const messages = db.all(`SELECT * FROM messages WHERE (to_id = :me OR from_id = :me) AND t > :since AND t <= :now ORDER BY t, id LIMIT 500`, win)
+    db.run('UPDATE messages SET delivered = 1, upd = ? WHERE to_id = ? AND delivered IS NOT 1', Date.now(), me);
+    // Свои сообщения, у которых сменился статус (доставлено, прочитано), приходят снова: клиент сливает их по id.
+    const messages = db.all(`SELECT * FROM messages WHERE (to_id = :me OR from_id = :me) AND ((t > :since AND t <= :now)
+      OR (from_id = :me AND upd > :since AND upd <= :now)) ORDER BY t, id LIMIT 500`, win)
       .filter(m => !hidden.has(m.from_id === me ? m.to_id : m.from_id)).map(messageOut);
     const events = db.all('SELECT * FROM events WHERE user_id = :me AND t > :since AND t <= :now ORDER BY t, id LIMIT 200', win)
       .filter(e => !e.who || !hidden.has(e.who)).map(e => eventOut(e, vip));

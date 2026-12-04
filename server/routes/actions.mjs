@@ -1,6 +1,6 @@
 // Действия: симпатии, сообщения, друзья, блокировки, жалобы, лента, монеты, звонки, push-подписки.
 import { fail } from '../http.mjs';
-import { decodeAudio, decodeImage, removeFile, saveFile } from '../media.mjs';
+import { decodeAudio, decodeChatImage, decodeImage, removeFile, saveFile } from '../media.mjs';
 import {
   BOOST_COST, DAY, FREE_LIKES, GIFTS, SUPPORT, addEvent, talkBlock, friendsOf, hiddenIds, isVip, likesToday,
   messageOut, mutual, visibleUser, walletOf,
@@ -53,7 +53,7 @@ function replyOf(db, me, to, id) {
   if (!Number.isInteger(id) || id < 1) fail(400, 'invalid', { field: 'replyTo' });
   const m = db.get('SELECT * FROM messages WHERE id = ? AND ((from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?))', id, me, to, to, me);
   if (!m) fail(400, 'invalid', { field: 'replyTo' });
-  const text = m.kind === 'voice' ? '🎤' : m.kind === 'call' ? '📞' : String(m.text || '').slice(0, 140);
+  const text = m.kind === 'voice' ? '🎤' : m.kind === 'image' ? '📷' : m.kind === 'call' ? '📞' : String(m.text || '').slice(0, 140);
   return { id: m.id, from: m.from_id, text };
 }
 
@@ -117,9 +117,26 @@ export default function actionRoutes(route) {
     return { message: insertMessage(app, user, body.to, { kind: 'voice', src, dur, reply }) };
   }, { auth: 'user', banned: true });
 
+  // Фото в переписке. Первое фото человеку, который ещё не ответил, не отправляем: так защищаем от нежеланных снимков.
+  // Подпись (до 500 знаков) проходит те же проверки, что и текст.
+  route('POST', '/api/messages/photo', ({ app, user, body }) => {
+    app.limiter.check(`msg:${user.id}`, 30, 60e3);
+    app.limiter.check(`photo:${user.id}`, 40, 3600e3);
+    checkTalk(app, user, body.to);
+    const replied = body.to === SUPPORT || wrote(app.db, body.to, user.id);
+    if (!replied) fail(403, 'blocked_photo');
+    const text = str(body.text);
+    if (text.length > 500) fail(400, 'invalid', { field: 'text' });
+    if (text) checkText(text, true);
+    const reply = replyOf(app.db, user.id, body.to, body.replyTo);
+    const src = saveFile(app.config.uploadsDir, decodeChatImage(body.dataUrl));
+    return { message: insertMessage(app, user, body.to, { kind: 'image', text: text || null, src, reply }) };
+  }, { auth: 'user', banned: true });
+
   route('POST', '/api/messages/read', ({ app, user, body }) => {
     if (typeof body.with !== 'string') fail(400, 'invalid', { field: 'with' });
-    app.db.run('UPDATE messages SET read = 1 WHERE from_id = ? AND to_id = ? AND read = 0', body.with, user.id);
+    const t = Date.now();
+    app.db.run('UPDATE messages SET read = 1, delivered = 1, upd = ? WHERE from_id = ? AND to_id = ? AND read = 0', t, body.with, user.id);
     return { ok: true };
   }, { auth: 'user', banned: true });
 

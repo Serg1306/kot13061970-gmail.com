@@ -98,7 +98,7 @@ export function exportUser(app, u) {
   const ids = (sql, ...p) => db.all(sql, ...p).map(r => r.id);
   const messages = db.all('SELECT * FROM messages WHERE from_id = :id OR to_id = :id ORDER BY t, id', { id: u.id }).map(m => ({
     id: m.id, direction: m.from_id === u.id ? 'out' : 'in', with: m.from_id === u.id ? m.to_id : m.from_id, t: m.t, kind: m.kind,
-    ...(m.text != null ? { text: m.text } : {}), ...(m.src ? { voice: abs(uploadSrc(m.src)), dur: m.dur } : {}),
+    ...(m.text != null ? { text: m.text } : {}), ...(m.src ? { [m.kind === 'image' ? 'photo' : 'voice']: abs(uploadSrc(m.src)), ...(m.dur != null ? { dur: m.dur } : {}) } : {}),
   }));
   return {
     service: 'Любовь в цифрах',

@@ -195,7 +195,7 @@ CREATE TABLE IF NOT EXISTS banned_emails (
 // Колонки, добавленные после первого выпуска: в старой базе их создаём через ALTER TABLE.
 const COLUMNS = {
   users: { receipt_email: 'TEXT', consent_public_at: 'INTEGER', consent_version: 'TEXT', consent_ip: 'TEXT', ban_reason: 'TEXT', goal: 'TEXT', interests: 'TEXT', height: 'INTEGER', kids: 'TEXT', smoke: 'TEXT', src: 'TEXT', marital: 'TEXT', body: 'TEXT', drink: 'TEXT', edu: 'TEXT', home: 'TEXT', income: 'TEXT', job: 'TEXT', langs: 'TEXT', ref_by: 'TEXT', ref_paid: 'INTEGER', write_policy: 'TEXT', avatar_done: 'INTEGER', full_access: 'INTEGER' },
-  messages: { spam: 'INTEGER', reply_to: 'INTEGER', reply_from: 'TEXT', reply_text: 'TEXT' },
+  messages: { spam: 'INTEGER', reply_to: 'INTEGER', reply_from: 'TEXT', reply_text: 'TEXT', delivered: 'INTEGER', upd: 'INTEGER' },
   photos: { checked: 'INTEGER', face: 'INTEGER' },
   orders: { confirmed_at: 'INTEGER', refunded_at: 'INTEGER', refund_note: 'TEXT', last_checked_at: 'INTEGER', payment_id: 'TEXT', pair_a: 'TEXT', pair_b: 'TEXT', guest_key: 'TEXT', guest_email: 'TEXT' },
 };
@@ -207,6 +207,8 @@ function migrate(raw) {
       if (have.has(name)) continue;
       raw.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
       // Модерация фото стала последующей: всё, что уже было решено, считаем просмотренным.
+      // Галочки доставки появились позже: всё, что уже было, считаем доставленным.
+      if (table === 'messages' && name === 'delivered') raw.exec('UPDATE messages SET delivered = 1');
       if (table === 'photos' && name === 'checked') raw.exec("UPDATE photos SET checked = 1 WHERE status <> 'pending'");
     }
   }

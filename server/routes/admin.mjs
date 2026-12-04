@@ -152,7 +152,7 @@ export default function adminRoutes(route) {
     const { db } = app;
     const u = userById(db, String(url.searchParams.get('userId') || ''));
     if (!u) fail(404, 'not_found');
-    db.run("UPDATE messages SET read = 1 WHERE from_id = ? AND to_id = 'support' AND read = 0", u.id);
+    db.run("UPDATE messages SET read = 1, delivered = 1, upd = ? WHERE from_id = ? AND to_id = 'support' AND read = 0", Date.now(), u.id);
     const messages = db.all(`SELECT * FROM (SELECT * FROM messages WHERE (from_id = 'support' AND to_id = :u) OR (from_id = :u AND to_id = 'support')
       ORDER BY t DESC, id DESC LIMIT 200) ORDER BY t, id`, { u: u.id }).map(messageOut);
     return { user: brief(u), messages };
@@ -165,7 +165,7 @@ export default function adminRoutes(route) {
     const msg = typeof body.text === 'string' ? body.text.trim() : '';
     if (!msg || msg.length > 4000) fail(400, 'invalid', { field: 'text' });
     const r = db.run("INSERT INTO messages (from_id, to_id, t, kind, text) VALUES ('support', ?, ?, 'text', ?)", u.id, Date.now(), msg);
-    db.run("UPDATE messages SET read = 1 WHERE from_id = ? AND to_id = 'support' AND read = 0", u.id);
+    db.run("UPDATE messages SET read = 1, delivered = 1, upd = ? WHERE from_id = ? AND to_id = 'support' AND read = 0", Date.now(), u.id);
     notify.support(u.id);
     return { message: messageOut(db.get('SELECT * FROM messages WHERE id = ?', r.lastInsertRowid)) };
   }, opts);
