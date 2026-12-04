@@ -1495,3 +1495,8 @@ body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
 .photo-view { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; }
 .photo-view img { max-width: 100%; max-height: calc(100dvh - 8rem); object-fit: contain; border-radius: 8px; }
 .photo-view .pv-bar { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+
+/* «Ещё один разбор» в конце купленного разбора по дате */
+.rp-more { margin: 18px 0 8px; padding: 14px 16px; border-radius: 14px; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
+.rp-more h4 { margin: 0 0 6px; }
+.rp-more p { margin: 0 0 10px; color: var(--muted); }

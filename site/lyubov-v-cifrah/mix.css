@@ -547,3 +547,9 @@ html:not([lang="ru"]) .mx .mx-hlead { white-space: normal; }
    и число анкет на первом экране (#hCount, только от 30). */
 .pr-face .pr-ver { position: absolute; bottom: 1.5rem; left: .3rem; width: 1.35rem; height: 1.35rem; display: grid; place-items: center; border-radius: 50%; background: #3f7bff; color: #fff; font: 700 .8rem/1 var(--ui, system-ui); font-style: normal; }
 .mx-hcount b { font-weight: 700; }
+
+/* Второй разбор рядом с «Разбором по дате рождения»: тихая ссылка, а не второй блок с ценой */
+.mx .mx-rb-other { margin: 14px 0 0; font: 400 14px/1.45 var(--ui); color: rgb(255 255 255 / .7); }
+.mx .mx-rb-link { appearance: none; background: none; border: 0; padding: 0; font: 600 14px/1.45 var(--ui); color: #ffc2d4; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mx .mx-rb-link:hover { color: #fff; }
+.mx .mx-rb-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }

@@ -4,6 +4,7 @@
 // который открывается без интернета. Шрифты в файле системные, чтобы он не зависел от сайта.
 import crypto from 'node:crypto';
 import { birthReport } from './birthReport.mjs';
+import { lifeReport } from './lifeReport.mjs';
 import { pairReport } from './pairReport.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,7 +22,7 @@ export function ensureReportKey(db, order) {
 
 // Заказ по номеру и ключу: null, если ключ неверный или это не разбор.
 export function findReportOrder(db, inv, key) {
-  const o = db.get("SELECT * FROM orders WHERE inv_id = ? AND product IN ('birth_report', 'pair_report')", String(inv || ''));
+  const o = db.get("SELECT * FROM orders WHERE inv_id = ? AND product IN ('birth_report', 'pair_report', 'life_report')", String(inv || ''));
   const k = String(key || '');
   if (!o || !o.guest_key || !o.pair_a || k.length !== o.guest_key.length || !crypto.timingSafeEqual(Buffer.from(k), Buffer.from(o.guest_key))) return null;
   if (o.product === 'pair_report' && !o.pair_b) return null;
@@ -30,8 +31,9 @@ export function findReportOrder(db, inv, key) {
 
 export function reportPage(order, { base = '', download = false } = {}) {
   const pair = order.product === 'pair_report';
-  const rep = pair ? pairReport(order.pair_a, order.pair_b) : birthReport(order.pair_a);
-  const title = pair ? 'Полный разбор пары' : 'Разбор по дате рождения';
+  const life = order.product === 'life_report';
+  const rep = pair ? pairReport(order.pair_a, order.pair_b) : life ? lifeReport(order.pair_a) : birthReport(order.pair_a);
+  const title = pair ? 'Полный разбор пары' : life ? 'Деньги, быт и удачные периоды' : 'Разбор по дате рождения';
   const dates = pair ? `${dots(rep.a)} + ${dots(rep.b)}` : dots(rep.birth);
   const top = pair
     ? `<div class="top"><span class="big">${rep.total}%</span><span>${esc(rep.you.glyph)} ${esc(rep.you.sign)}, ${esc(rep.you.animal)}, число ${rep.you.num}<br>${esc(rep.partner.glyph)} ${esc(rep.partner.sign)}, ${esc(rep.partner.animal)}, число ${rep.partner.num}</span></div>`

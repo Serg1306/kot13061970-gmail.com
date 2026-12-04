@@ -54,14 +54,14 @@ const EAST_REL_TXT = {
   neutral: 'нейтральное сочетание: всё решают характеры',
 };
 const STAGES = ['Детство и юность', 'Молодость', 'Зрелость', 'Мудрость'];
-const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+export const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 
 /* ---------- расчёт ---------- */
-const digitSum = n => String(n).split('').reduce((a, c) => a + +c, 0);
-const reduce9 = n => { while (n > 9) n = digitSum(n); return n; };
-const reduceM = n => { while (n > 9 && n !== 11 && n !== 22) n = digitSum(n); return n; };
-const famOf = n => reduce9(n === 11 ? 2 : n === 22 ? 4 : n);
-const arc22 = n => { while (n > 22) n = n > 99 ? digitSum(n) : n - 22; return n || 22; };
+export const digitSum = n => String(n).split('').reduce((a, c) => a + +c, 0);
+export const reduce9 = n => { while (n > 9) n = digitSum(n); return n; };
+export const reduceM = n => { while (n > 9 && n !== 11 && n !== 22) n = digitSum(n); return n; };
+export const famOf = n => reduce9(n === 11 ? 2 : n === 22 ? 4 : n);
+export const arc22 = n => { while (n > 22) n = n > 99 ? digitSum(n) : n - 22; return n || 22; };
 const fmt = d => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' });
 
 // Матрица судьбы по дате: углы (день, месяц, год, кармический хвост), центр, диагонали и предназначения.
@@ -96,7 +96,7 @@ export function peaks({ y, m, d }, lifePath) {
   };
 }
 
-const personalYear = (p, year) => reduce9(digitSum(`${p.d}${p.m}${year}`));
+export const personalYear = (p, year) => reduce9(digitSum(`${p.d}${p.m}${year}`));
 
 function goodDays(fam, from, days = 60, max = 8) {
   const out = [];

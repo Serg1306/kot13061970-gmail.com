@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { lifeReport } from '../lifeReport.mjs';
 import { pairReport, validBirth } from '../pairReport.mjs';
 import { refundOrder } from '../routes/pay.mjs';
 import { startServer } from './helpers.mjs';
@@ -190,4 +191,38 @@ test('полный разбор пары без входа: обе даты об
   assert.equal(rep.body.report.total, 93);
   await new Promise(res => setTimeout(res, 50));
   assert.ok(srv.app.mailer.outbox.find(m => m.kind === 'report' && m.to === 'p@example.ru' && m.pair));
+});
+
+test('разбор «Деньги, быт и удачные периоды»: расчёт, покупка без входа и со входом, страница', async () => {
+  const r = lifeReport(PAIR.a, Date.UTC(2026, 11, 4));
+  assert.deepEqual(r.sections.map(s => s.key), ['main', 'money', 'moneymatrix', 'home', 'years', 'months', 'days', 'tips']);
+  assert.equal(r.sections.find(s => s.key === 'years').items.length, 9);
+  assert.equal(r.sections.find(s => s.key === 'months').items.length, 12);
+  assert.ok(JSON.stringify(r).length > 12000);
+  for (let t = Date.UTC(1930, 0, 1); t < Date.now(); t += 37 * 864e5) {
+    assert.doesNotMatch(JSON.stringify(lifeReport(new Date(t).toISOString().slice(0, 10))), /undefined|NaN|null/);
+  }
+  const g = srv.client();
+  assert.equal((await g.post('/api/pay/guest', { product: 'life_report', email: 'l@example.ru' })).body.error, 'invalid');
+  assert.equal((await g.post('/api/pay/guest', { product: 'life_report', birth: PAIR.a })).body.error, 'need_email');
+  const o = await g.post('/api/pay/guest', { product: 'life_report', birth: PAIR.a, email: 'l@example.ru' });
+  assert.equal(o.status, 200);
+  assert.equal(tk.hits.at(-1).body.Amount, 9900);
+  assert.equal((await g.get(`/api/report/guest?inv=${o.body.invId}&key=${o.body.key}`)).status, 402);
+  await notify(notification(o.body.invId, 9900));
+  const rep = await g.get(`/api/report/guest?inv=${o.body.invId}&key=${o.body.key}`);
+  assert.equal(rep.body.kind, 'life');
+  assert.equal(rep.body.report.birth, PAIR.a);
+  await new Promise(res => setTimeout(res, 50));
+  assert.ok(srv.app.mailer.outbox.find(m => m.kind === 'report' && m.to === 'l@example.ru' && m.life));
+  const html = await (await fetch(srv.base + rep.body.page)).text();
+  assert.match(html, /Деньги, быт и удачные периоды/);
+  // Вошедший: тот же заказ на ту же дату второй раз не продаём; личный разбор по дате и этот — разные покупки.
+  const a = await srv.user('life@example.ru');
+  const inv = (await a.post('/api/pay', { product: 'life_report', birth: PAIR.b })).body.invId;
+  await notify(notification(inv, 9900));
+  assert.equal((await a.get('/api/report?inv=' + inv)).body.kind, 'life');
+  assert.equal((await a.post('/api/pay', { product: 'life_report', birth: PAIR.b })).body.error, 'already_bought');
+  assert.equal((await a.post('/api/pay', { product: 'birth_report', birth: PAIR.b })).status, 200);
+  assert.deepEqual((await a.get('/api/reports')).body.reports.map(x => x.kind), ['life']);
 });
