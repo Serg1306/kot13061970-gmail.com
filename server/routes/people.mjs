@@ -123,13 +123,20 @@ export default function peopleRoutes(route) {
     const hidden = hiddenIds(db, me);
     const vip = isVip(user);
     const win = { me, since, now };
-    const messages = db.all(`SELECT * FROM messages WHERE (to_id = :me OR from_id = :me) AND t > :since AND t <= :now ORDER BY t, id LIMIT 500`, win)
+    // Новые сообщения и те, что исправили или удалили за окно (edited).
+    const messages = db.all(`SELECT * FROM messages WHERE (to_id = :me OR from_id = :me)
+      AND ((t > :since AND t <= :now) OR (edited > :since AND edited <= :now)) ORDER BY t, id LIMIT 500`, win)
       .filter(m => !hidden.has(m.from_id === me ? m.to_id : m.from_id)).map(messageOut);
+    // «Прочитано»: время последнего моего сообщения, которое собеседник уже прочитал (галочки ✓✓ в переписке).
+    const readTo = {};
+    for (const r of db.all('SELECT to_id, MAX(t) AS t FROM messages WHERE from_id = ? AND read = 1 GROUP BY to_id', me)) {
+      if (!hidden.has(r.to_id)) readTo[r.to_id] = r.t;
+    }
     const events = db.all('SELECT * FROM events WHERE user_id = :me AND t > :since AND t <= :now ORDER BY t, id LIMIT 200', win)
       .filter(e => !e.who || !hidden.has(e.who)).map(e => eventOut(e, vip));
     const signals = db.all('SELECT * FROM signals WHERE to_id = :me AND t > :since AND t <= :now AND t > :fresh ORDER BY t, id', { ...win, fresh: now - SIGNAL_TTL })
       .filter(s => !hidden.has(s.from_id)).map(s => ({ id: s.id, from: s.from_id, t: s.t, data: JSON.parse(s.data) }));
-    return { now, messages, events, signals, wallet: walletOf(user), counters: counters(db, user, hidden) };
+    return { now, messages, readTo, events, signals, wallet: walletOf(user), counters: counters(db, user, hidden) };
   }, { auth: 'user', banned: true });
 }
 

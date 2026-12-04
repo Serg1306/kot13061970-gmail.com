@@ -315,3 +315,38 @@ test('ответ на сообщение: цитата только из сво�
   assert.equal((await b.post('/api/messages', { to: a.id, text: 'ок', replyTo: long.id })).body.message.reply.text.length, 140);
   assert.equal((await b.post('/api/messages', { to: a.id, text: 'без ответа' })).body.message.reply, undefined);
 });
+
+test('сообщения: исправить и удалить своё, «прочитано» в sync', async () => {
+  const a = await srv.user('edit-a@example.ru');
+  const b = await srv.user('edit-b@example.ru');
+  await mutualLike(a, b);
+  const since = Date.now() - 1;
+  const m = (await a.post('/api/messages', { to: b.id, text: 'Првиет' })).body.message;
+  // чужое сообщение не исправить
+  assert.equal((await b.post('/api/messages/edit', { id: m.id, text: 'взлом' })).status, 404);
+  assert.equal((await a.post('/api/messages/edit', { id: m.id, text: 'пиши в t.me/anna' })).body.error, 'blocked_link');
+  const e = await a.post('/api/messages/edit', { id: m.id, text: 'Привет' });
+  assert.equal(e.status, 200);
+  assert.equal(e.body.message.text, 'Привет');
+  assert.ok(e.body.message.edited);
+  // собеседник видит исправление в sync
+  await new Promise(r => setTimeout(r, 5));
+  const s1 = (await b.get('/api/sync?since=' + since)).body;
+  assert.equal(s1.messages.find(x => x.id === m.id).text, 'Привет');
+  // прочитал — у автора в sync readTo
+  await b.post('/api/messages/read', { with: a.id });
+  const s2 = (await a.get('/api/sync?since=' + since)).body;
+  assert.equal(s2.readTo[b.id], m.t);
+  // удалить: текст пропадает у обоих
+  const d = await a.post('/api/messages/delete', { id: m.id });
+  assert.equal(d.body.message.kind, 'deleted');
+  assert.equal(d.body.message.text, undefined);
+  await new Promise(r => setTimeout(r, 5));
+  const s3 = (await b.get('/api/sync?since=' + (e.body.message.edited))).body;
+  assert.equal(s3.messages.find(x => x.id === m.id).kind, 'deleted');
+  assert.equal((await a.post('/api/messages/edit', { id: m.id, text: 'ещё раз' })).status, 404);
+  // старше суток — нельзя
+  srv.app.db.run('UPDATE messages SET t = ? WHERE id = ?', Date.now() - 25 * 3600e3, (await a.post('/api/messages', { to: b.id, text: 'старое' })).body.message.id);
+  const old = srv.app.db.get("SELECT id FROM messages WHERE text = 'старое'");
+  assert.equal((await a.post('/api/messages/delete', { id: old.id })).body.error, 'too_late');
+});

@@ -1455,3 +1455,41 @@ body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
 
 /* Вошедший: пока кабинет не открылся, главную не показываем (класс ставит index.html, снимает app.js) */
 html.lvc-wait body { visibility: hidden; }
+
+/* Отзыв пользователя 04.12.2026: переписка и число дня */
+/* Шапка диалога: имя всегда видно, по нажатию — анкета; на телефоне кнопки — значками */
+.thread-head .th-who { display: flex; align-items: center; gap: .6rem; min-width: 0; flex: 1 1 auto; border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; text-align: left; }
+.thread-head .th-who b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.02rem; }
+.thread-head .th-who .ava { flex: none; }
+.thread-head .th-ico { display: none; }
+@media (max-width: 760px) {
+  .thread-head { gap: .45rem; padding: .55rem .6rem; }
+  .thread-head .tools { gap: .25rem; flex: none; }
+  .thread-head .tools .btn:not(#_):not(#_):not(#_) { min-height: 2.3rem; min-width: 2.3rem; padding: 0 .45rem; font-size: .95rem; }
+  /* анкета открывается нажатием на имя, отдельная кнопка на телефоне не нужна — место отдаём имени */
+  .thread-head .tools .th-card { display: none; }
+  .thread-head .th-who .ava { width: 34px; height: 34px; }
+  .thread-head .th-who { gap: .45rem; }
+  .thread-head .back:not(#_):not(#_):not(#_) { min-width: 2.3rem; min-height: 2.3rem; padding: 0 .5rem; }
+}
+/* Поле сообщения — многострочное, растёт до 6 строк */
+.send { align-items: flex-end; }
+.send textarea { flex: 1; min-width: 0; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 20px; padding: .6rem 1rem; font: inherit; line-height: 1.35; resize: none; max-height: 160px; overflow-y: auto; }
+.msg > span[data-raw], .msg > span:first-child { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Галочки «доставлено / прочитано», «изменено», меню своего сообщения */
+.msg .ticks { font-size: .75rem; letter-spacing: -.12em; opacity: .7; }
+.msg .ticks.read { color: color-mix(in srgb, #2f7dff 75%, currentColor); opacity: 1; font-weight: 700; }
+.msg .edited { font-size: .7rem; opacity: .6; font-style: italic; }
+.msg-more { border: 0; background: none; color: inherit; font: inherit; font-size: .95rem; line-height: 1; opacity: .7; padding: .1rem .35rem; margin: -.1rem 0; cursor: pointer; border-radius: 6px; }
+.msg-acts { display: flex; gap: .4rem; margin-top: .35rem; }
+.msg-acts button { border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-size: .8rem; padding: .25rem .6rem; border-radius: 999px; cursor: pointer; opacity: .9; }
+.msg.deleted span:first-child { font-style: italic; opacity: .7; }
+.reply-bar b.edit-b { display: block; font-size: .78rem; color: var(--rose); }
+.reply-bar b.edit-b::before { content: '✎ '; }
+/* Число дня на «Моей странице» */
+.me-day { margin: 1rem 0 0; border: 1px solid var(--line); border-radius: 20px; padding: 1rem 1.2rem; background: linear-gradient(135deg, color-mix(in srgb, var(--bg-pink) 70%, var(--card)), color-mix(in srgb, var(--bg-blue) 70%, var(--card))); }
+.me-day:empty { display: none; }
+.me-day .k { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.me-day p { display: flex; gap: .7rem; align-items: center; margin: .4rem 0 .5rem; }
+.me-day .num { font-family: var(--font-display); font-size: 2.4rem; line-height: 1; }
+.me-day .linkish { font-size: .9rem; }
