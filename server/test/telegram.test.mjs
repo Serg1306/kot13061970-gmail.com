@@ -51,4 +51,7 @@ test('на /start бот присылает кнопку Mini App с кальк�
   const btn = calls[0].body.reply_markup.inline_keyboard[0][0];
   assert.equal(btn.text, '💞 Проверить совместимость');
   assert.equal(btn.web_app.url, 'https://lyubovvcifrah.ru/calc?utm_source=telegram&utm_medium=bot');
+  const site = calls[0].body.reply_markup.inline_keyboard[1][0];
+  assert.equal(site.url, 'https://lyubovvcifrah.ru/?utm_source=telegram&utm_medium=bot#razbor');
+  assert.match(calls[0].body.text, /Полный разбор/);
 });
