@@ -414,7 +414,10 @@
   const matches = new Set(store.get('matches', []));
   const save = () => { store.set('likes', [...likes]); store.set('passes', [...passes]); store.set('matches', [...matches]); };
 
+  // Вошедшему главная не мелькает: index.html прячет страницу (html.lvc-wait), пока не откроется кабинет или не закончится загрузка.
+  const unwait = () => document.documentElement.classList.remove('lvc-wait');
   function enterApp(v) {
+    unwait();
     if (OFFLINE) return showOffline(true);
     const u = store.get('user');
     if (!u) return;
@@ -2799,7 +2802,7 @@
       try { blob = await storyVideo(base); } catch {}
       const video = Boolean(blob);
       if (!blob) blob = await storyFrame(base);
-      const url = `${location.origin}/?utm_source=share&utm_medium=story`;
+      const url = `${location.origin}/`;
       const text = tr(`Наша совместимость по дате рождения — ${pct}%. Проверь свою пару в «Любовь в цифрах»`);
       const file = blob && new File([blob], `lyubov-v-cifrah-${pct}.${video ? 'mp4' : 'png'}`, { type: video ? 'video/mp4' : 'image/png' });
       if (!file) {
@@ -2864,7 +2867,7 @@
     if (!valid(a) || !valid(b) || cardBusy) return; cardBusy = true;
     try {
       const { blob, pct } = await pctCard(a, b);
-      const url = `${pairUrl(a, b)}?utm_source=share&utm_medium=card`;
+      const url = pairUrl(a, b);
       const text = `${tr('Мы совместимы на')} ${pct}% 💖 ${tr('Посмотри наш разбор по датам рождения')}`;
       const file = blob && new File([blob], `my-sovmestimy-${pct}.png`, { type: 'image/png' });
       if (file && navigator.canShare?.({ files: [file] })) {
@@ -2946,14 +2949,14 @@
     const act = e.target.closest('[data-pr]')?.dataset.pr; if (!act) return;
     if (act === 'send') {
       goal('pair_share');
-      const url = `${pairUrl(a, b)}?utm_source=share&utm_medium=pair`, text = tr('Посмотри наш разбор совместимости по датам рождения');
+      const url = pairUrl(a, b), text = tr('Посмотри наш разбор совместимости по датам рождения');
       if (navigator.share) { try { await navigator.share({ title: tr('Любовь в цифрах'), text, url }); return; } catch (err) { if (err.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(`${text}: ${url}`); toast('Ссылка на разбор скопирована: отправьте её партнёру.'); }
       catch { d.close(); await ask(`${tr('Скопируйте ссылку и отправьте партнёру')}: ${url}`, 'Готово'); }
     }
     if (act === 'check') {
       goal('check_share');
-      const url = `${location.origin}/?check=${a}&utm_source=share&utm_medium=check`, text = tr('Проверь, насколько мы совместимы по датам рождения');
+      const url = `${location.origin}/?check=${a}`, text = tr('Проверь, насколько мы совместимы по датам рождения');
       if (navigator.share) { try { await navigator.share({ title: tr('Любовь в цифрах'), text, url }); return; } catch (err) { if (err.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(`${text}: ${url}`); toast('Ссылка скопирована: отправьте её партнёру или другу.'); }
       catch { d.close(); await ask(`${tr('Скопируйте ссылку и отправьте партнёру')}: ${url}`, 'Готово'); }
@@ -3542,6 +3545,6 @@
   route();
   updateHero();
   renderPricing();
-  boot();
+  boot().catch(() => {}).finally(unwait);
   dispatchEvent(new Event('lvc:app'));
 })();

@@ -1452,3 +1452,6 @@ body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
 /* 03.12.2026: регистрация стала одним длинным экраном — пока открыта плашка cookie, под формой запас на её высоту,
    чтобы кнопку «Показать мои совпадения» можно было прокрутить над плашкой (раньше её низ оставался под плашкой). */
 .cookie-open body.join-open #landing > .t-join { padding-bottom: calc(16px + var(--cookie-h, 0px)) !important; }
+
+/* Вошедший: пока кабинет не открылся, главную не показываем (класс ставит index.html, снимает app.js) */
+html.lvc-wait body { visibility: hidden; }
