@@ -69,6 +69,12 @@ export function loadConfig(env = process.env) {
     consentVersion: env.CONSENT_VERSION || '2026-11-12',
     // ICE_SERVERS — JSON-список STUN/TURN для звонков, например [{"urls":"turn:203.0.113.10:3478","username":"u","credential":"p"}]
     iceServers: parseIce(env.ICE_SERVERS),
+    // Бот Telegram для Mini App /calc: токен от @BotFather и секрет вебхука (команда deploy/lyubov-telegram.sh). TG_API_URL — только для тестов.
+    telegram: {
+      token: env.TG_BOT_TOKEN || '',
+      secret: env.TG_WEBHOOK_SECRET || '',
+      api: String(env.TG_API_URL || '').replace(/\/+$/, ''),
+    },
   };
 }
 

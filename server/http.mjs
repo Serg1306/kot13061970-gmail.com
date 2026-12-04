@@ -106,6 +106,12 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+// Страницу калькулятора /calc Telegram показывает как Mini App; в веб-версии Telegram — во фрейме web.telegram.org.
+export function allowTelegramFrame(res) {
+  res.removeHeader('X-Frame-Options');
+  res.setHeader('Content-Security-Policy', CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self' https://web.telegram.org"));
+}
+
 export function securityHeaders(res, https) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');

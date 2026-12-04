@@ -12,6 +12,7 @@
 #   lyubov-mail       — настроить почту для кодов входа (Яндекс)
 #   lyubov-vkbot      — бот «ПАРА» в сообщениях сообщества ВК: ключ доступа сообщества
 #   lyubov-domain     — подключить домен и HTTPS
+#   lyubov-telegram   — бот Telegram и Mini App калькулятора: токен от @BotFather, кнопка меню, кнопки под постами канала
 #   lyubov-update     — обновить сайт до последней версии
 #   lyubov-backup     — сделать резервную копию (делается и сама каждую ночь)
 set -euo pipefail
@@ -339,9 +340,13 @@ bash "$APP/deploy/lyubov-http2.sh" >/dev/null || true
 systemctl restart lyubov
 echo "Сайт обновлён до версии \$(git -C "$APP" rev-parse --short HEAD)"
 EOF
+cat > /usr/local/bin/lyubov-telegram <<EOF
+#!/bin/sh
+exec bash "$APP/deploy/lyubov-telegram.sh" "\$@"
+EOF
 rm -f /usr/local/bin/lyubov-robokassa
-chmod +x /usr/local/bin/lyubov-backup /usr/local/bin/lyubov-tkassa /usr/local/bin/lyubov-sms /usr/local/bin/lyubov-vk /usr/local/bin/lyubov-yandex /usr/local/bin/lyubov-mail /usr/local/bin/lyubov-vkbot /usr/local/bin/lyubov-domain /usr/local/bin/lyubov-update
-ok "Команды lyubov-tkassa, lyubov-sms, lyubov-vk, lyubov-yandex, lyubov-mail, lyubov-vkbot, lyubov-domain, lyubov-update, lyubov-backup готовы"
+chmod +x /usr/local/bin/lyubov-backup /usr/local/bin/lyubov-tkassa /usr/local/bin/lyubov-sms /usr/local/bin/lyubov-vk /usr/local/bin/lyubov-yandex /usr/local/bin/lyubov-mail /usr/local/bin/lyubov-vkbot /usr/local/bin/lyubov-domain /usr/local/bin/lyubov-update /usr/local/bin/lyubov-telegram
+ok "Команды lyubov-tkassa, lyubov-sms, lyubov-vk, lyubov-yandex, lyubov-mail, lyubov-vkbot, lyubov-telegram, lyubov-domain, lyubov-update, lyubov-backup готовы"
 
 say "8/8. Проверка"
 if curl -fsS http://127.0.0.1/api/config | grep -q '"live":true'; then ok "Сайт работает: http://$IP/"; else warn "Сайт не ответил, журнал: journalctl -u lyubov -n 50"; fi
