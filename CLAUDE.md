@@ -44,3 +44,5 @@ printf '#!/bin/sh\nexec /opt/pw-browsers/chromium-1194/chrome-linux/chrome --no-
 node .claude/skills/taste-skill/scripts/lint.mjs site/lyubov-v-cifrah/index.html
 CHROME_PATH=/tmp/chrome.sh node .claude/skills/taste-skill/scripts/inspect.mjs http://127.0.0.1:8790/
 ```
+
+Переписка (04.12.2026): у своих сообщений галочки как в мессенджерах — ✓ отправлено, ✓✓ доставлено (получатель открыл `/api/state` или `/api/sync`), синие ✓✓ прочитано (`/api/messages/read`). Статус — поле `st` сообщения; колонки `messages.delivered` и `messages.upd`; опрос `/api/sync` повторно отдаёт свои сообщения, у которых сменился статус (клиент сливает по id). Фото в переписке: `POST /api/messages/photo` (kind `image`, подпись до 500 знаков, до 3 МБ, клиент сжимает до 1280 px через `toJpeg`), только после ответа собеседника (`blocked_photo`), лимит 40 в час, жалоба на фото — причина `photos` в просмотрщике `openChatPhoto`. Видео можно добавить тем же способом: новый `kind`, свой `decode…` в `server/media.mjs`.

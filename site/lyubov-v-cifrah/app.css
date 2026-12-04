@@ -1481,3 +1481,17 @@ body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
   .top:has(#navView:not([hidden])) nav .btn:not(#_):not(#_) { padding-inline: .7rem; font-size: 13.5px; min-height: 36px; }
   .top:has(#navView:not([hidden])) nav select.lang:not(#_) { width: 2.3rem; }
 }
+
+/* Фото и галочки в переписке */
+.msg .tick { font-size: .72rem; letter-spacing: -.12em; opacity: .65; line-height: 1; }
+.msg .tick.read { color: #5cc8ff; opacity: 1; }
+.msg.photo { padding: .25rem .25rem .5rem; }
+.msg.photo > span:not(.meta) { display: block; padding: .3rem .55rem 0; overflow-wrap: anywhere; }
+.msg.photo .meta, .msg.photo .msg-quote { margin-inline: .45rem; width: auto; }
+.msg.photo .meta { padding-top: .1rem; }
+.msg-img { display: block; border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: 12px; overflow: hidden; line-height: 0; }
+.msg-img img { display: block; width: min(260px, 62vw); max-height: 320px; object-fit: cover; background: rgba(127,127,127,.2); }
+.send .icon.busy { opacity: .5; }
+.photo-view { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; }
+.photo-view img { max-width: 100%; max-height: calc(100dvh - 8rem); object-fit: contain; border-radius: 8px; }
+.photo-view .pv-bar { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }

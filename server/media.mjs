@@ -33,6 +33,8 @@ function decode(dataUrl, maxBytes, kinds, badCode) {
 }
 
 export const decodeImage = (dataUrl, maxBytes = 4 * 1024 * 1024) => decode(dataUrl, maxBytes, IMAGE, 'bad_image');
+// Фото в переписке: клиент сжимает до ~1280 px, на сервере предел 3 МБ.
+export const decodeChatImage = dataUrl => decode(dataUrl, 3 * 1024 * 1024, IMAGE, 'bad_image');
 export const decodeAudio = (dataUrl, maxBytes = 2 * 1024 * 1024) => decode(dataUrl, maxBytes, AUDIO, 'bad_audio');
 
 const SAFE_NAME = /^[a-f0-9]{32}\.(jpg|png|webp|weba|ogg|m4a)$/;

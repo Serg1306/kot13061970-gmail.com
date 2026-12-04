@@ -41,7 +41,7 @@ export const photoOut = p => ({ id: p.id, src: uploadSrc(p.file), status: p.stat
 export const myPhotos = (db, userId) => db.all('SELECT * FROM photos WHERE user_id = ? ORDER BY pos, id', userId).map(photoOut);
 
 export function messageOut(m) {
-  const o = { id: m.id, from: m.from_id, to: m.to_id, t: m.t, kind: m.kind, read: Boolean(m.read) };
+  const o = { id: m.id, from: m.from_id, to: m.to_id, t: m.t, kind: m.kind, read: Boolean(m.read), st: m.read ? 'read' : m.delivered ? 'delivered' : 'sent' };
   if (m.text != null) o.text = m.text;
   if (m.src) o.src = uploadSrc(m.src);
   if (m.dur != null) o.dur = m.dur;
