@@ -26,6 +26,7 @@ export function checkText(text, linksAllowed) {
   if (!linksAllowed && (LINK_RE.test(text) || PHONE_RE.test(text))) fail(400, 'blocked_link');
 }
 
+const EDIT_MS = 24 * 3600e3;
 const wrote = (db, from, to) => Boolean(db.get('SELECT 1 FROM messages WHERE from_id = ? AND to_id = ? LIMIT 1', from, to));
 const fresh = (db, id) => db.get('SELECT * FROM users WHERE id = ?', id);
 
@@ -115,6 +116,31 @@ export default function actionRoutes(route) {
     const reply = replyOf(app.db, user.id, body.to, body.replyTo);
     const src = saveFile(app.config.uploadsDir, decodeAudio(body.dataUrl));
     return { message: insertMessage(app, user, body.to, { kind: 'voice', src, dur, reply }) };
+  }, { auth: 'user', banned: true });
+
+  // Своё сообщение можно исправить или удалить в течение суток (просьба пользователей 04.12.2026:
+  // «отправил, увидел опечатку — не исправить и не удалить»). Собеседник получает изменение через /api/sync (колонка edited).
+  const ownRecent = (app, user, id) => {
+    if (!Number.isInteger(id) || id < 1) fail(400, 'invalid', { field: 'id' });
+    const m = app.db.get('SELECT * FROM messages WHERE id = ? AND from_id = ?', id, user.id);
+    if (!m || m.kind === 'deleted') fail(404, 'not_found');
+    if (Date.now() - m.t > EDIT_MS) fail(400, 'too_late');
+    return m;
+  };
+  route('POST', '/api/messages/edit', ({ app, user, body }) => {
+    app.limiter.check(`msg:${user.id}`, 30, 60e3);
+    const m = ownRecent(app, user, body.id);
+    if (m.kind !== 'text') fail(400, 'invalid', { field: 'id' });
+    const text = str(body.text);
+    if (!text || text.length > 2000) fail(400, 'invalid', { field: 'text' });
+    checkText(text, m.to_id === SUPPORT || wrote(app.db, m.to_id, user.id));
+    app.db.run('UPDATE messages SET text = ?, edited = ? WHERE id = ?', text, Date.now(), m.id);
+    return { message: messageOut(app.db.get('SELECT * FROM messages WHERE id = ?', m.id)) };
+  }, { auth: 'user', banned: true });
+  route('POST', '/api/messages/delete', ({ app, user, body }) => {
+    const m = ownRecent(app, user, body.id);
+    app.db.run("UPDATE messages SET kind = 'deleted', text = NULL, src = NULL, dur = NULL, edited = ? WHERE id = ?", Date.now(), m.id);
+    return { message: messageOut(app.db.get('SELECT * FROM messages WHERE id = ?', m.id)) };
   }, { auth: 'user', banned: true });
 
   route('POST', '/api/messages/read', ({ app, user, body }) => {

@@ -95,7 +95,7 @@ footer{margin-top:2.5rem;color:var(--muted);font-size:.85rem}footer a{color:inhe
 ${lines}
 </ul>
 <div class="btns">
-<button class="btn rose" type="button" id="send" data-goal="pair_share" data-from="para" data-url="${esc(url)}?utm_source=share&amp;utm_medium=pair">Отправить разбор партнёру</button>
+<button class="btn rose" type="button" id="send" data-goal="pair_share" data-from="para" data-url="${esc(url)}">Отправить разбор партнёру</button>
 <a class="btn sun" href="/#parabuy=${a},${b}" data-goal="para_cta report_click" data-from="buy">Полный разбор пары — 99 ₽</a>
 <a class="btn" href="/#story=${a},${b}">Скачать картинку для сторис</a>
 <a class="btn blue" href="/#join" data-goal="para_cta pair_match" data-from="match">Кто в вашем городе совпадает на 85%+</a>

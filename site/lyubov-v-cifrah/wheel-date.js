@@ -135,10 +135,28 @@
         const li = e.target.closest('li'); if (!li) return;
         scrollTo(c, +li.dataset.i, true); touched = true; commit();
       });
+      // Ввод цифрами с клавиатуры: «2», «6» → 26-е; день и месяц — две цифры, год — четыре, потом фокус на следующее колесо.
+      let typed = '', typedAt = 0;
       c.col.addEventListener('keydown', e => {
+        if (/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          const now = Date.now();
+          if (now - typedAt > 1500) typed = '';
+          typedAt = now; typed += e.key;
+          const full = c === Y ? 4 : 2;
+          let i = c.items.findIndex(v => String(v) === String(+typed));
+          if (c === Y && typed.length < 4) i = c.items.findIndex(v => String(v).startsWith(typed));
+          if (i >= 0) { scrollTo(c, i, true); touched = true; commit(); }
+          if (typed.length >= full || (c !== Y && +typed > (c === D ? 3 : 1))) {
+            typed = '';
+            const next = cols[cols.indexOf(c) + 1]; if (next) next.col.focus();
+          }
+          return;
+        }
         const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 5, PageUp: -5 }[e.key];
-        if (!step) return;
-        e.preventDefault(); scrollTo(c, c.i + step, true); touched = true; commit();
+        const to = e.key === 'Home' ? 0 : e.key === 'End' ? c.items.length - 1 : null;
+        if (!step && to === null) return;
+        e.preventDefault(); scrollTo(c, to ?? c.i + step, true); touched = true; commit();
       });
     });
 
