@@ -9,7 +9,8 @@ export const TG_API = 'https://api.telegram.org';
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function siteUrl(publicUrl) {
-  return `${publicUrl}/?utm_source=telegram&utm_medium=bot#razbor`;
+  // Прямая ссылка без меток (решение владельца): человек из бота сразу попадает на блок разборов.
+  return `${publicUrl}/#razbor`;
 }
 
 // Текст приветствия (HTML-разметка Telegram): внизу прямая ссылка на сайт, не только кнопка.

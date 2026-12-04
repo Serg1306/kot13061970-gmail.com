@@ -52,7 +52,7 @@ test('на /start бот присылает кнопку Mini App с кальк�
   assert.equal(btn.text, '💞 Проверить совместимость');
   assert.equal(btn.web_app.url, 'https://lyubovvcifrah.ru/calc?utm_source=telegram&utm_medium=bot');
   assert.equal(calls[0].body.parse_mode, 'HTML');
-  assert.match(calls[0].body.text, /<a href="https:\/\/lyubovvcifrah\.ru\/\?utm_source=telegram&amp;utm_medium=bot#razbor">lyubovvcifrah\.ru<\/a>/);
+  assert.match(calls[0].body.text, /<a href="https:\/\/lyubovvcifrah\.ru\/#razbor">lyubovvcifrah\.ru<\/a>/);
   const site = calls[0].body.reply_markup.inline_keyboard[1][0];
-  assert.equal(site.url, 'https://lyubovvcifrah.ru/?utm_source=telegram&utm_medium=bot#razbor');
+  assert.equal(site.url, 'https://lyubovvcifrah.ru/#razbor');
 });
