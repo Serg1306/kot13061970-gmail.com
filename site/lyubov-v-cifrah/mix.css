@@ -542,3 +542,8 @@ html:not([lang="ru"]) .mx .mx-hlead { white-space: normal; }
 /* Анализ сайта, п. 9 (03.12.2026): «Разбор пары · 99 ₽» на главной снова виден всегда (04.12.2026, по просьбе владельца:
    кнопку не нашли, пока не посчитал). Строка .pr-sys объясняет 4 системы против 5. */
 .pr-sys { font-size: .9em; opacity: .75; margin-top: .3rem; }
+
+/* Анализ сайта, п. 10 (03.12.2026): доверие — значок «фото проверено» на анкетах в окне результата
+   и число анкет на первом экране (#hCount, только от 30). */
+.pr-face .pr-ver { position: absolute; bottom: 1.5rem; left: .3rem; width: 1.35rem; height: 1.35rem; display: grid; place-items: center; border-radius: 50%; background: #3f7bff; color: #fff; font: 700 .8rem/1 var(--ui, system-ui); font-style: normal; }
+.mx-hcount b { font-weight: 700; }
