@@ -16,7 +16,11 @@ export function calcUrl(publicUrl, medium = 'bot') {
 
 // Кнопка, открывающая калькулятор поверх Telegram (в личном чате с ботом).
 export function calcKeyboard(publicUrl) {
-  return { inline_keyboard: [[{ text: '💞 Проверить совместимость', web_app: { url: calcUrl(publicUrl) } }]] };
+  return { inline_keyboard: [
+    [{ text: '💞 Проверить совместимость', web_app: { url: calcUrl(publicUrl) } }],
+    // Обычная ссылка на сайт: откроется в браузере Telegram, человек сразу видит анкеты и регистрацию.
+    [{ text: '🌐 Открыть сайт «Любовь в цифрах»', url: `${publicUrl}/?utm_source=telegram&utm_medium=bot` }],
+  ] };
 }
 
 function safeEqual(a, b) {
