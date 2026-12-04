@@ -539,7 +539,6 @@ html:not([lang="ru"]) .mx .mx-hlead { white-space: normal; }
 .pr-face small { font-size: .8rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pr-people .btn:not(#_):not(#_) { width: 100%; justify-content: center; padding-inline: .7rem; font-size: .95rem; min-width: 0; }
 
-/* Анализ сайта, п. 9 (03.12.2026): «Разбор пары · 99 ₽» на главной — только после бесплатного результата (класс seen-result
-   ставит окно разбора). До этого на главной один платный блок — личный разбор. Строка .pr-sys объясняет 4 системы против 5. */
-body:not(.seen-result) .mx-rb-after { display: none; }
+/* Анализ сайта, п. 9 (03.12.2026): «Разбор пары · 99 ₽» на главной снова виден всегда (04.12.2026, по просьбе владельца:
+   кнопку не нашли, пока не посчитал). Строка .pr-sys объясняет 4 системы против 5. */
 .pr-sys { font-size: .9em; opacity: .75; margin-top: .3rem; }
