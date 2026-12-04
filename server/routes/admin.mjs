@@ -13,7 +13,6 @@ import { normPhone } from '../sms.mjs';
 const VERIFY_TEXT = {
   ru: { ok: 'Фото проверено: на анкете появился значок «фото проверено».', no: 'Проверка фото не пройдена. Попробуйте ещё раз: лицо должно быть хорошо видно, жест — как в задании.' },
   en: { ok: 'Photo verified: your profile now has the verified badge.', no: 'Photo verification failed. Please try again: your face must be clearly visible and the gesture must match.' },
-  uk: { ok: 'Фото перевірено: в анкеті з\'явився значок «фото перевірено».', no: 'Перевірку фото не пройдено. Спробуйте ще раз: обличчя має бути добре видно, жест — як у завданні.' },
   kk: { ok: 'Сурет тексерілді: анкетада «сурет тексерілген» белгісі пайда болды.', no: 'Сурет тексеруден өтпеді. Қайталап көріңіз: бет анық көрінуі, ым тапсырмадағыдай болуы керек.' },
   uz: { ok: 'Rasm tekshirildi: anketada «rasm tekshirilgan» belgisi paydo boʻldi.', no: 'Rasm tekshiruvdan oʻtmadi. Qayta urinib koʻring: yuz yaxshi koʻrinishi, imo-ishora topshiriqdagidek boʻlishi kerak.' },
   de: { ok: 'Foto geprüft: Dein Profil hat jetzt das Abzeichen „Foto geprüft“.', no: 'Die Fotoprüfung ist fehlgeschlagen. Versuch es noch einmal: Das Gesicht muss gut zu sehen sein und die Geste der Aufgabe entsprechen.' },

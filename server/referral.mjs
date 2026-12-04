@@ -12,7 +12,6 @@ const REF_RE = /^[0-9a-f]{16}$/;
 const TEXT = {
   ru: { inviter: 'Друг пришёл по вашей ссылке и добавил фото: вам начислено 7 дней VIP.', invitee: 'Бонус за регистрацию по приглашению: 7 дней VIP.' },
   en: { inviter: 'A friend joined with your link and added a photo: you got 7 days of VIP.', invitee: 'Invitation bonus: 7 days of VIP.' },
-  uk: { inviter: 'Друг прийшов за вашим посиланням і додав фото: вам нараховано 7 днів VIP.', invitee: 'Бонус за реєстрацію за запрошенням: 7 днів VIP.' },
   kk: { inviter: 'Досыңыз сіздің сілтемеңіз арқылы келіп, сурет қосты: сізге 7 күн VIP берілді.', invitee: 'Шақыру бойынша тіркелгені үшін бонус: 7 күн VIP.' },
   uz: { inviter: 'Doʻstingiz havolangiz orqali kelib, rasm qoʻshdi: sizga 7 kun VIP berildi.', invitee: 'Taklif orqali roʻyxatdan oʻtganingiz uchun bonus: 7 kun VIP.' },
   de: { inviter: 'Ein Freund hat sich über deinen Link angemeldet und ein Foto hinzugefügt: Du bekommst 7 Tage VIP.', invitee: 'Einladungsbonus: 7 Tage VIP.' },

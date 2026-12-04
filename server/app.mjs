@@ -18,6 +18,7 @@ import { destroySelfie, loadSecret, purgeBannedEmails } from './pd.mjs';
 import { createPush } from './push.mjs';
 import { scanFaces } from './photos.mjs';
 import { createSms } from './sms.mjs';
+import { createVkBot } from './vkbot.mjs';
 import actionRoutes from './routes/actions.mjs';
 import adminRoutes from './routes/admin.mjs';
 import authRoutes from './routes/auth.mjs';
@@ -263,13 +264,16 @@ export function createApp(env = process.env, { log = console } = {}) {
   payTimer.unref();
   // Проверка лиц на уже загруженных фото (после обновления — один раз, дальше только новые без отметки).
   const faces = scanFaces(app);
+  // Бот «ПАРА» в сообщениях сообщества ВК (включается командой lyubov-vkbot).
+  const vkBot = config.vkBot ? createVkBot(config.vkBot, { log: logger, publicUrl: config.publicUrl }).start() : null;
+  if (vkBot) logger.info?.('Бот ВК «ПАРА» включён');
 
   const server = http.createServer((req, res) => { handle(req, res); });
   server.requestTimeout = 60e3;
   server.headersTimeout = 20e3;
 
   return {
-    app, server, cleanup, checkOrders, faces,
+    app, server, cleanup, checkOrders, faces, vkBot,
     listen(port = config.port, host = config.host) {
       return new Promise(resolve => server.listen(port, host, () => resolve(server.address().port)));
     },
@@ -277,6 +281,7 @@ export function createApp(env = process.env, { log = console } = {}) {
       clearInterval(timer);
       clearInterval(payTimer);
       faces.stop();
+      vkBot?.stop();
       server.closeAllConnections?.();
       return new Promise(resolve => server.close(() => { db.close(); resolve(); }));
     },
