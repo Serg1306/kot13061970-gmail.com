@@ -8,7 +8,7 @@ export const TG_API = 'https://api.telegram.org';
 
 const TEXT_START = 'Привет! Это «Любовь в цифрах» 💞\n\n' +
   'Покрутите две даты рождения — вашу и партнёра — и узнайте процент совместимости пары. Бесплатно и без регистрации.\n\n' +
-  'Полный разбор и люди, которые совпадают с вами на 85%+, — после бесплатной регистрации на сайте.';
+  'Хотите узнать больше? Полный разбор — характер, любовь, деньги, быт, удачные годы — ждёт на сайте. Нажмите кнопку «Полный разбор на сайте» 👇 и выберите, какой разбор вам нужен. Регистрироваться не обязательно.';
 
 export function calcUrl(publicUrl, medium = 'bot') {
   return `${publicUrl}/calc?utm_source=telegram&utm_medium=${medium}`;
@@ -18,8 +18,9 @@ export function calcUrl(publicUrl, medium = 'bot') {
 export function calcKeyboard(publicUrl) {
   return { inline_keyboard: [
     [{ text: '💞 Проверить совместимость', web_app: { url: calcUrl(publicUrl) } }],
-    // Обычная ссылка на сайт: откроется в браузере Telegram, человек сразу видит анкеты и регистрацию.
-    [{ text: '🌐 Открыть сайт «Любовь в цифрах»', url: `${publicUrl}/?utm_source=telegram&utm_medium=bot` }],
+    // Обычная ссылка: откроется в браузере Telegram сразу на блоке «Разбор по дате рождения»
+    // (личный разбор без регистрации; разбор пары человек выбирает там же после бесплатного процента).
+    [{ text: '🌐 Полный разбор на сайте', url: `${publicUrl}/?utm_source=telegram&utm_medium=bot#razbor` }],
   ] };
 }
 
