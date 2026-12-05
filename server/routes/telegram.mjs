@@ -6,9 +6,20 @@ import { HttpError } from '../http.mjs';
 
 export const TG_API = 'https://api.telegram.org';
 
-const TEXT_START = 'Привет! Это «Любовь в цифрах» 💞\n\n' +
-  'Покрутите две даты рождения — вашу и партнёра — и узнайте процент совместимости пары. Бесплатно и без регистрации.\n\n' +
-  'Хотите узнать больше? Полный разбор — характер, любовь, деньги, быт, удачные годы — ждёт на сайте. Нажмите кнопку «Полный разбор на сайте» 👇 и выберите, какой разбор вам нужен. Регистрироваться не обязательно.';
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export function siteUrl(publicUrl) {
+  // Прямая ссылка без меток (решение владельца): человек из бота сразу попадает на блок разборов.
+  return `${publicUrl}/#razbor`;
+}
+
+// Текст приветствия (HTML-разметка Telegram): внизу прямая ссылка на сайт, не только кнопка.
+export function startText(publicUrl) {
+  return 'Привет! Это «Любовь в цифрах» 💞\n\n' +
+    'Покрутите две даты рождения — вашу и партнёра — и узнайте процент совместимости пары. Бесплатно и без регистрации.\n\n' +
+    'Хотите узнать больше? Полный разбор — характер, любовь, деньги, быт, удачные годы — ждёт на сайте. Выберите, какой разбор вам нужен. Регистрироваться не обязательно.\n\n' +
+    `👉 <a href="${esc(siteUrl(publicUrl))}">lyubovvcifrah.ru</a>`;
+}
 
 export function calcUrl(publicUrl, medium = 'bot') {
   return `${publicUrl}/calc?utm_source=telegram&utm_medium=${medium}`;
@@ -20,7 +31,7 @@ export function calcKeyboard(publicUrl) {
     [{ text: '💞 Проверить совместимость', web_app: { url: calcUrl(publicUrl) } }],
     // Обычная ссылка: откроется в браузере Telegram сразу на блоке «Разбор по дате рождения»
     // (личный разбор без регистрации; разбор пары человек выбирает там же после бесплатного процента).
-    [{ text: '🌐 Полный разбор на сайте', url: `${publicUrl}/?utm_source=telegram&utm_medium=bot#razbor` }],
+    [{ text: '🌐 Полный разбор на сайте', url: siteUrl(publicUrl) }],
   ] };
 }
 
@@ -43,7 +54,7 @@ export default function telegramRoutes(route) {
     try {
       const res = await fetch(`${api || TG_API}/bot${token}/sendMessage`, {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(10e3),
-        body: JSON.stringify({ chat_id: msg.chat.id, text: TEXT_START, reply_markup: calcKeyboard(base), link_preview_options: { is_disabled: true } }),
+        body: JSON.stringify({ chat_id: msg.chat.id, text: startText(base), parse_mode: 'HTML', reply_markup: calcKeyboard(base), link_preview_options: { is_disabled: true } }),
       });
       if (!res.ok) app.log.error(`telegram sendMessage: ответ ${res.status}`);
     } catch (e) { app.log.error(`telegram sendMessage: ${e.message}`); }
