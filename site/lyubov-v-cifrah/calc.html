@@ -97,6 +97,9 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
 .close { display: none; margin: 16px auto 0; background: none; border: 1.5px solid var(--line); color: var(--ink); border-radius: 999px; padding: 10px 22px; font: 600 15px var(--ui); cursor: pointer; }
 .tg .close { display: block; }
 .tg .site-only { display: none; }
+/* Прямая ссылка на сайт — только внутри Telegram (на сайте есть шапка и подвал). Решение владельца 05.12.2026. */
+.tg-site { display: none; }
+.tg .tg-site { display: flex; margin-top: 18px; background: none; border: 1.5px solid var(--rose, #ff4f8b); box-shadow: none; font-size: 16px; min-height: 48px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -136,6 +139,7 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
     </div>
   </section>
 
+  <a class="btn tg-site" id="tgSite" href="https://lyubovvcifrah.ru/" data-goal="cta_click" data-from="tg-site">🌐 Перейти на сайт lyubovvcifrah.ru</a>
   <button class="close" type="button" id="close">Закрыть</button>
   <p class="foot site-only"><a href="/">lyubovvcifrah.ru</a> · <a href="/privacy.html">Конфиденциальность</a> · <a href="/terms.html">Соглашение</a></p>
 </main>
@@ -208,8 +212,8 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
   }
   $('#inVk').href = '/api/oauth/vk?' + oauthQuery();
   $('#inYa').href = '/api/oauth/yandex?' + oauthQuery();
-  // В Telegram вход открываем во внешнем браузере: там человек останется на сайте с входом, а не во временном окне.
-  if (inTg) document.querySelectorAll('.auth a').forEach(function (a) {
+  // В Telegram вход и ссылку на сайт открываем во внешнем браузере: там человек останется на сайте с входом, а не во временном окне.
+  if (inTg) document.querySelectorAll('.auth a, #tgSite').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
       var url = new URL(a.getAttribute('href'), location.href);
