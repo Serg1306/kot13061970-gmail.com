@@ -55,4 +55,6 @@ test('на /start бот присылает кнопку Mini App с кальк�
   assert.match(calls[0].body.text, /<a href="https:\/\/lyubovvcifrah\.ru\/#razbor">lyubovvcifrah\.ru<\/a>/);
   const site = calls[0].body.reply_markup.inline_keyboard[1][0];
   assert.equal(site.url, 'https://lyubovvcifrah.ru/#razbor');
+  assert.doesNotMatch(calls[0].body.text, /без регистрации|не обязательно|utm_/);
+  assert.match(calls[0].body.text, /бесплатная регистрация/);
 });

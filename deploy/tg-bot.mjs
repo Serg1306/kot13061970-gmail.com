@@ -33,8 +33,8 @@ try {
     await api('setChatMenuButton', { menu_button: { type: 'web_app', text: '💞 Совместимость', web_app: { url: calc('menu') } } });
     console.log('✓ Кнопка меню бота открывает калькулятор');
     await api('setMyCommands', { commands: [{ command: 'start', description: 'Проверить совместимость по датам рождения' }] });
-    await api('setMyShortDescription', { short_description: 'Совместимость пары по датам рождения: две даты — один процент. Знакомства «Любовь в цифрах».' });
-    await api('setMyDescription', { description: 'Покрутите две даты рождения — вашу и партнёра — и узнайте процент совместимости. Бесплатно, без регистрации.\n\nПолный разбор и люди, которые совпадают с вами на 85%+, — после бесплатной регистрации на lyubovvcifrah.ru. 18+' });
+    await api('setMyShortDescription', { short_description: 'Совместимость пары по датам рождения: две даты — один процент. Знакомства «Любовь в цифрах»: lyubovvcifrah.ru' });
+    await api('setMyDescription', { description: 'Покрутите две даты рождения — вашу и партнёра — и узнайте процент совместимости. Калькулятор бесплатный.\n\nПолный разбор и люди, которые совпадают с вами на 85%+, — на сайте https://lyubovvcifrah.ru. Регистрация бесплатная. 18+' });
     console.log('✓ Описание бота и команда /start');
   } else if (cmd === 'button') {
     const link = String(args[0] || '').trim();
