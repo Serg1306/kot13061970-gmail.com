@@ -553,3 +553,9 @@ html:not([lang="ru"]) .mx .mx-hlead { white-space: normal; }
 .mx .mx-rb-link { appearance: none; background: none; border: 0; padding: 0; font: 600 14px/1.45 var(--ui); color: #ffc2d4; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .mx .mx-rb-link:hover { color: #fff; }
 .mx .mx-rb-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+
+/* Разбор «Деньги, быт и удачные периоды» (05.12.2026): отдельная карточка внутри блока разборов, не второй такой же блок */
+.mx .mx-life { margin-top: 28px; padding: 22px; border-radius: 20px; background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 194 212 / .28); display: grid; gap: 12px; }
+.mx .mx-life h3 { margin: 0; font: 600 clamp(20px, 3vw, 26px)/1.2 var(--ui); color: #fff; }
+.mx .mx-life .mx-rb-kicker, .mx .mx-life .mx-rb-lead { margin: 0; }
+@media (max-width: 560px) { .mx .mx-life { padding: 16px; } }
