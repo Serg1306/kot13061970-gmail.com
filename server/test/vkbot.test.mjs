@@ -119,3 +119,13 @@ test('сервер сайта запускает бота, когда он на�
     await vk.close();
   }
 });
+
+test('маркировка рекламы: в каждом ответе с расчётом пары — строка «Реклама…» с erid', async () => {
+  const { resultText, AD_MARK, ERID } = await import('../vkbot.mjs');
+  const { text } = resultText('1970-06-13', '1992-03-24', 'https://lyubovvcifrah.ru');
+  assert.match(AD_MARK, /^Реклама\. ООО «ЦИФРА И РЕШЕНИЕ», ИНН 6684050640, erid: /);
+  assert.ok(ERID.length > 20);
+  assert.equal(text.trim().split('\n').pop(), AD_MARK, 'строка маркировки — последняя в ответе');
+  const r = step(null, { text: 'пара 13.06.1970 и 24.03.1992' }, { now: NOW, publicUrl: 'https://lyubovvcifrah.ru' });
+  assert.ok(r.reply.endsWith(AD_MARK));
+});

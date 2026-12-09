@@ -128,7 +128,6 @@ footer a { color: inherit; }
       <div class="share">
         <p>Поделитесь результатом — пусть друзья проверят свою пару:</p>
         <div class="share-row">
-          <a class="btn" id="shTg" target="_blank" rel="noopener">Telegram</a>
           <a class="btn" id="shVk" target="_blank" rel="noopener">ВКонтакте</a>
           <a class="btn" id="shWa" target="_blank" rel="noopener">WhatsApp</a>
           <button class="btn" type="button" id="shCopy">Скопировать ссылку</button>
@@ -191,7 +190,6 @@ footer a { color: inherit; }
   function setShare(pct) {
     const text = `Наша совместимость по дате рождения — ${pct}% 💖 Проверь свою пару`;
     const u = encodeURIComponent(SHARE_URL), t = encodeURIComponent(text);
-    $('#shTg').href = `https://t.me/share/url?url=${u}&text=${t}`;
     $('#shVk').href = `https://vk.com/share.php?url=${u}&title=${t}`;
     $('#shWa').href = `https://wa.me/?text=${t}%20${u}`;
     $('#shCopy').onclick = async () => {
@@ -201,7 +199,7 @@ footer a { color: inherit; }
       catch { prompt('Скопируйте ссылку:', SHARE_URL); }
     };
   }
-  ['#shTg', '#shVk', '#shWa'].forEach(s => $(s).addEventListener('click', () => goal('share_click')));
+  ['#shVk', '#shWa'].forEach(s => $(s).addEventListener('click', () => goal('share_click')));
   $('#cta').addEventListener('click', () => goal('cta_click'));
   // Полный разбор по дате рождения: дату передаём главной через память браузера, там вход и оплата.
   $('#reportBtn').addEventListener('click', () => { goal('report_click'); store.set('reportBirth', $('#d1').value); store.set('reportWant', true); });

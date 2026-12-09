@@ -12,6 +12,10 @@ const API_V = '5.199';
 const DIALOG_TTL = 30 * 60e3;
 const MAX_DIALOGS = 5000;
 const UTM = 'utm_source=vk&utm_medium=bot&utm_campaign=para';
+// Маркировка рекламы (38-ФЗ, ст. 18.1) «с запасом»: ответ бота с расчётом зарегистрирован в ОРД Яндекса как креатив.
+// Ответы в личке на запрос человека обычно рекламой не считаются, но владелец решил маркировать — штраф дороже строки.
+export const ERID = 'CQH36pWzJqVMaC4HDXh4UJqQneNMyB3Eg49FxbVBnRda9G';
+export const AD_MARK = `Реклама. ООО «ЦИФРА И РЕШЕНИЕ», ИНН 6684050640, erid: ${ERID}`;
 
 export function vkBotConfig(env) {
   const token = String(env.VK_BOT_TOKEN || '').trim();
@@ -97,6 +101,8 @@ export function resultText(a, b, publicUrl) {
     `Полный разбор и подходящие вам люди — после бесплатной регистрации на сайте: ${join}`,
     '',
     'Проверить другую пару — напишите «ПАРА».',
+    '',
+    AD_MARK,
   ].join('\n');
   return { text, pct: r.total, join };
 }
