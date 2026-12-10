@@ -8,7 +8,7 @@ import path from 'node:path';
 import { loadConfig } from './config.mjs';
 import { openDb } from './db.mjs';
 import {
-  HttpError, TEXT, clientIp, createLimiter, isHttps, parseCookies, readBody, safeJoin, securityHeaders, allowTelegramFrame, sendJson, sendText, serveFile,
+  HttpError, TEXT, clientIp, createLimiter, isHttps, parseCookies, readBody, safeJoin, securityHeaders, sendJson, sendText, serveFile,
 } from './http.mjs';
 import { createMailer } from './mail.mjs';
 import { isSafeName } from './media.mjs';
@@ -26,7 +26,6 @@ import oauthRoutes from './routes/oauth.mjs';
 import payRoutes, { checkPendingOrders } from './routes/pay.mjs';
 import peopleRoutes from './routes/people.mjs';
 import profileRoutes from './routes/profile.mjs';
-import telegramRoutes from './routes/telegram.mjs';
 import okBotRoutes from './routes/okbot.mjs';
 import { createOkBot } from './okbot.mjs';
 
@@ -71,7 +70,7 @@ export function createApp(env = process.env, { log = console } = {}) {
   app.notify = createNotifier(app);
 
   const router = createRouter();
-  for (const add of [authRoutes, oauthRoutes, profileRoutes, peopleRoutes, actionRoutes, payRoutes, adminRoutes, telegramRoutes, okBotRoutes]) add(router.route);
+  for (const add of [authRoutes, oauthRoutes, profileRoutes, peopleRoutes, actionRoutes, payRoutes, adminRoutes, okBotRoutes]) add(router.route);
   // Бот «ПАРА» в сообщениях группы ОК (включается командой lyubov-okbot): отвечает на вебхук /api/ok/webhook/<секрет>.
   app.okBot = config.okBot ? createOkBot(config.okBot, { log: logger, publicUrl: config.publicUrl }) : null;
 
@@ -206,7 +205,6 @@ export function createApp(env = process.env, { log = console } = {}) {
     }
     // Лёгкий калькулятор: /calc без перенаправления на /calc.html (на мобильном интернете каждый лишний запрос — заметная пауза).
     if (p === '/calc' || p === '/calc/' || p === '/calc.html') {
-      allowTelegramFrame(res);
       if (!serveFile(req, res, path.join(config.siteDir, 'calc.html'), 'no-cache')) notFound(req, res, p);
       return;
     }

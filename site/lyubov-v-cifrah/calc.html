@@ -19,17 +19,6 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preload" href="/fonts/GolosText-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<script>
-/* Открыта внутри Telegram (Mini App)? Telegram передаёт параметры запуска в адресе после #.
-   Только тогда подгружаем скрипт Telegram (свой экземпляр, с нашего сервера): на обычном сайте он не нужен. */
-(function () {
-  var h = location.hash || '', q = location.search || '';
-  if (/tgWebApp(Data|Platform|Version)=/.test(h) || /tgWebAppStartParam=/.test(q) || /[?&]tg=1\b/.test(q)) {
-    document.documentElement.className += ' tg';
-    document.write('<script src="/tg/telegram-web-app.js?v=1"><\/script>');
-  }
-})();
-</script>
 <style>
 /* Шрифт Golos Text — только кириллица и латиница, со своего сервера (переменный файл, любые веса). */
 @font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/GolosText-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -43,7 +32,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { font: 400 16px/1.5 var(--ui); min-height: 100svh; -webkit-text-size-adjust: 100%;
-  padding: calc(env(safe-area-inset-top) + var(--tg-top, 0px)) 16px calc(env(safe-area-inset-bottom) + 20px); }
+  padding: calc(env(safe-area-inset-top)) 16px calc(env(safe-area-inset-bottom) + 20px); }
 a { color: #ffb3cb; }
 .wrap { max-width: 440px; margin: 0 auto; }
 .top { display: flex; align-items: center; gap: 10px; padding: 14px 0 6px; text-decoration: none; color: var(--ink); }
@@ -95,11 +84,7 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
 .foot { margin: 26px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
 .foot a { color: var(--muted); }
 .close { display: none; margin: 16px auto 0; background: none; border: 1.5px solid var(--line); color: var(--ink); border-radius: 999px; padding: 10px 22px; font: 600 15px var(--ui); cursor: pointer; }
-.tg .close { display: block; }
-.tg .site-only { display: none; }
 /* Прямая ссылка на сайт — только внутри Telegram (на сайте есть шапка и подвал). Решение владельца 05.12.2026. */
-.tg-site { display: none; }
-.tg .tg-site { display: flex; margin-top: 18px; background: none; border: 1.5px solid var(--rose, #ff4f8b); box-shadow: none; font-size: 16px; min-height: 48px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -139,8 +124,6 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
     </div>
   </section>
 
-  <a class="btn tg-site" id="tgSite" href="https://lyubovvcifrah.ru/" data-goal="cta_click" data-from="tg-site">🌐 Перейти на сайт lyubovvcifrah.ru</a>
-  <button class="close" type="button" id="close">Закрыть</button>
   <p class="foot site-only"><a href="/">lyubovvcifrah.ru</a> · <a href="/privacy.html">Конфиденциальность</a> · <a href="/terms.html">Соглашение</a></p>
 </main>
 
@@ -152,9 +135,6 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
-  var tg = window.Telegram && window.Telegram.WebApp;
-  var inTg = !!(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
-  if (!inTg) document.documentElement.classList.remove('tg');
   var store = {
     get: function (k) { try { var v = localStorage.getItem('lvc.' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem('lvc.' + k, JSON.stringify(v)); } catch (e) {} }
@@ -163,7 +143,7 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
   var today = new Date().toISOString().slice(0, 10);
   var ageOf = function (s) { var b = new Date(s), n = new Date(), a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; return a; };
 
-  // Цели Метрики (как на главной): calc_done — посчитан процент, cta_click — нажата кнопка входа (data-goal), tg_open — открыто в Telegram.
+  // Цели Метрики (как на главной): calc_done — посчитан процент, cta_click — нажата кнопка входа (data-goal).
   var goals = [];
   function goal(name, params) {
     try { if (window.ym && window.__lvcYmId) window.ym(window.__lvcYmId, 'reachGoal', name, params || {}); else if (goals.length < 10) goals.push([name, params]); } catch (e) {}
@@ -171,26 +151,10 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
   var flush = setInterval(function () { if (window.ym && window.__lvcYmId) { clearInterval(flush); goals.splice(0).forEach(function (g) { goal(g[0], g[1]); }); } }, 1500);
   setTimeout(function () { clearInterval(flush); }, 60000);
 
-  // Откуда пришли: utm_* или startapp из ссылки Telegram (t.me/бот?startapp=vk_post) — уходит на сервер при регистрации.
+  // Откуда пришли: utm_* из ссылки — уходит на сервер при регистрации.
   var q = new URLSearchParams(location.search);
-  var startParam = inTg ? ((tg.initDataUnsafe && tg.initDataUnsafe.start_param) || q.get('tgWebAppStartParam') || '') : '';
   if (!store.get('src')) {
     if (q.get('utm_source')) store.set('src', { s: q.get('utm_source'), m: q.get('utm_medium') || '', c: q.get('utm_campaign') || '' });
-    else if (inTg) store.set('src', { s: 'telegram', m: 'miniapp', c: startParam.replace(/[^\w-]/g, '').slice(0, 40) });
-  }
-
-  if (inTg) {
-    try {
-      tg.ready(); tg.expand();
-      if (tg.isVersionAtLeast && tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('#470a1b'); tg.setBackgroundColor('#470a1b'); }
-      if (tg.isVersionAtLeast && tg.isVersionAtLeast('7.10') && tg.setBottomBarColor) tg.setBottomBarColor('#470a1b');
-      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-      // Отступ под кнопки Telegram в полноэкранном режиме
-      var inset = function () { var c = tg.contentSafeAreaInset, s = tg.safeAreaInset; document.documentElement.style.setProperty('--tg-top', ((c && c.top) || 0) + ((s && s.top) || 0) + 'px'); };
-      inset(); tg.onEvent && tg.onEvent('contentSafeAreaChanged', inset); tg.onEvent && tg.onEvent('safeAreaChanged', inset);
-    } catch (e) {}
-    goal('tg_open', { from: startParam || 'tg' });
-    $('#close').addEventListener('click', function () { try { tg.close(); } catch (e) { history.back(); } });
   }
 
   // Даты: из ссылки (?a=…&b=… или ?d1=…&d2=…), из прошлого раза, иначе примеры — колёсики сразу стоят на них.
@@ -212,15 +176,6 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
   }
   $('#inVk').href = '/api/oauth/vk?' + oauthQuery();
   $('#inYa').href = '/api/oauth/yandex?' + oauthQuery();
-  // В Telegram вход и ссылку на сайт открываем во внешнем браузере: там человек останется на сайте с входом, а не во временном окне.
-  if (inTg) document.querySelectorAll('.auth a, #tgSite').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      e.preventDefault();
-      var url = new URL(a.getAttribute('href'), location.href);
-      if (a.id === 'inMail') { var A = f.a.value, B = f.b.value; url.search = '?d1=' + A + '&d2=' + B + '&utm_source=telegram&utm_medium=miniapp'; }
-      try { tg.openLink(url.href); } catch (err) { location.href = url.href; }
-    });
-  });
 
   var sent = false;
   f.addEventListener('submit', function (e) {
@@ -245,10 +200,9 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
     var res = $('#res'); res.hidden = false;
     if (ageOf(a) >= 18) store.set('guestBirth', a);
     setTimeout(function () { res.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }, 60);
-    if (inTg) { try { tg.HapticFeedback.notificationOccurred('success'); } catch (err) {} }
-    if (!sent) { sent = true; goal('calc_done', { from: inTg ? 'tg' : 'calc' }); }
+    if (!sent) { sent = true; goal('calc_done', { from: 'calc' }); }
   });
-  function alertMsg(t) { if (inTg && tg.showAlert) { try { tg.showAlert(t); return; } catch (e) {} } alert(t); }
+  function alertMsg(t) { alert(t); }
 })();
 </script>
 <script src="/compat.js?v=58" defer></script>
