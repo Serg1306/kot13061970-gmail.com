@@ -21,7 +21,9 @@ export function okBotConfig(env) {
 // Начала собственных ответов бота: если ОК пришлёт их обратно как новое сообщение, бот не отвечает сам себе
 // (в ответе есть слово «ПАРА», иначе получилась бы петля).
 const OWN = [TEXTS.hello, TEXTS.askA, TEXTS.bad, TEXTS.stop, '💞 Совместимость пары', 'Первая дата —'].map(t => t.slice(0, 24));
-const isOwn = text => OWN.some(p => String(text || '').startsWith(p));
+// Приветствие группы (Настройки → Сообщения → Приветственное сообщение) тоже зовёт написать «ПАРА» — его не считаем просьбой.
+const WELCOME = /напишите слово пара/i;
+const isOwn = text => OWN.some(p => String(text || '').startsWith(p)) || WELCOME.test(String(text || ''));
 
 export function createOkBot(cfg, { log = console, publicUrl = '', fetchImpl = globalThis.fetch } = {}) {
   const dialogs = new Map();
