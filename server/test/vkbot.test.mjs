@@ -37,7 +37,7 @@ test('разговор: ПАРА → две даты → процент и сс�
   assert.match(r.reply, new RegExp(`Совместимость пары — ${pct}%`));
   assert.match(r.reply, /Близнецы/);
   assert.match(r.reply, /https:\/\/lyubovvcifrah\.ru\/para\/13-06-1970-i-24-03-1992\?utm_source=vk&utm_medium=bot/);
-  assert.match(r.reply, /Полный разбор и подходящие вам люди — после бесплатной регистрации на сайте: https:\/\/lyubovvcifrah\.ru\/\?utm_source=vk.*#join/);
+  assert.match(r.reply, /Подходящие вам люди — на сайте, регистрация бесплатная: https:\/\/lyubovvcifrah\.ru\/\?utm_source=vk.*erid=CQH36pWzJqVMaC4HDXh4UJqQneNMyB3Eg49FxbVBnRda9G#join/);
   // сразу две даты — сразу ответ, даже без слова «пара»
   assert.match(step(null, { text: '13.06.1970 24.03.1992' }, o).reply, /%/);
   // кнопка «Начать» и стоп

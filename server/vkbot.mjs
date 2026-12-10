@@ -87,7 +87,7 @@ export function resultText(a, b, publicUrl) {
   const L = lvc();
   const r = L.compat(a, b);
   const site = String(publicUrl || 'https://lyubovvcifrah.ru').replace(/\/+$/, '');
-  const join = `${site}/?${UTM}#join`;
+  const join = `${site}/?${UTM}&erid=${ERID}#join`;
   const text = [
     `💞 Совместимость пары — ${r.total}%`,
     `${L.verdictOf(r.total)}.`,
@@ -96,9 +96,9 @@ export function resultText(a, b, publicUrl) {
     personLine(L, b),
     `Аркан пары — ${r.pairArcanum}, «${r.arc[0]}»: ${r.arc[1]}`,
     '',
-    `Разбор пары по четырём системам: ${site}/para/${pairSlug(a, b)}?${UTM}`,
+    `Разбор пары по четырём системам: ${site}/para/${pairSlug(a, b)}?${UTM}&erid=${ERID}`,
     '',
-    `Полный разбор и подходящие вам люди — после бесплатной регистрации на сайте: ${join}`,
+    `Подходящие вам люди — на сайте, регистрация бесплатная: ${join}`,
     '',
     'Проверить другую пару — напишите «ПАРА».',
     '',
