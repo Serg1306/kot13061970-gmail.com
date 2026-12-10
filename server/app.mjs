@@ -27,6 +27,8 @@ import payRoutes, { checkPendingOrders } from './routes/pay.mjs';
 import peopleRoutes from './routes/people.mjs';
 import profileRoutes from './routes/profile.mjs';
 import telegramRoutes from './routes/telegram.mjs';
+import okBotRoutes from './routes/okbot.mjs';
+import { createOkBot } from './okbot.mjs';
 
 const COOKIE = 'lvc_s';
 const SESSION_TTL = 60 * 24 * 3600 * 1000;
@@ -69,7 +71,9 @@ export function createApp(env = process.env, { log = console } = {}) {
   app.notify = createNotifier(app);
 
   const router = createRouter();
-  for (const add of [authRoutes, oauthRoutes, profileRoutes, peopleRoutes, actionRoutes, payRoutes, adminRoutes, telegramRoutes]) add(router.route);
+  for (const add of [authRoutes, oauthRoutes, profileRoutes, peopleRoutes, actionRoutes, payRoutes, adminRoutes, telegramRoutes, okBotRoutes]) add(router.route);
+  // Бот «ПАРА» в сообщениях группы ОК (включается командой lyubov-okbot): отвечает на вебхук /api/ok/webhook/<секрет>.
+  app.okBot = config.okBot ? createOkBot(config.okBot, { log: logger, publicUrl: config.publicUrl }) : null;
 
   // Пользователь по cookie сессии. Время последней активности обновляется не чаще раза в минуту.
   function sessionUser(token) {

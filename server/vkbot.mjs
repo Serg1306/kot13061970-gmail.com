@@ -11,7 +11,7 @@ import { pairSlug } from './para.mjs';
 const API_V = '5.199';
 const DIALOG_TTL = 30 * 60e3;
 const MAX_DIALOGS = 5000;
-const UTM = 'utm_source=vk&utm_medium=bot&utm_campaign=para';
+const utmOf = (source = 'vk') => `utm_source=${source}&utm_medium=bot&utm_campaign=para`;
 // Маркировка рекламы (38-ФЗ, ст. 18.1) «с запасом»: ответ бота с расчётом зарегистрирован в ОРД Яндекса как креатив.
 // Ответы в личке на запрос человека обычно рекламой не считаются, но владелец решил маркировать — штраф дороже строки.
 export const ERID = 'CQH36pWzJqVMaC4HDXh4UJqQneNMyB3Eg49FxbVBnRda9G';
@@ -83,8 +83,10 @@ function personLine(L, iso) {
 }
 
 // Текст результата и ссылки.
-export function resultText(a, b, publicUrl) {
+// source — откуда человек (vk | ok): метка в ссылках, чтобы в «Откуда приходят» было видно площадку.
+export function resultText(a, b, publicUrl, source = 'vk') {
   const L = lvc();
+  const UTM = utmOf(source);
   const r = L.compat(a, b);
   const site = String(publicUrl || 'https://lyubovvcifrah.ru').replace(/\/+$/, '');
   const join = `${site}/?${UTM}&erid=${ERID}#join`;
@@ -108,7 +110,7 @@ export function resultText(a, b, publicUrl) {
 }
 
 // Один шаг разговора. dialog — { a?: дата первого } или null. Возвращает { reply, dialog, result? } или null (молчать).
-export function step(dialog, message, { now = Date.now(), publicUrl } = {}) {
+export function step(dialog, message, { now = Date.now(), publicUrl, source = 'vk' } = {}) {
   const t = norm(message.text);
   let cmd = null;
   try { cmd = message.payload ? JSON.parse(message.payload).command : null; } catch { cmd = null; }
@@ -118,7 +120,7 @@ export function step(dialog, message, { now = Date.now(), publicUrl } = {}) {
   const engaged = !!dialog || isTrigger(t) || isStart(t) || cmd === 'start' || cmd === 'pair' || dates.length >= 2;
   if (!engaged) return null;
   if (all.length >= 2) {
-    const res = resultText(all[0], all[1], publicUrl);
+    const res = resultText(all[0], all[1], publicUrl, source);
     return { reply: res.text, dialog: null, result: res };
   }
   if (all.length === 1) return { reply: TEXTS.askB(all[0]), dialog: { a: all[0] } };
