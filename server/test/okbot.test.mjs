@@ -65,6 +65,8 @@ test('ОК: ПАРА → две даты → процент с маркиров�
     // собственный ответ бота, вернувшийся от ОК, не вызывает нового ответа (иначе петля из-за слова «ПАРА»)
     await hook(SECRET, event(res.text));
     await hook(SECRET, { webhookType: 'CHAT_SYSTEM' });
+    // приветствие группы со словом «ПАРА» бот тоже пропускает
+    await hook(SECRET, event('Здравствуйте, Анна! 💞\nХотите узнать совместимость пары? Напишите слово ПАРА — бот спросит две даты рождения.'));
     await new Promise(r => setTimeout(r, 150));
     assert.equal(ok.sent.length, 3);
   } finally {
