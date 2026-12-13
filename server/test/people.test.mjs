@@ -265,3 +265,45 @@ test('гостям список людей показывает только а�
   assert.ok(!guest.includes(noPhoto.id));
   assert.ok(await person(withPhoto, noPhoto.id), 'в кабинете анкета без фото видна');
 });
+
+test('гостю анкеты без даты рождения и подробностей; совместимость считает сервер; частота запросов ограничена', async () => {
+  const a = await srv.user('guestview@example.ru');
+  await a.post('/api/photos', { dataUrl: JPEG });
+  const g = srv.client();
+  const r = await g.get('/api/people');
+  assert.equal(r.status, 200);
+  const p = r.body.people.find(x => x.id === a.id);
+  assert.ok(p);
+  assert.ok(Number.isInteger(p.age) && Number.isInteger(p.z));
+  for (const k of ['birth', 'about', 'income', 'job', 'height', 'interests', 'goal', 'gifts', 'writes']) assert.ok(!(k in p), `гостю отдаётся поле ${k}`);
+  assert.ok(!/\d{4}-\d{2}-\d{2}/.test(JSON.stringify(r.body)), 'в ответе гостю есть полная дата');
+  // Совместимость: только по дате, введённой самим гостем; чужие даты не возвращаются.
+  assert.equal((await g.get('/api/people/compat?birth=bad')).status, 400);
+  assert.equal((await g.get('/api/people/compat?birth=2015-01-01')).status, 400);
+  const c = await g.get('/api/people/compat?birth=1990-05-17');
+  assert.equal(c.status, 200);
+  assert.ok(c.body.pct[a.id] >= 0 && c.body.pct[a.id] <= 100);
+  const one = await g.get(`/api/people/${a.id}/compat?birth=1990-05-17`);
+  assert.equal(one.status, 200);
+  assert.equal(one.body.res.total, c.body.pct[a.id]);
+  assert.ok(!/\d{4}-\d{2}-\d{2}/.test(JSON.stringify(one.body)));
+  // Вошедшим данные прежние (дата нужна кабинету).
+  const full = await srv.user('guestview2@example.ru');
+  assert.ok((await full.get('/api/people')).body.people.find(x => x.id === a.id).birth);
+  // Выгрузка скриптом упирается в ограничение.
+  let last;
+  for (let i = 0; i < 70; i++) last = await g.get('/api/people');
+  assert.equal(last.status, 429);
+});
+
+test('admin.html отдаётся только вошедшему администратору', async () => {
+  const noAuth = await fetch(srv.base + '/admin.html', { redirect: 'manual' });
+  assert.equal(noAuth.status, 302);
+  assert.equal(noAuth.headers.get('location'), '/#admin-login');
+  const user = await srv.user('notadmin@example.ru');
+  const asUser = await fetch(srv.base + '/admin.html', { redirect: 'manual', headers: { cookie: user.cookie || '' } });
+  assert.equal(asUser.status, 302);
+  const ok = await fetch(srv.base + '/admin.html', { redirect: 'manual', headers: { cookie: admin.cookie || '' } });
+  assert.ok(admin.cookie, 'у клиента есть cookie');
+  assert.equal(ok.status, 200);
+});

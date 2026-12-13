@@ -3,6 +3,7 @@ import { fail } from '../http.mjs';
 import {
   addEvent, eventOut, friendsOf, hiddenIds, isVip, likesToday, messageOut, peopleOut, visibleUser, walletOf,
 } from '../model.mjs';
+import { compatPct, lvc } from '../compat.mjs';
 
 const VISIT_GAP = 3600 * 1000;
 const SIGNAL_TTL = 60 * 1000;
@@ -38,20 +39,78 @@ function counters(db, me, hidden) {
   };
 }
 
+
+const BIRTH_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ageOfBirth = (b, now = new Date()) => {
+  const [y, m, d] = b.split('-').map(Number);
+  return now.getFullYear() - y - ((now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) ? 1 : 0);
+};
+// Дата для расчёта гостя: только настоящая, не младше 18 и не старше 100 лет.
+const guestBirth = url => {
+  const b = url.searchParams.get('birth') || '';
+  if (!BIRTH_RE.test(b) || Number.isNaN(Date.parse(b))) return null;
+  const a = ageOfBirth(b);
+  return a >= 18 && a <= 100 ? b : null;
+};
+// Середина знака зодиака (месяц-день): сайту гостя хватает её для знака, а возраст он берёт из поля age.
+const SIGN_MID = ['01-05', '02-05', '03-05', '04-05', '05-05', '06-05', '07-05', '08-05', '09-05', '10-05', '11-05', '12-05'];
+
+// Гостю — только имя, возраст, знак, город и фото. Ни даты рождения, ни описания, ни подробностей анкеты.
+export function guestPeopleOut(db, users, now = Date.now()) {
+  const full = peopleOut(db, users, null, now);
+  const L = lvc();
+  return full.map((o, i) => {
+    const b = users[i].birth;
+    const ok = BIRTH_RE.test(b || '');
+    if (!ok) return null;
+    return {
+      id: o.id, name: o.name, g: o.g, city: o.city, age: ageOfBirth(b), z: L.zodiac(L.parse(b)).i, hideAge: o.hideAge,
+      verified: o.verified, vip: o.vip, boosted: o.boosted, online: o.online, media: o.media,
+    };
+  }).filter(Boolean);
+}
+
 export default function peopleRoutes(route) {
   // Список анкет работает и без входа (карусель и города на главной). С сессией — без себя и заблокированных.
   // Невидимки в списке есть: режим невидимки влияет только на визиты.
   // Гостям (главная, города) анкеты без одобренного фото не показываем: пустые карточки выглядят как заброшенный сайт.
   // В кабинете вошедшие видят всех.
-  route('GET', '/api/people', ({ app, user }) => {
+  route('GET', '/api/people', ({ app, user, ip }) => {
     const { db } = app;
+    // Выгрузку анкет скриптом ограничиваем: гостю — 60 запросов за 10 минут с адреса, вошедшему — 120 за 10 минут.
+    app.limiter.check(user ? `people:${user.id}` : `people:${ip}`, user ? 120 : 60, 600e3);
     const now = Date.now();
     const me = user ? user.id : '';
     const rows = db.all(`SELECT * FROM users u WHERE u.name IS NOT NULL AND u.banned = 0 AND u.id != :me
         AND (:me != '' OR EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved'))
         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.from_id = :me AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = :me))
       ORDER BY (u.boost_until > :now) DESC, u.boost_until DESC, u.last_seen DESC LIMIT 200`, { me, now });
-    return { people: peopleOut(db, rows, me || null, now) };
+    if (!user) return { people: guestPeopleOut(db, rows, now), guest: true };
+    return { people: peopleOut(db, rows, me, now) };
+  }, { auth: 'optional' });
+
+  // Совместимость гостя с анкетами: считает сервер по дате, которую гость ввёл сам; даты анкет не уходят.
+  route('GET', '/api/people/compat', ({ app, user, url, ip }) => {
+    app.limiter.check(`pcompat:${user ? user.id : ip}`, 60, 600e3);
+    const birth = guestBirth(url);
+    if (!birth) fail(400, 'bad_birth');
+    const { db } = app;
+    const rows = db.all(`SELECT u.id, u.birth FROM users u WHERE u.name IS NOT NULL AND u.banned = 0
+      AND EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved') LIMIT 200`);
+    const pct = {};
+    for (const r of rows) { const v = compatPct(birth, r.birth); if (v !== null) pct[r.id] = v; }
+    return { pct };
+  }, { auth: 'optional' });
+
+  // Подробный разбор пары для гостя: проценты по системам и аркан пары, без даты анкеты.
+  route('GET', '/api/people/:id/compat', ({ app, user, params, url, ip }) => {
+    app.limiter.check(`pcompat1:${user ? user.id : ip}`, 60, 600e3);
+    const birth = guestBirth(url);
+    if (!birth) fail(400, 'bad_birth');
+    const other = app.db.get(`SELECT * FROM users u WHERE u.id = ? AND u.name IS NOT NULL AND u.banned = 0
+      AND EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved')`, params.id);
+    if (!other || !BIRTH_RE.test(other.birth || '')) fail(404, 'not_found');
+    return { res: lvc().compat(birth, other.birth) };
   }, { auth: 'optional' });
 
   route('GET', '/api/people/:id', ({ app, user, params, url }) => {

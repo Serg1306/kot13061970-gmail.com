@@ -164,6 +164,8 @@ server {
 }
 EOF
 fi
+# Не показывать версию nginx в заголовках и страницах ошибок (применяется ко всем сайтам; повторный запуск безопасен).
+printf 'server_tokens off;\n' > /etc/nginx/conf.d/lyubov-hardening.conf
 rm -f /etc/nginx/sites-enabled/default
 ln -sf /etc/nginx/sites-available/lyubov /etc/nginx/sites-enabled/lyubov
 nginx -t -q && systemctl reload nginx
