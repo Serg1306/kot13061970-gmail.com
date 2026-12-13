@@ -208,6 +208,13 @@ export function createApp(env = process.env, { log = console } = {}) {
       if (!serveFile(req, res, path.join(config.siteDir, 'calc.html'), 'no-cache')) notFound(req, res, p);
       return;
     }
+    // Страница модерации — только вошедшему администратору; остальным она не отдаётся (вход админа — /#admin-login).
+    if (p === '/admin.html' || p === '/admin') {
+      const u = sessionUser(parseCookies(req.headers.cookie)[COOKIE]);
+      if (!u || !config.adminEmails.has(u.email)) { res.writeHead(302, { location: '/#admin-login', 'cache-control': 'no-store' }); return res.end(); }
+      if (!serveFile(req, res, path.join(config.siteDir, 'admin.html'), 'no-store')) notFound(req, res, p);
+      return;
+    }
     let file = safeJoin(config.siteDir, p.endsWith('/') ? p + 'index.html' : p);
     if (!file) return sendText(res, 400, 'Bad request');
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {

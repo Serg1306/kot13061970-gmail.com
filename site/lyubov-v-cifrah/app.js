@@ -1406,7 +1406,7 @@
   function openPerson(id, guestBirth) {
     const u = store.get('user'), p = person(id);
     if (LIVE.on && !guestBirth) LIVE.visit(id);
-    const res = compat(guestBirth || u.birth, p.birth), f = factsOf(p.birth), age = ageOf(p.birth);
+    const res = p.synth ? p.guestRes : compat(guestBirth || u.birth, p.birth), f = factsOf(p.birth), age = ageOf(p.birth);
     const liked = likes.has(id), matched = matches.has(id);
     $('#dlgBody').innerHTML = `
       <div class="head"><div><h3 style="font-size:1.6rem">${p.name}${ageTxt(p)}${p.vip ? ' <span class="vip-badge">VIP</span>' : ''}</h3>
@@ -1415,7 +1415,7 @@
       ${galleryHtml(p.media)}
       ${p.about ? `<p class="about"${LIVE.on ? ' data-raw' : ''}>${esc(p.about)}</p>` : ''}
       ${detailsHtml(p, guestBirth ? null : u)}
-      <div class="facts" style="display:flex;flex-wrap:wrap;gap:.4rem"><span class="chip">${f.z.glyph} ${f.z.name}</span><span class="chip">Число ${f.life}</span><span class="chip">${f.e.name}</span><span class="chip">Аркан ${f.arc}</span></div>
+      <div class="facts" style="display:flex;flex-wrap:wrap;gap:.4rem"><span class="chip">${f.z.glyph} ${f.z.name}</span>${p.synth ? '' : `<span class="chip">Число ${f.life}</span>`}<span class="chip">${f.e.name}</span>${p.synth ? '' : `<span class="chip">Аркан ${f.arc}</span>`}</div>
       <div style="display:flex;align-items:baseline;gap:.6rem"><span style="font-family:var(--font-display);font-size:3rem;line-height:1">${res.total}%</span><span style="color:var(--muted)">${verdictOf(res.total)}</span></div>
       <div class="breakdown">${res.parts.map(x => `<div class="item"><span class="t">${x.t}</span><span class="v">${x.v}</span><span class="meter"><i style="width:${x.v}%;background:${x.c}"></i></span><span class="why">${x.why}</span></div>`).join('')}</div>
       <div class="arcana"><div class="num">${res.pairArcanum}</div><div><b>Аркан вашей пары: ${res.arc[0]}</b><p style="color:var(--muted);font-size:.93rem">${res.arc[1]}</p></div></div>
@@ -2271,7 +2271,7 @@
     const pool = PEOPLE.filter(p => visible(p) && ageOf(p.birth) >= 18 && (g === 'a' || p.g === g));
     if (homeCity && !pool.some(p => p.city === homeCity)) homeCity = '';
     const list = pool.filter(p => !homeCity || p.city === homeCity)
-      .map(p => ({ p, pct: valid(mine) ? compat(mine, p.birth).total : null }))
+      .map(p => ({ p, pct: pctOf(mine, p) }))
       .sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0));
     $('#cities').hidden = !pool.length && !u;
     $('#homeCities').innerHTML = cityChips(pool, homeCity);
@@ -2341,7 +2341,7 @@
     $('#liveCount').innerHTML = [many(list.length) ? fmt('liveCount', 'Анкет в этом городе: {n}', list.length) : '',
       online ? `<b>${fmt('liveOnline', 'сейчас на сайте: {n}', online)}</b>` : ''].filter(Boolean).join(' · ');
     $('#liveGrid').innerHTML = list.slice(0, browsing() ? 12 : 8).map(p => {
-      const pct = valid(mine) ? compat(mine, p.birth).total : null;
+      const pct = pctOf(mine, p);
       return `<button class="mx-live-card" type="button" data-id="${esc(p.id)}" aria-label="${esc(p.name)}${ageTxt(p)}, ${esc(cityName(p.city))}">
         ${p.online ? '<i aria-hidden="true"></i>' : ''}<img src="${esc(p.media[0].src)}" alt="" loading="lazy">
         ${pct !== null ? `<span class="mx-live-pct">${pct}%</span>` : ''}<span><b>${esc(p.name)}${ageTxt(p)}</b>${zodiac(parse(p.birth)).name}</span></button>`;
@@ -2361,7 +2361,13 @@
   });
   // Гость открывает анкету: процент — только с его собственной датой рождения.
   function openGuest(id) {
-    if (guestBirth()) return openPerson(id, guestBirth());
+    if (guestBirth()) {
+      const p = person(id);
+      if (!p?.synth || p.guestRes?.b === guestBirth()) return openPerson(id, guestBirth());
+      api('GET', '/api/people/' + encodeURIComponent(id) + '/compat?birth=' + encodeURIComponent(guestBirth()))
+        .then(r => { p.guestRes = { ...r.res, b: guestBirth() }; openPerson(id, guestBirth()); }).catch(() => toast('Не получилось посчитать совместимость. Попробуйте ещё раз.'));
+      return;
+    }
     const box = $('#liveBirthBox');
     if (!$('#live').hidden && !box.hidden) { box.scrollIntoView({ block: 'center' }); $('#liveBirth').focus({ preventScroll: true }); }
     toast('Укажите дату рождения: так мы покажем совместимость с этим человеком.');
@@ -2388,7 +2394,7 @@
     if (CAROUSEL_OFF) return;
     const mine = store.get('user')?.birth || guestBirth(), track = $('#track');
     track.innerHTML = CAROUSEL.filter(visible).map(p => {
-      const pct = valid(mine) ? compat(mine, p.birth).total : null, z = zodiac(parse(p.birth));
+      const pct = pctOf(mine, p), z = zodiac(parse(p.birth));
       return `<button class="slide" type="button" data-id="${p.id}" aria-label="${p.name}${ageTxt(p)}, ${p.city}${pct !== null ? `, совместимость ${pct}%` : ''}">
         <img src="${p.media[0].src}" alt="" loading="lazy"><span class="shade"></span>
         ${pct !== null ? `<span class="pct">${pct}%</span>` : ''}
@@ -2971,7 +2977,7 @@
     const base = PEOPLE.filter(p => visible(p) && p.hasPhoto && goodName(p.name) && ageOf(p.birth) >= 18 && (!seek || !['m', 'f'].includes(seek) || p.g === seek));
     const near = base.filter(p => { const d = ageOf(p.birth) - me; return d >= -15 && d <= 10; });
     const pool = near.length >= 4 ? near : base;
-    const top = pool.map(p => ({ p, pct: compat(a, p.birth).total }))
+    const top = pool.map(p => ({ p, pct: pctOf(a, p) })).filter(x => x.pct !== null)
       .sort((x, y) => (y.pct + (y.p.city === city ? 6 : 0)) - (x.pct + (x.p.city === city ? 6 : 0))).slice(0, 4).sort((x, y) => y.pct - x.pct);
     if (top.length < 2) return '';
     return `<section class="pr-people"><h3>Кто на сайте подходит вам</h3>
@@ -3087,7 +3093,7 @@
   function syncDates(a, b) {
     const set = (i, v) => { if (i && valid(v) && i.value !== v) i.value = v; };
     // Анализ сайта, п. 4: первая дата калькулятора — дата человека; она же встаёт в регистрацию (если ему 18+ и анкеты ещё нет).
-    if (!store.get('user') && valid(a) && ageOf(a) >= 18) { store.set('guestBirth', a); if (!editing) set($('#fBirth'), a); }
+    if (!store.get('user') && valid(a) && ageOf(a) >= 18) { store.set('guestBirth', a); if (!editing) set($('#fBirth'), a); try { loadGuestPct(a); } catch {} }
     const booth = document.querySelectorAll('.mx-booth form[data-calc] input[type=date]');
     set(booth[0], a); set(booth[1], b);
     const rbp = document.querySelector('[data-rbp-form]'); set(rbp?.a, a); set(rbp?.b, b);
@@ -3165,7 +3171,28 @@
     return data;
   }
   const placeholder = p => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><rect width="120" height="150" fill="${EL_COLOR[zodiac(parse(p.birth || '1990-01-01')).el]}"/><circle cx="60" cy="58" r="26" fill="#ffffff55"/><path d="M14 150c4-34 22-52 46-52s42 18 46 52z" fill="#ffffff55"/></svg>`);
-  const toPerson = x => ({ ...x, about: x.about || '', likesYou: 1, hasPhoto: Boolean(x.media?.length), media: x.media?.length ? x.media : [{ type: 'photo', src: placeholder(x) }] });
+  // Гостю сервер даёт возраст и знак, а не дату рождения. Из них собираем «дату-заглушку» (середина знака, нужный возраст):
+  // по ней работают возраст и знак на карточках; проценты и разбор пары для заглушки приходят с сервера (pctOf, pairRes).
+  function synthBirth(x) {
+    if (x.birth || typeof x.age !== 'number') return x.birth;
+    const m = String((x.z ?? 0) + 1).padStart(2, '0'), Y = new Date().getFullYear();
+    let y = Y - x.age, b = `${y}-${m}-05`;
+    if (ageOf(b) !== x.age) { y--; b = `${y}-${m}-05`; }
+    return b;
+  }
+  var GP = {}, GPL = new Set();
+  function loadGuestPct(b) {
+    if (!valid(b) || GPL.has(b)) return;
+    GPL.add(b);
+    api('GET', '/api/people/compat?birth=' + encodeURIComponent(b)).then(r => { GP[b] = r.pct || {}; LIVE.rerender(); }).catch(() => { setTimeout(() => GPL.delete(b), 30000); });
+  }
+  const pctOf = (mine, p) => {
+    if (!valid(mine)) return null;
+    if (!p.synth) return compat(mine, p.birth).total;
+    if (!GP[mine]) { loadGuestPct(mine); return null; }
+    return GP[mine][p.id] ?? null;
+  };
+  const toPerson = x => ({ ...x, birth: synthBirth(x), synth: !x.birth, about: x.about || '', likesYou: 1, hasPhoto: Boolean(x.media?.length), media: x.media?.length ? x.media : [{ type: 'photo', src: placeholder(x) }] });
   const EV_TYPE = { like: 'like', match: 'match', visit: 'guest', friend_req: 'friend', friend_ok: 'friend', gift: 'gift', system: 'info' };
   const EV_TEXT = {
     like: n => `${n} поставил(а) вам симпатию.`, match: n => `Взаимная симпатия: ${n}. Можно написать первым.`, visit: n => `${n} посмотрел(а) вашу анкету.`,
@@ -3213,6 +3240,7 @@
       PEOPLE.length = 0; PEOPLE.push(...r.people.filter(p => !seen.has(p.id) && seen.add(p.id)).map(toPerson));
       CAROUSEL.length = 0; CAROUSEL.push(...PEOPLE.filter(p => ageOf(p.birth) >= 18).slice(0, 16));
       fillCityLists();
+      if (!LIVE.authed) { try { loadGuestPct(guestBirth()); } catch {} }
     },
     hydrate(st) {
       likes.clear(); st.likes.forEach(id => likes.add(id));
