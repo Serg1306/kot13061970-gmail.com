@@ -2,7 +2,7 @@
 import { fail } from '../http.mjs';
 import { decodeAudio, decodeChatImage, decodeImage, removeFile, saveFile } from '../media.mjs';
 import {
-  BOOST_COST, DAY, FREE_LIKES, GIFTS, SUPPORT, addEvent, talkBlock, friendsOf, hiddenIds, isVip, likesToday,
+  BOOST_COST, DAY, FREE_LIKES, NEW_CHATS_FREE, isNewChat, mayCall, newChatsToday, GIFTS, SUPPORT, addEvent, talkBlock, friendsOf, hiddenIds, isVip, likesToday,
   messageOut, mutual, visibleUser, walletOf,
 } from '../model.mjs';
 import { endpointAllowed } from '../push.mjs';
@@ -64,6 +64,7 @@ function checkTalk(app, user, to) {
   if (!user.name) fail(409, 'profile_required');
   const why = talkBlock(app.db, user, to);
   if (why) fail(403, why);
+  if (!isVip(user) && isNewChat(app.db, user.id, to) && newChatsToday(app.db, user.id) >= NEW_CHATS_FREE) fail(429, 'limit_chats');
 }
 
 export default function actionRoutes(route) {
@@ -275,6 +276,7 @@ export default function actionRoutes(route) {
     limiter.check(`signal:${user.id}`, 300, 60e3);
     if (body.to === SUPPORT) fail(403, 'not_allowed');
     checkTalk(app, user, body.to);
+    if (!mayCall(app.db, user, body.to)) fail(403, 'not_allowed');
     const data = body.data;
     if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.type !== 'string' || data.type.length > 20) {
       fail(400, 'invalid', { field: 'data' });

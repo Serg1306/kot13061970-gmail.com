@@ -1500,3 +1500,43 @@ body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
 .rp-more { margin: 18px 0 8px; padding: 14px 16px; border-radius: 14px; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
 .rp-more h4 { margin: 0 0 6px; }
 .rp-more p { margin: 0 0 10px; color: var(--muted); }
+
+/* Симпатии: «Лайки» — вторая строка вкладок, «Взаимно» — сетка плиток с кнопкой «Написать» */
+.subtabs { margin-top: -.5rem; }
+.subtabs button { font-size: .9rem; padding: .35rem .8rem; border: 1px solid var(--line); }
+.subtabs button[aria-selected="true"] { background: var(--card); color: var(--ink); border-color: var(--ink); }
+.feed.mutual { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .8rem; }
+.m-tile { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.m-photo { display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0; background: var(--line); cursor: pointer; position: relative; }
+.m-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+.m-pct { position: absolute; top: .55rem; left: .55rem; background: var(--card); color: var(--ink); font-weight: 700; font-size: .8rem; padding: .1rem .55rem; border-radius: 999px; }
+.m-pic { position: relative; }
+.m-pic .m-write:not(#_):not(#_):not(#_) { position: absolute; left: auto; top: auto; right: .55rem; bottom: .55rem; width: 2.7rem; height: 2.7rem; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; justify-content: center; align-items: center; }
+.m-write svg { width: 1.3rem; height: 1.3rem; }
+.m-info { padding: .5rem .8rem .75rem; display: grid; gap: .1rem; }
+.m-info b { font-size: .98rem; }
+.m-info span { color: var(--muted); font-size: .86rem; }
+
+/* Сообщения: вкладки «Все / Непрочитанные», в строке диалога — имя, возраст, онлайн, город, последнее сообщение */
+.chat-tabs { margin: 0; padding: .5rem .6rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 1; }
+.dialog-item .di .di-city { font-size: .8rem; }
+.dialog-item .di .di-last { font-size: .84rem; opacity: .85; }
+.dialog-item.is-new .di .di-last { color: var(--ink); font-weight: 600; opacity: 1; }
+.dialog-item .di b .online-dot { display: inline-block; margin-left: .35rem; vertical-align: middle; }
+.dialogs-empty { padding: 1.2rem; color: var(--muted); text-align: center; }
+
+/* Главное меню: профиль и плитки разделов */
+.menu-me { display: flex; gap: 1rem; align-items: center; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 22px; padding: .9rem 1rem; cursor: pointer; }
+.menu-me .ava { width: 72px; height: 72px; border-radius: 18px; font-size: 1.6rem; flex: none; }
+.menu-me > span { display: grid; gap: .2rem; min-width: 0; }
+.menu-me b { font-size: 1.35rem; }
+.menu-link { color: var(--muted); }
+.menu-coins { font-size: .9rem; color: var(--good); font-weight: 600; }
+.menu-online { margin: .8rem 0; text-align: center; color: var(--muted); }
+.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; margin-top: .8rem; }
+@media (min-width: 720px) { .menu-grid { grid-template-columns: repeat(5, 1fr); } }
+.menu-tile { position: relative; display: grid; justify-items: center; align-content: center; gap: .45rem; min-height: 6.4rem; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 20px; font: 600 1rem var(--font-body); cursor: pointer; padding: .8rem .4rem; }
+.menu-tile svg { width: 30px; height: 30px; color: var(--rose); }
+.menu-tile:active { transform: scale(.97); }
+.menu-n { position: absolute; top: .55rem; right: .7rem; min-width: 1.3rem; height: 1.3rem; padding: 0 .4rem; border-radius: 999px; background: var(--rose); color: #fff; font-size: .75rem; display: grid; place-items: center; }
+@media (hover: hover) and (pointer: fine) { .menu-tile:hover, .menu-me:hover { border-color: var(--ink); } }
