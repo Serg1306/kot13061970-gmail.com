@@ -586,6 +586,8 @@ footer .legal { flex-basis: 100%; max-width: none; padding-top: 1rem; border-top
 #regForm:not(.need-auth) .oauth { display: none; }
 #regForm.need-auth.oauth-only > .auth-step, #regForm.need-auth.oauth-only > .wiz-nav, #regForm.oauth-only .oauth-or { display: none !important; }
 .oauth-note { color: var(--muted); text-align: center; }
+/* Пришёл по ссылке-приглашению: подарок 7 дней VIP (#regGift, authUi в app.js). */
+.reg-gift { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 14px; background: color-mix(in srgb, var(--t-pink) 18%, transparent); border: 1px solid color-mix(in srgb, var(--t-pink) 55%, transparent); font-weight: 600; }
 #regForm.need-auth #wizBack, #regForm.need-auth #editCancel { display: none; }
 .auth-alt { justify-self: start; }
 /* вход через VK ID и Яндекс ID: цвета брендов, как требуют их правила оформления кнопок */
@@ -1138,7 +1140,7 @@ body.join-open #landing > .t-join { display: grid; position: fixed; inset: 0; z-
 .t-join .wiz-nav { display: flex; gap: .6rem; flex-wrap: wrap; }
 .t-join .wiz-nav .btn.rose { flex: 1; }
 .t-join .reg { display: block; }
-.t-join .reg > div:first-child p, .t-join .steps-list { display: none; }
+.t-join .reg > div:first-child p:not(.reg-gift), .t-join .steps-list { display: none; }
 .t-join .reg h2 { font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.3rem); margin: 0 3rem 1.2rem 0; }
 .t-join .t-tiles .main .card { border-radius: 14px; }
 .join-x { position: absolute; top: .8rem; right: .8rem; width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: var(--t-surface); color: var(--t-ink); font-size: 1.6rem; line-height: 1; cursor: pointer; }
