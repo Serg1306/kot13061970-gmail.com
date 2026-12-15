@@ -105,12 +105,26 @@ export function talkBlock(db, me, otherId) {
   const other = visibleUser(db, me, otherId);
   if (!other) return 'not_allowed';
   if (mutual(db, me.id, otherId) || areFriends(db, me.id, otherId) || wroteTo(db, otherId, me.id)) return null;
-  if (!isVip(me)) return 'not_allowed';
+  // Писать можно любому, кто не закрыл личку настройкой «Кто может мне писать» (раньше без взаимности писал только VIP).
   const policy = writePolicy(other);
   if (policy === 'mutual') return 'policy_mutual';
   if (policy === 'compat70' && !((compatPct(me.birth, other.birth) ?? 0) >= COMPAT_MIN)) return 'policy_compat';
   return null;
 }
+
+// Новые знакомства через сообщения: без VIP — не больше NEW_CHATS_FREE людей в сутки, кому пишем первым (защита от рассылок).
+export const NEW_CHATS_FREE = 15;
+export const newChatsToday = (db, meId, now = Date.now()) => db.get(
+  `SELECT COUNT(DISTINCT m.to_id) AS n FROM messages m WHERE m.from_id = ? AND m.t >= ?
+     AND NOT EXISTS (SELECT 1 FROM messages o WHERE o.from_id = m.from_id AND o.to_id = m.to_id AND o.t < ?)
+     AND NOT EXISTS (SELECT 1 FROM messages r WHERE r.from_id = m.to_id AND r.to_id = m.from_id)`,
+  meId, dayStartMsk(now), dayStartMsk(now)).n;
+export const isNewChat = (db, meId, otherId) => !mutual(db, meId, otherId) && !areFriends(db, meId, otherId)
+  && !wroteTo(db, meId, otherId) && !wroteTo(db, otherId, meId);
+
+// Звонить нельзя незнакомым: только при взаимной симпатии, друзьям и тому, кто сам написал (писать — можно любому).
+export const mayCall = (db, me, otherId) => talkBlock(db, me, otherId) === null
+  && (mutual(db, me.id, otherId) || areFriends(db, me.id, otherId) || wroteTo(db, otherId, me.id));
 
 // Анкеты для показа другим: только одобренные фото, подарки, VIP/поднятие/онлайн.
 export function peopleOut(db, users, viewerId, now = Date.now()) {

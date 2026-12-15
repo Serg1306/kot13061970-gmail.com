@@ -13,7 +13,8 @@ after(() => srv.close());
 test('сообщения: кому можно писать, фильтр карт и ссылок', async () => {
   const a = await srv.user('msg-a@example.ru');
   const b = await srv.user('msg-b@example.ru');
-  assert.equal((await a.post('/api/messages', { to: b.id, text: 'Привет' })).body.error, 'not_allowed');
+  // Без взаимности можно писать любому, у кого не закрыта личка.
+  assert.equal((await a.post('/api/messages', { to: b.id, text: 'Привет' })).status, 200);
   await mutualLike(a, b);
   const m = await a.post('/api/messages', { to: b.id, text: 'Привет!' });
   assert.equal(m.status, 200);
@@ -41,10 +42,8 @@ test('сообщения: кому можно писать, фильтр кар�
   assert.ok(!(await a.post('/api/messages', { to: b.id, text: 'кофе за 300 руб, мой тг @anna_cafe' })).body.message.spam);
   assert.equal((await a.post('/api/messages', { to: b.id, text: '4276-1234-5678-9012' })).body.error, 'blocked_card');
 
-  // Третий без симпатии не может, с VIP — может; получатель может ответить.
+  // Третий без симпатии тоже может написать; получатель может ответить.
   const c = await srv.user('msg-c@example.ru');
-  assert.equal((await c.post('/api/messages', { to: a.id, text: 'Привет' })).body.error, 'not_allowed');
-  setVip(srv.app, c.id);
   assert.equal((await c.post('/api/messages', { to: a.id, text: 'Привет' })).status, 200);
   assert.equal((await a.post('/api/messages', { to: c.id, text: 'И тебе привет' })).status, 200);
 
@@ -314,4 +313,19 @@ test('ответ на сообщение: цитата только из сво�
   const long = (await a.post('/api/messages', { to: b.id, text: 'а'.repeat(500) })).body.message;
   assert.equal((await b.post('/api/messages', { to: a.id, text: 'ок', replyTo: long.id })).body.message.reply.text.length, 140);
   assert.equal((await b.post('/api/messages', { to: a.id, text: 'без ответа' })).body.message.reply, undefined);
+});
+
+test('сообщения: без VIP — не больше 15 новых знакомств в сутки, с VIP без лимита', async () => {
+  const s2 = await startServer();
+  const a = await s2.user('chat-lim-a@example.ru');
+  const others = [];
+  for (let i = 0; i < 16; i++) others.push(await s2.user(`chat-lim-${i}@example.ru`));
+  for (let i = 0; i < 15; i++) assert.equal((await a.post('/api/messages', { to: others[i].id, text: 'Привет' })).status, 200);
+  const over = await a.post('/api/messages', { to: others[15].id, text: 'Привет' });
+  assert.equal(over.status, 429); assert.equal(over.body.error, 'limit_chats');
+  // тем, с кем уже говорили, писать можно
+  assert.equal((await a.post('/api/messages', { to: others[0].id, text: 'Ещё раз' })).status, 200);
+  setVip(s2.app, a.id);
+  assert.equal((await a.post('/api/messages', { to: others[15].id, text: 'Привет' })).status, 200);
+  await s2.close();
 });
