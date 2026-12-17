@@ -6,14 +6,15 @@ import {
 import { fail, text } from '../http.mjs';
 import { textFor } from '../langs.mjs';
 import { DAY, addEvent, walletOf } from '../model.mjs';
-import { birthReport } from '../birthReport.mjs';
-import { lifeReport } from '../lifeReport.mjs';
-import { pairReport, validBirth } from '../pairReport.mjs';
+import { validBirth } from '../pairReport.mjs';
+import { REPORTS, REPORT_IN, buildReport, orderComplete } from '../reports.mjs';
 import crypto from 'node:crypto';
 import { ensureReportKey, reportPath } from '../reportPage.mjs';
 
 // Разборы по дате и паре: личные (одна дата) и пары (две даты) оплачиваются без начислений на аккаунт.
-const isReportProduct = pr => Boolean(pr && (pr.birthReport || pr.pairReport || pr.lifeReport));
+const isReportProduct = pr => Boolean(pr && (pr.birthReport || pr.pairReport || pr.lifeReport || pr.friendReport));
+// Разборы на двоих (пара, друзья): даты обеих сторон приходят в body.pair.a и body.pair.b.
+const twoDates = pr => Boolean(pr && (pr.pairReport || pr.friendReport));
 
 const PAID_TEXT = {
   ru: t => `Оплата получена: ${t}. Спасибо!`,
@@ -55,7 +56,7 @@ export function guestReportUrl(base, order) {
 export async function mailGuestReport(app, invId) {
   const o = app.db.get('SELECT * FROM orders WHERE inv_id = ?', invId);
   if (!o || o.user_id || !o.guest_key || !o.guest_email || o.status !== 'paid') return;
-  try { await app.mailer.send(o.guest_email, 'report', 'ru', { url: guestReportUrl(app.config.publicUrl, o), pair: o.product === 'pair_report', life: o.product === 'life_report' }); }
+  try { await app.mailer.send(o.guest_email, 'report', 'ru', { url: guestReportUrl(app.config.publicUrl, o), pair: o.product === 'pair_report', life: o.product === 'life_report', title: REPORTS[o.product]?.title }); }
   catch (e) { app.log.warn(`почта: не удалось отправить ссылку на разбор ${invId}: ${e.message}`); }
 }
 
@@ -142,8 +143,8 @@ export default function payRoutes(route) {
     app.limiter.check(`pay:${user.id}`, 20, 3600e3);
     // Полный доступ (выдаёт администратор): разборы открываются без оплаты, заказ на 0 ₽ сразу оплачен.
     if (user.full_access && (isReportProduct(product))) {
-      const fp = product.pairReport ? [body.pair?.a, body.pair?.b] : [body.birth, null];
-      if (!fp.filter((x, i) => i === 0 || product.pairReport).every(validBirth)) fail(400, 'invalid', { field: product.pairReport ? 'pair' : 'birth' });
+      const fp = twoDates(product) ? [body.pair?.a, body.pair?.b] : [body.birth, null];
+      if (!fp.filter((x, i) => i === 0 || twoDates(product)).every(validBirth)) fail(400, 'invalid', { field: twoDates(product) ? 'pair' : 'birth' });
       const had = db.get("SELECT inv_id FROM orders WHERE user_id = ? AND product = ? AND status = 'paid' AND pair_a = ? AND pair_b IS ?", user.id, body.product, ...fp);
       if (had) fail(409, 'already_bought', { invId: had.inv_id });
       for (let i = 0; i < 5; i++) {
@@ -161,9 +162,9 @@ export default function payRoutes(route) {
     const phone = isPhone(user.email) ? user.email : '';
     if (s.receipt && !email && !phone) fail(400, 'need_email');
     // Разборы: личный — дата рождения (pair_a), пары — даты обеих сторон. Одну и ту же дату (пару) второй раз не продаём.
-    const pair = product.pairReport ? [body.pair?.a, body.pair?.b] : isReportProduct(product) ? [body.birth, null] : [null, null];
+    const pair = twoDates(product) ? [body.pair?.a, body.pair?.b] : isReportProduct(product) ? [body.birth, null] : [null, null];
     if (isReportProduct(product)) {
-      if (!pair.filter((x, i) => i === 0 || product.pairReport).every(validBirth)) fail(400, 'invalid', { field: product.pairReport ? 'pair' : 'birth' });
+      if (!pair.filter((x, i) => i === 0 || twoDates(product)).every(validBirth)) fail(400, 'invalid', { field: twoDates(product) ? 'pair' : 'birth' });
       const had = db.get("SELECT inv_id FROM orders WHERE user_id = ? AND product = ? AND status = 'paid' AND pair_a = ? AND pair_b IS ?", user.id, body.product, ...pair);
       if (had) fail(409, 'already_bought', { invId: had.inv_id });
     }
@@ -201,8 +202,8 @@ export default function payRoutes(route) {
     if (!product || !(isReportProduct(product))) fail(400, 'unknown_product');
     app.limiter.check(`payg:${ip}`, 20, 3600e3);
     // личный разбор — одна дата (pair_a), разбор пары — две
-    const dates = product.pairReport ? [body.pair?.a, body.pair?.b] : [body.birth, null];
-    if (!dates.filter((x, i) => i === 0 || product.pairReport).every(validBirth)) fail(400, 'invalid', { field: product.pairReport ? 'pair' : 'birth' });
+    const dates = twoDates(product) ? [body.pair?.a, body.pair?.b] : [body.birth, null];
+    if (!dates.filter((x, i) => i === 0 || twoDates(product)).every(validBirth)) fail(400, 'invalid', { field: twoDates(product) ? 'pair' : 'birth' });
     const typed = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     if (!typed) fail(400, 'need_email');
     if (!isEmail(typed)) fail(400, 'bad_email');
@@ -231,32 +232,26 @@ export default function payRoutes(route) {
 
   route('GET', '/api/report/guest', ({ app, url }) => {
     const inv = String(url.searchParams.get('inv') || ''), key = String(url.searchParams.get('key') || '');
-    const o = app.db.get("SELECT * FROM orders WHERE inv_id = ? AND product IN ('birth_report', 'pair_report', 'life_report')", inv);
+    const o = app.db.get(`SELECT * FROM orders WHERE inv_id = ? AND ${REPORT_IN}`, inv);
     const ok = o && o.guest_key && key.length === o.guest_key.length && crypto.timingSafeEqual(Buffer.from(key), Buffer.from(o.guest_key));
-    if (!ok || !o.pair_a || (o.product === 'pair_report' && !o.pair_b)) fail(404, 'not_found');
+    if (!ok || !orderComplete(o)) fail(404, 'not_found');
     if (o.status !== 'paid') fail(402, 'not_paid');
-    return o.product === 'pair_report'
-      ? { invId: o.inv_id, kind: 'pair', page: reportPath(o), report: pairReport(o.pair_a, o.pair_b) }
-      : o.product === 'life_report'
-        ? { invId: o.inv_id, kind: 'life', page: reportPath(o), report: lifeReport(o.pair_a) }
-        : { invId: o.inv_id, kind: 'birth', page: reportPath(o), report: birthReport(o.pair_a) };
+    return { invId: o.inv_id, kind: REPORTS[o.product].kind, page: reportPath(o), report: buildReport(o) };
   }, { auth: 'none' });
 
   // Купленные разборы (для профиля) и сам разбор: только по оплаченному заказу этого пользователя.
   // kind: birth — личный разбор по дате рождения, pair — полный разбор пары.
-  const KIND = { birth_report: 'birth', pair_report: 'pair', life_report: 'life' };
   route('GET', '/api/reports', ({ app, user }) => ({
-    reports: app.db.all("SELECT inv_id, product, pair_a, pair_b, paid_at FROM orders WHERE user_id = ? AND product IN ('birth_report', 'pair_report', 'life_report') AND status = 'paid' ORDER BY paid_at DESC", user.id)
-      .map(o => ({ invId: o.inv_id, kind: KIND[o.product], a: o.pair_a, b: o.pair_b, paidAt: o.paid_at })),
+    reports: app.db.all(`SELECT inv_id, product, pair_a, pair_b, paid_at FROM orders WHERE user_id = ? AND ${REPORT_IN} AND status = 'paid' ORDER BY paid_at DESC`, user.id)
+      .map(o => ({ invId: o.inv_id, kind: REPORTS[o.product].kind, a: o.pair_a, b: o.pair_b, paidAt: o.paid_at })),
   }), { auth: 'user' });
 
   route('GET', '/api/report', ({ app, user, url }) => {
-    const o = app.db.get("SELECT * FROM orders WHERE inv_id = ? AND user_id = ? AND product IN ('birth_report', 'pair_report', 'life_report')", String(url.searchParams.get('inv') || ''), user.id);
-    if (!o || !o.pair_a) fail(404, 'not_found');
+    const o = app.db.get(`SELECT * FROM orders WHERE inv_id = ? AND user_id = ? AND ${REPORT_IN}`, String(url.searchParams.get('inv') || ''), user.id);
+    if (!orderComplete(o)) fail(404, 'not_found');
     if (o.status !== 'paid') fail(402, 'not_paid');
-    const kind = KIND[o.product];
     const page = reportPath({ inv_id: o.inv_id, guest_key: ensureReportKey(app.db, o) });
-    return { invId: o.inv_id, kind, page, report: kind === 'birth' ? birthReport(o.pair_a) : kind === 'life' ? lifeReport(o.pair_a) : pairReport(o.pair_a, o.pair_b) };
+    return { invId: o.inv_id, kind: REPORTS[o.product].kind, page, report: buildReport(o) };
   }, { auth: 'user' });
 
   // Уведомление Т-Кассы об изменении платежа (NotificationURL). Ответ — строка OK, иначе Т-Касса повторит.

@@ -27,6 +27,10 @@ export const CATALOG = {
   life_report: { title: 'Деньги, быт и удачные периоды', price: 99, lifeReport: true },
   // Полный разбор одной пары (даты — в заказе, pair_a и pair_b). Больше не предлагается, оставлен для уже купленных.
   pair_report: { title: 'Полный разбор пары', price: 99, pairReport: true },
+  // Разборы друзей по двум датам (pair_a и pair_b), как разбор пары. Подготовлены 17.12.2026, на сайте пока не
+  // предлагаются: кнопок в app.js нет, пока владелец не решит выставить.
+  friend_report: { title: 'Разбор совместимости друзей', price: 99, friendReport: true },
+  friend_full_report: { title: 'Полный разбор друзей: дружба и работа', price: 199, friendReport: true },
 };
 
 export const API_URL = 'https://securepay.tinkoff.ru/v2';
