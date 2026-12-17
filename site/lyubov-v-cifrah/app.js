@@ -1423,11 +1423,18 @@
     const n = dayNumber(u.birth);
     const fresh = all.filter(p => !likes.has(p.id) && !passes.has(p.id) && !matches.has(p.id) && showcase(p) && p.media?.[0]?.src);
     const pool = (fresh.some(inAgeWindow) ? fresh.filter(inAgeWindow) : fresh).slice(0, 20);
-    const pick = pool.length ? pool[hashStr(today() + u.birth) % pool.length] : null;
+    // Подбор на сегодня (17.12.2026, как ежедневный подбор у Teamo): до 8 самых совместимых анкет с фото,
+    // каждый день новый порядок из лучших 16; на карточке — процент и одна строка «почему вы совпадаете».
+    const best = [...pool].sort((a, b) => b.res.total - a.res.total).slice(0, 16);
+    const seed = hashStr(today() + u.birth);
+    const picks = best.map((p, i) => ({ p, k: hashStr(seed + ':' + p.id) % 1000 - (16 - i) * 20 })).sort((a, b) => a.k - b.k).slice(0, 8).map(x => x.p)
+      .sort((a, b) => b.res.total - a.res.total);
+    const why = p => { const top = [...p.res.parts].sort((a, b) => b.v - a.v)[0]; return top.key === 'arc' ? `Аркан пары ${top.v}%` : top.why; };
     box.innerHTML = `<div class="day"><span class="k">Ваше число дня</span><p style="margin-top:.4rem"><b class="num">${n}</b>${DAY_TEXT[n]}</p></div>` +
-      (pick ? `<div><span class="k">Совпадение дня</span><div class="pick" style="margin-top:.5rem"><img src="${pick.media[0].src}" alt="">
-        <div><b>${pick.name}${ageTxt(pick)}</b><div style="color:var(--muted);font-size:.9rem">${pick.city}</div></div>
-        <button class="btn rose" type="button" data-open="${pick.id}"><span class="pct">${pick.res.total}%</span></button></div></div>` : '');
+      (picks.length ? `<div class="dsel"><div class="dsel-h"><span class="k">Подбор на сегодня</span><span class="dsel-n">${picks.length} ${picks.length === 1 ? 'анкета' : picks.length < 5 ? 'анкеты' : 'анкет'} · обновляется каждый день</span></div>
+        <div class="dsel-row">${picks.map(p => `<button class="dsel-card" type="button" data-open="${p.id}" aria-label="${esc(p.name)}${ageTxt(p)}, совместимость ${p.res.total}%">
+          <span class="dsel-ph"><img src="${p.media[0].poster || p.media[0].src}" alt="" loading="lazy"><span class="dsel-pct">${p.res.total}%</span></span>
+          <b${LIVE.on ? ' data-raw' : ''}>${esc(p.name)}${ageTxt(p)}</b><span class="dsel-why">${esc(why(p))}</span></button>`).join('')}</div></div>` : '');
   }
 
   /* ---------- «Знакомства»: анкеты по одной ---------- */
