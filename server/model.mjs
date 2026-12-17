@@ -31,7 +31,7 @@ export function userOut(u) {
     id: u.id, email: u.email, name: u.name, birth: u.birth, g: u.g, seek: u.seek, city: u.city, about: u.about,
     lang: u.lang, verified: u.verify_status === 'approved', verifyStatus: u.verify_status,
     hideAge: Boolean(u.hide_age) && vip, invisible: Boolean(u.invisible) && vip,
-    notifyEmail: Boolean(u.notify_email), notifyPush: Boolean(u.notify_push), writePolicy: writePolicy(u),
+    notifyEmail: Boolean(u.notify_email), notifyPush: Boolean(u.notify_push), matchAlert: Boolean(u.match_alert), writePolicy: writePolicy(u),
     consentAt: u.consent_at, consentPublicAt: u.consent_public_at ?? null, consentVersion: u.consent_version ?? null,
     createdAt: u.created_at, ...detailsOut(u),
   };

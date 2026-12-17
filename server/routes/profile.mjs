@@ -1,5 +1,7 @@
 // Своя анкета: данные, настройки, фото, проверка селфи.
-import { fail } from '../http.mjs';
+import crypto from 'node:crypto';
+import { fail, text } from '../http.mjs';
+import { alertKey } from '../matchAlert.mjs';
 import { LANGS, langOf } from '../langs.mjs';
 import { decodeImage, removeFile, saveFile } from '../media.mjs';
 import { WRITE_POLICIES, isVip, myPhotos, userOut } from '../model.mjs';
@@ -44,6 +46,15 @@ export function validateProfile(body) {
 const meAgain = (db, id) => db.get('SELECT * FROM users WHERE id = ?', id);
 
 export default function profileRoutes(route) {
+  // Отписка от писем «Новые анкеты от 85%» одной ссылкой из письма: вход не нужен, ссылка подписана.
+  route('GET', '/api/match-alert/off', ({ app, url }) => {
+    const id = String(url.searchParams.get('u') || ''), k = String(url.searchParams.get('k') || '');
+    const want = alertKey(app.secret, id);
+    if (!id || k.length !== want.length || !crypto.timingSafeEqual(Buffer.from(k), Buffer.from(want))) return text('Ссылка недействительна.', 400);
+    app.db.run('UPDATE users SET match_alert = 0 WHERE id = ?', id);
+    return text('Готово: письма о новых подходящих анкетах больше не придут. Включить их снова можно в настройках на сайте lyubovvcifrah.ru.');
+  }, { auth: 'none' });
+
   route('PUT', '/api/profile', ({ app, user, body, ip }) => {
     const { db } = app;
     const p = validateProfile(body);
@@ -88,6 +99,12 @@ export default function profileRoutes(route) {
       if (typeof body[key] !== 'boolean') invalid(key);
       if (body[key] && (key === 'hideAge' || key === 'invisible') && !isVip(user)) fail(403, 'vip_required');
       sets.push(`${col} = ?`); vals.push(body[key] ? 1 : 0);
+    }
+    // «Сообщим, когда появится ваш человек»: при включении ищем только анкеты, появившиеся с этого момента.
+    if (body.matchAlert !== undefined) {
+      if (typeof body.matchAlert !== 'boolean') invalid('matchAlert');
+      sets.push('match_alert = ?'); vals.push(body.matchAlert ? 1 : 0);
+      if (body.matchAlert && !user.match_alert) { sets.push('match_alert_at = ?'); vals.push(Date.now()); }
     }
     if (body.writePolicy !== undefined) {
       if (!WRITE_POLICIES.includes(body.writePolicy)) invalid('writePolicy');

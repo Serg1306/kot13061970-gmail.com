@@ -31,6 +31,10 @@ export const CATALOG = {
   // предлагаются: кнопок в app.js нет, пока владелец не решит выставить.
   friend_report: { title: 'Разбор совместимости друзей', price: 99, friendReport: true },
   friend_full_report: { title: 'Полный разбор друзей: дружба и работа', price: 199, friendReport: true },
+  // Подарочные сертификаты (server/gifts.mjs, 17.12.2026): разбор на выбор получателя или VIP на его анкету.
+  gift_report: { title: 'Подарочный сертификат на разбор', price: 99, gift: { report: true } },
+  gift_report_full: { title: 'Подарочный сертификат на любой разбор', price: 199, gift: { report: true } },
+  gift_vip: { title: 'VIP на 30 дней в подарок', price: 599, gift: { vipDays: 30 } },
 };
 
 export const API_URL = 'https://securepay.tinkoff.ru/v2';

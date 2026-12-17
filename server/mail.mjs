@@ -298,6 +298,21 @@ const TEXTS = {
   },
 };
 
+// «Сообщим, когда появится ваш человек»: число новых анкет от 85% и ссылка отписки (server/matchAlert.mjs).
+const MATCH_ALERT = {
+  ru: v => ({ subject: `Новые анкеты с совместимостью от 85%: ${v.n}`, lines: [`На сайте появились новые анкеты, совместимые с вами от 85%: ${v.n}${v.city ? `, из них в вашем городе: ${v.city}` : ''}. Лучшее совпадение — ${v.best}%.`, 'Посмотрите их и напишите первым — переписка бесплатна.', `Больше не присылать такие письма: ${v.off}`], link: { url: v.url, label: 'Посмотреть анкеты' } }),
+  en: v => ({ subject: `New profiles with 85%+ compatibility: ${v.n}`, lines: [`New profiles 85%+ compatible with you: ${v.n}${v.city ? `, ${v.city} in your city` : ''}. Best match: ${v.best}%.`, 'Take a look and write first — messaging is free.', `Stop these emails: ${v.off}`], link: { url: v.url, label: 'See profiles' } }),
+  kk: v => ({ subject: `85%-дан жоғары үйлесімді жаңа анкеталар: ${v.n}`, lines: [`Сізбен 85%-дан жоғары үйлесетін жаңа анкеталар: ${v.n}${v.city ? `, оның ішінде сіздің қалаңызда: ${v.city}` : ''}. Ең жақсы сәйкестік — ${v.best}%.`, 'Қарап шығып, бірінші жазыңыз — хат алмасу тегін.', `Мұндай хаттарды енді жібермеу: ${v.off}`], link: { url: v.url, label: 'Анкеталарды көру' } }),
+  uz: v => ({ subject: `85% dan yuqori mos yangi anketalar: ${v.n}`, lines: [`Siz bilan 85% dan yuqori mos yangi anketalar: ${v.n}${v.city ? `, shundan shahringizda: ${v.city}` : ''}. Eng yaxshi moslik — ${v.best}%.`, 'Koʻring va birinchi boʻlib yozing — yozishmalar bepul.', `Bunday xatlarni boshqa yubormaslik: ${v.off}`], link: { url: v.url, label: 'Anketalarni koʻrish' } }),
+  de: v => ({ subject: `Neue Profile mit 85 %+ Kompatibilität: ${v.n}`, lines: [`Neue Profile, die zu 85 % oder mehr zu dir passen: ${v.n}${v.city ? `, davon in deiner Stadt: ${v.city}` : ''}. Bester Wert: ${v.best} %.`, 'Schau sie dir an und schreib zuerst — Nachrichten sind kostenlos.', `Diese E-Mails abbestellen: ${v.off}`], link: { url: v.url, label: 'Profile ansehen' } }),
+  es: v => ({ subject: `Nuevos perfiles con 85 %+ de compatibilidad: ${v.n}`, lines: [`Nuevos perfiles compatibles contigo al 85 % o más: ${v.n}${v.city ? `, ${v.city} en tu ciudad` : ''}. Mejor coincidencia: ${v.best} %.`, 'Échales un vistazo y escribe primero: los mensajes son gratis.', `Dejar de recibir estos correos: ${v.off}`], link: { url: v.url, label: 'Ver perfiles' } }),
+  fr: v => ({ subject: `Nouveaux profils compatibles à 85 %+ : ${v.n}`, lines: [`Nouveaux profils compatibles avec vous à 85 % ou plus : ${v.n}${v.city ? `, dont ${v.city} dans votre ville` : ''}. Meilleure compatibilité : ${v.best} %.`, 'Regardez-les et écrivez en premier : la messagerie est gratuite.', `Ne plus recevoir ces e-mails : ${v.off}`], link: { url: v.url, label: 'Voir les profils' } }),
+};
+for (const [l, f] of Object.entries(MATCH_ALERT)) TEXTS[l].matchAlert = f;
+// Подарочный сертификат: письмо покупателю с кодом и ссылкой на открытку (server/gifts.mjs).
+TEXTS.ru.gift = v => ({ subject: `Ваш подарочный сертификат: ${v.title}`, lines: [`Спасибо за покупку! Сертификат «${v.title}» готов. Код: ${v.code}.`, 'Отправьте ссылку тому, кому дарите, или распечатайте открытку. Получатель откроет ссылку и активирует подарок. Сертификат действует 1 год.'], link: { url: v.url, label: 'Открыть сертификат' } });
+TEXTS.en.gift = v => ({ subject: `Your gift certificate: ${v.title}`, lines: [`Thank you! Your certificate "${v.title}" is ready. Code: ${v.code}.`, 'Send the link to the person you are giving it to, or print the card. It is valid for 1 year.'], link: { url: v.url, label: 'Open certificate' } });
+
 export function renderMail(kind, lang, vars) {
   const t = textFor(TEXTS, lang);
   const m = t[kind](vars);

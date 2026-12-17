@@ -1542,3 +1542,11 @@ body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
 .menu-tile:active { transform: scale(.97); }
 .menu-n { position: absolute; top: .55rem; right: .7rem; min-width: 1.3rem; height: 1.3rem; padding: 0 .4rem; border-radius: 999px; background: var(--rose); color: #fff; font-size: .75rem; display: grid; place-items: center; }
 @media (hover: hover) and (pointer: fine) { .menu-tile:hover, .menu-me:hover { border-color: var(--ink); } }
+
+/* «Сообщим, когда появится ваш человек» (17.12.2026): подписка на письмо о новых анкетах от 85% в ленте поиска. */
+.alert-box { grid-column: 1 / -1; border-radius: 20px; padding: 1.1rem 1.3rem; background: rgb(255 255 255 / .1); box-shadow: inset 0 0 0 1px rgb(255 194 212 / .35); display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; justify-content: space-between; }
+.alert-box p { margin: 0; flex: 1 1 22rem; }
+.alert-on { grid-column: 1 / -1; margin: 0 0 .4rem; font-size: .92rem; opacity: .8; }
+/* Подарочные сертификаты (17.12.2026): предложение в «Сервисах». */
+.gift-offer { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; justify-content: space-between; margin: 1rem 0; padding: 1rem 1.2rem; border-radius: 18px; background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 194 212 / .3); }
+.gift-offer p { margin: .2rem 0 0; opacity: .85; }
