@@ -92,10 +92,10 @@ const PART_SPARK = {
 };
 
 /* ---------- расчёт ---------- */
-const digitSum = n => String(n).split('').reduce((a, c) => a + +c, 0);
-const reduce9 = n => { while (n > 9) n = digitSum(n); return n; };
-const famOf = n => reduce9(n === 11 ? 2 : n === 22 ? 4 : n);
-function eastRelation(a, b) {
+export const digitSum = n => String(n).split('').reduce((a, c) => a + +c, 0);
+export const reduce9 = n => { while (n > 9) n = digitSum(n); return n; };
+export const famOf = n => reduce9(n === 11 ? 2 : n === 22 ? 4 : n);
+export function eastRelation(a, b) {
   const d = Math.abs(a.i - b.i);
   if (d === 6) return 'clash';
   if (a.i === b.i) return 'same';
@@ -103,10 +103,10 @@ function eastRelation(a, b) {
   if ((a.i + b.i) % 12 === 1) return 'friends';
   return 'neutral';
 }
-const arc22 = n => { while (n > 22) n = n > 99 ? digitSum(n) : n - 22; return n || 22; };
-const personalYear = (p, year) => reduce9(digitSum(`${p.d}${p.m}${year}`));
-const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-const cap = t => t[0].toUpperCase() + t.slice(1);
+export const arc22 = n => { while (n > 22) n = n > 99 ? digitSum(n) : n - 22; return n || 22; };
+export const personalYear = (p, year) => reduce9(digitSum(`${p.d}${p.m}${year}`));
+export const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+export const cap = t => t[0].toUpperCase() + t.slice(1);
 // Квадраты Пифагора рядом: у кого какой качества больше и как это сочетается в паре.
 function pythPair(c1, c2) {
   return Array.from({ length: 9 }, (_, k) => k + 1).map(i => {
