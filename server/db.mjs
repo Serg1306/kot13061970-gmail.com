@@ -184,6 +184,20 @@ CREATE TABLE IF NOT EXISTS oauth_ids (
   PRIMARY KEY (provider, sub)
 );
 CREATE INDEX IF NOT EXISTS oauth_user ON oauth_ids(user_id);
+-- Подарочные сертификаты (server/gifts.mjs): код создаётся с заказом (unpaid), после оплаты — new, после активации — used.
+CREATE TABLE IF NOT EXISTS gift_codes (
+  code TEXT PRIMARY KEY,
+  inv_id TEXT NOT NULL,
+  product TEXT NOT NULL,
+  status TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  paid_at INTEGER,
+  expires INTEGER,
+  redeemed_at INTEGER,
+  redeemed_inv TEXT,
+  redeemed_user TEXT
+);
+CREATE INDEX IF NOT EXISTS gift_codes_inv ON gift_codes(inv_id);
 -- Почты удалённых забаненных (только HMAC-хэш), чтобы они не могли зарегистрироваться снова. Хранятся 3 года.
 CREATE TABLE IF NOT EXISTS banned_emails (
   email_hash TEXT PRIMARY KEY,
@@ -194,7 +208,7 @@ CREATE TABLE IF NOT EXISTS banned_emails (
 
 // Колонки, добавленные после первого выпуска: в старой базе их создаём через ALTER TABLE.
 const COLUMNS = {
-  users: { receipt_email: 'TEXT', consent_public_at: 'INTEGER', consent_version: 'TEXT', consent_ip: 'TEXT', ban_reason: 'TEXT', goal: 'TEXT', interests: 'TEXT', height: 'INTEGER', kids: 'TEXT', smoke: 'TEXT', src: 'TEXT', marital: 'TEXT', body: 'TEXT', drink: 'TEXT', edu: 'TEXT', home: 'TEXT', income: 'TEXT', job: 'TEXT', langs: 'TEXT', ref_by: 'TEXT', ref_paid: 'INTEGER', write_policy: 'TEXT', avatar_done: 'INTEGER', full_access: 'INTEGER' },
+  users: { receipt_email: 'TEXT', consent_public_at: 'INTEGER', consent_version: 'TEXT', consent_ip: 'TEXT', ban_reason: 'TEXT', goal: 'TEXT', interests: 'TEXT', height: 'INTEGER', kids: 'TEXT', smoke: 'TEXT', src: 'TEXT', marital: 'TEXT', body: 'TEXT', drink: 'TEXT', edu: 'TEXT', home: 'TEXT', income: 'TEXT', job: 'TEXT', langs: 'TEXT', ref_by: 'TEXT', ref_paid: 'INTEGER', write_policy: 'TEXT', avatar_done: 'INTEGER', full_access: 'INTEGER', match_alert: 'INTEGER', match_alert_at: 'INTEGER', match_alert_sent: 'INTEGER' },
   messages: { spam: 'INTEGER', reply_to: 'INTEGER', reply_from: 'TEXT', reply_text: 'TEXT', delivered: 'INTEGER', upd: 'INTEGER' },
   photos: { checked: 'INTEGER', face: 'INTEGER' },
   orders: { confirmed_at: 'INTEGER', refunded_at: 'INTEGER', refund_note: 'TEXT', last_checked_at: 'INTEGER', payment_id: 'TEXT', pair_a: 'TEXT', pair_b: 'TEXT', guest_key: 'TEXT', guest_email: 'TEXT' },

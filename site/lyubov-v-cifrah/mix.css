@@ -559,3 +559,6 @@ html:not([lang="ru"]) .mx .mx-hlead { white-space: normal; }
 .mx .mx-life h3 { margin: 0; font: 600 clamp(20px, 3vw, 26px)/1.2 var(--ui); color: #fff; }
 .mx .mx-life .mx-rb-kicker, .mx .mx-life .mx-rb-lead { margin: 0; }
 @media (max-width: 560px) { .mx .mx-life { padding: 16px; } }
+
+/* Окно разбора: под кнопкой «Сообщить, когда появится человек на 85%+» — пояснение (17.12.2026). */
+.pr-alert-note { font-size: .88em; opacity: .8; margin: .2rem 0 0; flex-basis: 100%; }

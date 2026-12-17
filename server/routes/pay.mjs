@@ -10,6 +10,7 @@ import { validBirth } from '../pairReport.mjs';
 import { REPORTS, REPORT_IN, buildReport, orderComplete } from '../reports.mjs';
 import crypto from 'node:crypto';
 import { ensureReportKey, reportPath } from '../reportPage.mjs';
+import { activateGiftForOrder, cancelGiftForOrder, createGiftCode, giftPath, redeemReport, redeemVip } from '../gifts.mjs';
 
 // Разборы по дате и паре: личные (одна дата) и пары (две даты) оплачиваются без начислений на аккаунт.
 const isReportProduct = pr => Boolean(pr && (pr.birthReport || pr.pairReport || pr.lifeReport || pr.friendReport));
@@ -34,6 +35,7 @@ export function creditOrder(db, invId) {
     const now = Date.now();
     const r = db.run("UPDATE orders SET status = 'paid', paid_at = ? WHERE inv_id = ? AND status = 'new'", now, invId);
     if (!r.changes) return false;
+    if (CATALOG[order.product]?.gift) { activateGiftForOrder(db, invId, now); return true; }
     if (!order.user_id) return true; // разбор, купленный без входа: начислять в кабинет нечего
     const product = CATALOG[order.product];
     if (product.vipDays) {
@@ -55,7 +57,15 @@ export function guestReportUrl(base, order) {
 }
 export async function mailGuestReport(app, invId) {
   const o = app.db.get('SELECT * FROM orders WHERE inv_id = ?', invId);
-  if (!o || o.user_id || !o.guest_key || !o.guest_email || o.status !== 'paid') return;
+  if (!o || !o.guest_key || !o.guest_email || o.status !== 'paid') return;
+  if (CATALOG[o.product]?.gift) {
+    const g = app.db.get('SELECT code FROM gift_codes WHERE inv_id = ?', invId);
+    if (!g) return;
+    try { await app.mailer.send(o.guest_email, 'gift', 'ru', { url: `${String(app.config.publicUrl || '').replace(/\/$/, '')}${giftPath(g.code)}`, code: giftPath(g.code).split('/').pop(), title: CATALOG[o.product].title }); }
+    catch (e) { app.log.warn(`почта: не удалось отправить сертификат ${invId}: ${e.message}`); }
+    return;
+  }
+  if (o.user_id) return;
   try { await app.mailer.send(o.guest_email, 'report', 'ru', { url: guestReportUrl(app.config.publicUrl, o), pair: o.product === 'pair_report', life: o.product === 'life_report', title: REPORTS[o.product]?.title }); }
   catch (e) { app.log.warn(`почта: не удалось отправить ссылку на разбор ${invId}: ${e.message}`); }
 }
@@ -80,6 +90,7 @@ export function refundOrder(db, invId, note) {
     const now = Date.now();
     db.run("UPDATE orders SET status = 'refunded', refunded_at = ?, refund_note = ? WHERE inv_id = ?", now, note, invId);
     const product = CATALOG[order.product];
+    if (product?.gift) cancelGiftForOrder(db, invId);
     if (order.user_id && product) {
       if (product.coins) db.run('UPDATE users SET coins = MAX(0, coins - ?) WHERE id = ?', product.coins, order.user_id);
       if (product.vipDays) db.run('UPDATE users SET vip_until = MAX(?, vip_until - ?) WHERE id = ?', now, product.vipDays * DAY, order.user_id);
@@ -140,6 +151,8 @@ export default function payRoutes(route) {
     if (!isConfigured(s)) fail(503, 'not_configured');
     const product = CATALOG[body.product];
     if (!product) fail(400, 'unknown_product');
+    // Сертификаты покупаются только через /api/pay/guest: там создаётся код и ссылка на открытку.
+    if (product.gift) fail(400, 'use_guest');
     app.limiter.check(`pay:${user.id}`, 20, 3600e3);
     // Полный доступ (выдаёт администратор): разборы открываются без оплаты, заказ на 0 ₽ сразу оплачен.
     if (user.full_access && (isReportProduct(product))) {
@@ -199,11 +212,11 @@ export default function payRoutes(route) {
     const s = settings(app.config.env);
     if (!isConfigured(s)) fail(503, 'not_configured');
     const product = CATALOG[body.product];
-    if (!product || !(isReportProduct(product))) fail(400, 'unknown_product');
+    if (!product || !(isReportProduct(product) || product.gift)) fail(400, 'unknown_product');
     app.limiter.check(`payg:${ip}`, 20, 3600e3);
-    // личный разбор — одна дата (pair_a), разбор пары — две
-    const dates = twoDates(product) ? [body.pair?.a, body.pair?.b] : [body.birth, null];
-    if (!dates.filter((x, i) => i === 0 || twoDates(product)).every(validBirth)) fail(400, 'invalid', { field: twoDates(product) ? 'pair' : 'birth' });
+    // личный разбор — одна дата (pair_a), разбор пары — две; у подарочного сертификата дат нет
+    const dates = product.gift ? [null, null] : twoDates(product) ? [body.pair?.a, body.pair?.b] : [body.birth, null];
+    if (!product.gift && !dates.filter((x, i) => i === 0 || twoDates(product)).every(validBirth)) fail(400, 'invalid', { field: twoDates(product) ? 'pair' : 'birth' });
     const typed = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     if (!typed) fail(400, 'need_email');
     if (!isEmail(typed)) fail(400, 'bad_email');
@@ -216,6 +229,7 @@ export default function payRoutes(route) {
       if (r.changes) invId = candidate;
     }
     if (!invId) fail(503, 'try_again');
+    if (product.gift) createGiftCode(db, invId, body.product);
     const base = siteUrl(app, req);
     try {
       const p = await initPayment(s, body.product, {
@@ -277,6 +291,22 @@ export default function payRoutes(route) {
     return text('OK');
   }, { auth: 'none', csrf: false });
 
+  // Активация подарочного сертификата. Разбор — без входа: создаётся заказ на 0 ₽ и отдаётся ссылка /razbor/….
+  // VIP — только вошедшему: начисляется на его анкету.
+  route('POST', '/api/gift/redeem', ({ app, body, user, ip }) => {
+    app.limiter.check(`gift:${ip}`, 30, 3600e3);
+    const code = String(body.code || '');
+    if (body.product) {
+      const r = redeemReport(app.db, code, String(body.product), { a: body.a, b: body.b });
+      if (r.error) fail(r.error === 'not_found' ? 404 : 400, r.error);
+      return { page: reportPath(r.order) };
+    }
+    if (!user) fail(401, 'auth_required');
+    const r = redeemVip(app.db, code, user.id);
+    if (r.error) fail(r.error === 'not_found' ? 404 : 400, r.error);
+    return { days: r.days, wallet: walletOf(app.db.get('SELECT * FROM users WHERE id = ?', user.id)) };
+  }, { auth: 'optional' });
+
   // Возврат на сайт после оплаты (SuccessURL). Ссылка без подписи, поэтому оплату сервер проверяет
   // сам: по уведомлению, которое уже пришло, или запросом CheckOrder к Т-Кассе.
   route('POST', '/api/pay-confirm', async ({ app, body, user, ip }) => {
@@ -294,6 +324,11 @@ export default function payRoutes(route) {
     // fresh — первое подтверждение этого заказа: сайт показывает «Оплата прошла» только один раз.
     const first = db.run('UPDATE orders SET confirmed_at = ? WHERE inv_id = ? AND confirmed_at IS NULL', Date.now(), invId);
     const out = { ok: true, invId, product: order.product, ...CATALOG[order.product], fresh: first.changes === 1 };
+    // Подарочный сертификат: ссылку на открытку отдаём только тому, у кого ключ заказа (он был в адресе возврата).
+    if (CATALOG[order.product]?.gift && order.guest_key && typeof body.key === 'string' && body.key === order.guest_key) {
+      const g = db.get('SELECT code FROM gift_codes WHERE inv_id = ?', invId);
+      if (g) out.giftUrl = giftPath(g.code);
+    }
     if (user && user.id === order.user_id) out.wallet = walletOf(db.get('SELECT * FROM users WHERE id = ?', user.id));
     return out;
   }, { auth: 'optional' });

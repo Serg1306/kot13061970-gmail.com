@@ -1,5 +1,7 @@
 // Сборка приложения: база, почта, push, маршруты API, статика сайта и загрузок.
 import { pairPage, pairSlug, parsePairSlug } from './para.mjs';
+import { runMatchAlerts } from './matchAlert.mjs';
+import { giftPage } from './gifts.mjs';
 import { findReportOrder, reportPage, ensureReportKey, reportPath } from './reportPage.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -188,6 +190,14 @@ export function createApp(env = process.env, { log = console } = {}) {
       res.writeHead(200, head);
       return res.end(req.method === 'HEAD' ? undefined : html);
     }
+    // Подарочный сертификат: /podarok/ABCD-EFGH — открытка и активация подарка (server/gifts.mjs).
+    if (p.startsWith('/podarok/')) {
+      const html = giftPage(db, p.slice('/podarok/'.length).replace(/%2D/gi, '-').replace(/\/$/, ''));
+      if (!html) return notFound(req, res, p);
+      const buf = Buffer.from(html);
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': buf.length, 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' });
+      return res.end(req.method === 'HEAD' ? undefined : buf);
+    }
     // Разбор пары: /para/24-03-1992-i-17-02-1988 (форма без скрипта приходит на /para/?a=…&b=…).
     if (p === '/para' || p.startsWith('/para/')) {
       const slug = p.replace(/^\/para\/?/, '').replace(/\/$/, '');
@@ -271,6 +281,10 @@ export function createApp(env = process.env, { log = console } = {}) {
   const checkOrders = () => checkPendingOrders(app).catch(e => logger.warn(`сверка счетов: ${e.message}`));
   const payTimer = setInterval(checkOrders, 10 * 60e3);
   payTimer.unref();
+  // «Сообщим, когда появится ваш человек»: раз в час, письмо не чаще раза в сутки на человека.
+  const matchAlerts = () => runMatchAlerts(app).catch(e => logger.warn(`письма о совпадениях: ${e.message}`));
+  const alertTimer = setInterval(matchAlerts, 60 * 60e3);
+  alertTimer.unref();
   // Проверка лиц на уже загруженных фото (после обновления — один раз, дальше только новые без отметки).
   const faces = scanFaces(app);
   // Бот «ПАРА» в сообщениях сообщества ВК (включается командой lyubov-vkbot).
@@ -282,13 +296,14 @@ export function createApp(env = process.env, { log = console } = {}) {
   server.headersTimeout = 20e3;
 
   return {
-    app, server, cleanup, checkOrders, faces, vkBot,
+    app, server, cleanup, checkOrders, matchAlerts, faces, vkBot,
     listen(port = config.port, host = config.host) {
       return new Promise(resolve => server.listen(port, host, () => resolve(server.address().port)));
     },
     close() {
       clearInterval(timer);
       clearInterval(payTimer);
+      clearInterval(alertTimer);
       faces.stop();
       vkBot?.stop();
       server.closeAllConnections?.();
