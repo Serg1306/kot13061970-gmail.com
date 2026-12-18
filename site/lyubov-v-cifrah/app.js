@@ -1750,6 +1750,7 @@
   function setView(v, opts = {}) {
     if (!VIEWS[v]) v = 'search';
     view = v; store.set('view', v);
+    if (v !== 'messages') document.body.classList.remove('in-chat');
     const listView = v === 'search' || v === 'likes' || v === 'guests';
     document.querySelectorAll('.side [data-view], .tabbar [data-view], .more-sheet [data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
     const inMore = ['menu', 'guests', 'friends', 'events', 'feed', 'services', 'settings', 'help'].includes(v);
@@ -1876,6 +1877,8 @@
     const list = tabs + (shown.length ? shown.map(row).join('') : '<p class="dialogs-empty">Непрочитанных сообщений нет.</p>');
     const msgs = thread ? (chats[thread] || []).map(msgHtml).join('') : '';
     $('#chat').classList.toggle('has-thread', Boolean(thread));
+    document.body.classList.toggle('in-chat', Boolean(thread));
+    fitChatViewport();
     $('#chat').innerHTML = `<div class="dialogs">${list}</div>
       <div class="thread">${thread ? `
         <div class="thread-head"><button class="btn back" type="button" data-back aria-label="К диалогам">‹</button>${avatarOf(thread)}<b>${nameOf(thread)}</b>
@@ -2033,6 +2036,16 @@
 
 
   /* ---------- нижнее меню на телефоне ---------- */
+  // на телефоне клавиатура сжимает видимую область: подгоняем высоту окна переписки, чтобы строка ввода была над клавиатурой
+  function fitChatViewport() {
+    const vv = window.visualViewport;
+    document.documentElement.style.setProperty('--vvh', vv ? vv.height + 'px' : '100dvh');
+    if (vv && !fitChatViewport.on) {
+      fitChatViewport.on = true;
+      const f = () => { fitChatViewport(); const m = document.getElementById('msgs'); if (m && document.body.classList.contains('in-chat')) m.scrollTop = m.scrollHeight; };
+      vv.addEventListener('resize', f);
+    }
+  }
   function openMore() { $('#moreSheet').hidden = false; $('#sheetShade').hidden = false; $('.tabbar [data-more]').setAttribute('aria-expanded', 'true'); $('#moreSheet button').focus(); }
   function closeMore() { $('#moreSheet').hidden = true; $('#sheetShade').hidden = true; $('.tabbar [data-more]').setAttribute('aria-expanded', 'false'); }
   document.querySelector('.tabbar').addEventListener('click', e => {
