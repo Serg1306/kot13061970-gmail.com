@@ -1595,3 +1595,17 @@ body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
   .chat.has-thread .send { position: sticky; bottom: 0; padding: .5rem .6rem calc(.5rem + env(safe-area-inset-bottom, 0px)); background: var(--card); }
   .chat.has-thread .send input { font-size: 16px; min-height: 2.8rem; }
 }
+
+/* строка ввода как в ВК: «＋» слева, поле на всю ширину, отправка справа; стикеры, фото и голос — за «＋» */
+.send { flex-direction: column; gap: .4rem; }
+.send-row { display: flex; align-items: center; gap: .4rem; }
+.send-tools { display: flex; gap: .4rem; }
+.send-tools[hidden] { display: none; }
+.send-row .btn.rose { padding-inline: .9rem; font-size: 0; flex: none; }
+.send-row .btn.rose::after { content: '➤'; font-size: 1.15rem; }
+.send-row .icon { flex: none; font-size: 1.3rem; }
+.send .btn.icon { width: 2.9rem; height: 2.9rem; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; }
+/* меню «＋»: подписанные пункты «Стикеры», «Фото», «Голосовое» */
+.send-tools { flex-wrap: wrap; }
+.send .send-tools .btn.icon { width: auto; height: 2.6rem; padding: 0 .65rem; border-radius: 999px; display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; }
+.send-tools .ic { font-size: 1.05rem; line-height: 1; }
