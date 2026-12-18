@@ -1604,3 +1604,4 @@ body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
 .send-row .btn.rose { padding-inline: .9rem; font-size: 0; flex: none; }
 .send-row .btn.rose::after { content: '➤'; font-size: 1.15rem; }
 .send-row .icon { flex: none; font-size: 1.3rem; }
+.send .btn.icon { width: 2.9rem; height: 2.9rem; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; }
