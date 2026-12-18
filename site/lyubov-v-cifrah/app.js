@@ -756,6 +756,11 @@
   // Все платные разборы одним списком (18.12.2026): «Сервисы» в кабинете; на главной тот же список — блок #razbory.
   const REPS = [['birth', 'Разбор по дате рождения', 'Характер, любовь, работа и деньги — 21 раздел', '99 ₽'], ['pair', 'Полный разбор пары', 'Сильные стороны, ссоры, деньги и быт, удачные месяцы — 15 разделов', '99 ₽'], ['friend', 'Разбор друзей', 'Дружба, а в полном разборе — ещё работа и общее дело', 'от 99 ₽'], ['life', 'Деньги, быт и удачные периоды', 'Как вы обращаетесь с деньгами, удачные годы, месяцы и дни', '99 ₽'], ['gift', 'Подарить разбор или VIP', 'Открытка со ссылкой и кодом придёт на почту', 'от 99 ₽']];
   const repsHtml = () => `<section class="reps"><h4>Разборы по дате рождения</h4><ul class="reps-grid">${REPS.map(([k, t, d, p]) => `<li><button class="rep" type="button" data-rep="${k}"><b>${t}</b><span>${d}</span><em>${p}</em></button></li>`).join('')}</ul></section>`;
+  // Ссылка «Разборы» (#razbory) у вошедшего: блока главной в кабинете нет — открываем «Сервисы» (и при повторном нажатии)
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href="#razbory"]');
+    if (a && document.body.classList.contains('in-app')) { e.preventDefault(); setView('services'); scrollTo(0, 0); }
+  });
   document.addEventListener('click', e => {
     const r = e.target.closest('[data-rep]'); if (!r) return;
     const k = r.dataset.rep;
@@ -3335,6 +3340,8 @@
     if (pb && valid(pb[1]) && valid(pb[2])) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openPairBuy(pb[1], pb[2]), 300); }
     // /#podarit — окно «Подарить разбор или VIP» (ссылка для рекламы и соцсетей)
     if (location.hash === '#podarit') { history.replaceState(null, '', location.pathname + location.search); setTimeout(openGiftBuy, 300); }
+    // /#razbory у вошедшего (в кабинете блока главной не видно) — раздел «Сервисы» со всеми разборами
+    if (location.hash === '#razbory') setTimeout(() => { if (document.body.classList.contains('in-app')) { history.replaceState(null, '', location.pathname + location.search); setView('services'); } }, 300);
   }
   // Метки рекламы первого визита (utm_source и др.): уходят на сервер при регистрации, видны в админке.
   function rememberAdSource() {
