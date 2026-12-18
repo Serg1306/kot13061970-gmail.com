@@ -1577,3 +1577,21 @@ body.join-open #landing > .t-join { grid-template-columns: minmax(0, 1fr); }
 .rep em { font-style: normal; font-weight: 700; color: #ffc2d4; margin-top: .2rem; }
 @media (hover: hover) and (pointer: fine) { .rep:hover { background: rgb(255 255 255 / .14); transform: translateY(-2px); } }
 .rep:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* переписка на телефоне как в Мамбе: открытый диалог — на весь экран, строка ввода внизу, лента не прячется под шапкой и меню */
+@media (max-width: 760px) {
+  body.in-chat { overflow: hidden; }
+  .chat.has-thread { position: fixed; inset: 0; z-index: 80; height: var(--vvh, 100dvh); border: 0; border-radius: 0; min-height: 0; grid-template-rows: minmax(0, 1fr); background: var(--bg, #4a0e24); }
+  .chat.has-thread .thread { height: 100%; min-height: 0; max-height: none; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--bg, #4a0e24); padding-top: env(safe-area-inset-top, 0px); }
+  .chat.has-thread .thread-head { gap: .45rem; padding: .35rem .6rem; background: color-mix(in srgb, var(--card) 92%, transparent); }
+  .chat.has-thread .thread-head > b { flex: 1; font-size: 1.05rem; }
+  .chat.has-thread .thread-head .tools { margin-left: 0; gap: .25rem; }
+  .chat.has-thread .thread-head .btn:not(#_):not(#_):not(#_) { --rim: 3px; --depth: 4px; min-height: 2.3rem; min-width: 2.3rem; padding: 0 .55rem; font-size: .8rem; }
+  .chat.has-thread .msgs { padding: .8rem .7rem; gap: .3rem; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .chat.has-thread .msg { max-width: 84%; font-size: 1.05rem; padding: .5rem .8rem .35rem; border-radius: 18px; overflow-wrap: anywhere; }
+  .chat.has-thread .msg:not(.mine) { border-bottom-left-radius: 6px; }
+  .chat.has-thread .msg.mine { border-bottom-right-radius: 6px; background: linear-gradient(135deg, var(--brand-a, #ff4f8b), var(--brand-b, #4f7cff)); color: #fff; }
+  .chat.has-thread .msg.sticker, .chat.has-thread .msg.sticker.mine { background: none; }
+  .chat.has-thread .send { position: sticky; bottom: 0; padding: .5rem .6rem calc(.5rem + env(safe-area-inset-bottom, 0px)); background: var(--card); }
+  .chat.has-thread .send input { font-size: 16px; min-height: 2.8rem; }
+}
