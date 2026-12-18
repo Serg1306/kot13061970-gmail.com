@@ -20,3 +20,10 @@ export const REPORT_IN = `product IN (${Object.keys(REPORTS).map(k => `'${k}'`).
 // Заказ разбора полон: есть первая дата, а для разборов на двоих — и вторая.
 export const orderComplete = o => Boolean(o && isReport(o.product) && o.pair_a && (!REPORTS[o.product].two || o.pair_b));
 export const buildReport = o => REPORTS[o.product].build(o);
+// Разбор, купленный из анкеты человека (partner_id): его дату рождения покупатель не видит — в анкетах
+// показываем только возраст и знак. Наружу (API, страница, письмо) разбор отдаётся без второй даты.
+export const hidesPartner = o => Boolean(o && o.partner_id);
+export function publicReport(o) {
+  const rep = buildReport(o);
+  return hidesPartner(o) ? { ...rep, b: null, partnerHidden: true } : rep;
+}

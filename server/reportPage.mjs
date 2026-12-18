@@ -3,7 +3,7 @@
 // браузера (там «Сохранить как PDF»), «Скачать файлом» отдаёт ту же страницу файлом .html (?download=1),
 // который открывается без интернета. Шрифты в файле системные, чтобы он не зависел от сайта.
 import crypto from 'node:crypto';
-import { REPORTS, REPORT_IN, buildReport, orderComplete } from './reports.mjs';
+import { REPORTS, REPORT_IN, publicReport, orderComplete } from './reports.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dots = iso => String(iso || '').split('-').reverse().join('.');
@@ -28,10 +28,10 @@ export function findReportOrder(db, inv, key) {
 
 export function reportPage(order, { base = '', download = false } = {}) {
   const R = REPORTS[order.product];
-  const rep = buildReport(order);
+  const rep = publicReport(order);
   const title = R.title;
   const pair = R.two;
-  const dates = pair ? `${dots(rep.a)} + ${dots(rep.b)}` : dots(rep.birth);
+  const dates = pair ? `${dots(rep.a)} + ${rep.partnerHidden ? 'дата партнёра скрыта' : dots(rep.b)}` : dots(rep.birth);
   const friend = R.kind === 'friend' || R.kind === 'friend_full';
   const top = friend
     ? `<div class="top"><span class="big">${rep.friend}%</span><span>в дружбе${rep.work != null ? `<br><b>${rep.work}%</b> в работе` : ''}</span><span>Вы: ${esc(rep.you.glyph)} ${esc(rep.you.sign)}, ${esc(rep.you.animal)}, число ${rep.you.num}<br>Друг: ${esc(rep.partner.glyph)} ${esc(rep.partner.sign)}, ${esc(rep.partner.animal)}, число ${rep.partner.num}</span></div>`
