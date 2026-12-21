@@ -1793,7 +1793,7 @@
   function renderMenu(all = candidates()) {
     const box = $('#menuBox'); if (!box) return;
     const u = store.get('user'), w = wallet(), online = PEOPLE.filter(p => p.online && visible(p)).length;
-    const counts = { likes: admirersN(all), guests: guestsN(all), messages: Object.values(unread).reduce((a, b) => a + b, 0), friends: fr.in.length };
+    const counts = { likes: admirersN(all), guests: guestsN(all), messages: Object.values(unread).reduce((a, b) => a + b, 0), friends: fr.in.length, events: events.filter(ev => ev.t > store.get('eventsSeen', 0)).length };
     const tiles = ['likes', 'search', 'messages', 'friends', 'guests', 'events', 'services', 'feed', 'help', 'settings'];
     box.innerHTML = `<button class="menu-me" type="button" data-view="me">${avatar(u, false, myPhotos[0]?.src)}<span><b>${esc(u.name)}</b><span class="menu-link">Мой профиль ›</span>
         <span class="menu-coins">${isVip() ? 'VIP · ' : ''}Монет: <b>${w.coins}</b></span></span></button>
@@ -1809,7 +1809,8 @@
     set('friends', fr.in.length);
     const seen = store.get('eventsSeen', 0);
     set('events', events.filter(ev => ev.t > seen).length);
-    const more = fr.in.length + events.filter(ev => ev.t > seen).length;
+    // на «Меню» — сумма цифр на его плитках (сообщения считает своя кнопка внизу)
+    const more = admirersN(all) + guestsN(all) + fr.in.length + events.filter(ev => ev.t > seen).length;
     $('.tabbar [data-more] .n').textContent = more || '';
   }
   const ago = t => {
