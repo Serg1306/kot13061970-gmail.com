@@ -621,13 +621,18 @@ footer .legal { flex-basis: 100%; max-width: none; padding-top: 1rem; border-top
 .wiz-nav { display: flex; gap: .6rem; flex-wrap: wrap; }
 .login-switch { margin: 0; color: var(--muted); font-size: .92rem; }
 .code-note { color: var(--good); font-size: .9rem; }
-.cookie-note .cookie-btns { display: flex; gap: .5rem; flex-wrap: wrap; flex: none; }
-.cookie-note { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 60; max-width: 36rem; margin-inline: auto; display: flex; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: .8rem 1rem; box-shadow: 0 10px 30px #23163a33; font-size: .88rem; }
-/* телефон: полоска внизу не выше пятой части экрана, обе кнопки в одну строку и целиком на экране */
+.cookie-note { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 60; max-width: 34rem; margin-inline: auto; display: grid; gap: .65rem; background: #fff; color: #1b2340; border: 2px solid #7fb0ff; border-radius: 18px; padding: 1rem 1.1rem; box-shadow: 0 12px 40px rgba(0, 0, 0, .35); font-size: .95rem; line-height: 1.45; }
+.cookie-note .ck-h { display: block; font-size: 1.1rem; font-weight: 700; line-height: 1.25; }
+.cookie-note a { color: #2457d6; text-decoration: underline; }
+.cookie-note .ck-t a { margin-left: .25em; }
+.cookie-note .cookie-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.cookie-note .cookie-btns:has(> :only-child) { grid-template-columns: 1fr; }
+.cookie-note .cookie-btns button { min-height: 48px; width: 100%; padding: .6rem 1rem; border-radius: 999px; font-family: inherit; font-weight: 600; font-size: 1rem; line-height: 1.15; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 2px solid #2457d6; background: #fff; color: #2457d6; box-shadow: none; }
+.cookie-note .cookie-btns button[data-ck="all"], .cookie-note .cookie-btns button.rose { background: #2457d6; color: #fff; }
+.cookie-note .cookie-btns button:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+/* телефон: окно во всю ширину снизу, кнопки одного размера в строку */
 @media (max-width: 640px) {
-  .cookie-note { left: 0; right: 0; bottom: 0; max-width: none; border-radius: 16px 16px 0 0; gap: .7rem; padding: .55rem .8rem calc(.55rem + env(safe-area-inset-bottom)); font-size: .74rem; line-height: 1.3; max-height: 22vh; max-height: 22svh; overflow: auto; transition: transform .2s ease-out; }
-  .cookie-note .cookie-btns { flex-wrap: nowrap; }
-  .cookie-note .cookie-btns .btn { min-width: 0; padding: .45rem .8rem; font-size: .8rem; white-space: nowrap; line-height: 1.15; justify-content: center; }
+  .cookie-note { left: 0; right: 0; bottom: 0; max-width: none; border-width: 2px 0 0; border-radius: 18px 18px 0 0; padding: .95rem 1rem calc(.95rem + env(safe-area-inset-bottom)); font-size: .95rem; max-height: 45vh; max-height: 45svh; overflow: auto; transition: transform .2s ease-out; }
   /* пока вводят дату или текст — плашка уезжает вниз, чтобы не закрывать поле */
   .cookie-note.away { transform: translateY(110%); }
 }

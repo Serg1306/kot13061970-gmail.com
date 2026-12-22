@@ -20,14 +20,18 @@
   function addStyle() {
     var s = document.createElement('style');
     s.textContent =
-      '.lvc-ck{position:fixed;left:1rem;right:1rem;bottom:1rem;max-width:640px;margin:0 auto;z-index:2147483000;' +
-      'background:var(--card,#2e0611);color:var(--ink,#f6e4e8);border:1.5px solid var(--line,#6b2238);border-radius:18px;' +
-      'padding:.9rem 1rem;display:grid;gap:.6rem;box-shadow:0 10px 40px rgba(0,0,0,.35);font:400 .9rem/1.45 system-ui,sans-serif}' +
-      '.lvc-ck a{color:var(--rose,#ff7aa6)}' +
-      '.lvc-ck-b{display:flex;gap:.5rem;flex-wrap:wrap}' +
-      '.lvc-ck button{font:600 .9rem system-ui,sans-serif;border-radius:999px;padding:.55rem 1.1rem;cursor:pointer;' +
-      'border:1.5px solid var(--rose,#ff7aa6);background:transparent;color:var(--ink,#f6e4e8)}' +
-      '.lvc-ck button:hover,.lvc-ck button:focus-visible{background:var(--rose,#ff7aa6);color:#24060f}';
+      '.lvc-ck{position:fixed;left:1rem;right:1rem;bottom:1rem;max-width:34rem;margin:0 auto;z-index:2147483000;' +
+      'background:#fff;color:#1b2340;border:2px solid #7fb0ff;border-radius:18px;padding:1rem 1.1rem;display:grid;gap:.65rem;' +
+      'box-shadow:0 12px 40px rgba(0,0,0,.35);font:400 .95rem/1.45 system-ui,sans-serif}' +
+      '.lvc-ck b{display:block;font-size:1.1rem;line-height:1.25}' +
+      '.lvc-ck a{color:#2457d6;text-decoration:underline;margin-left:.25em}' +
+      '.lvc-ck-b{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}' +
+      '.lvc-ck button{min-height:48px;width:100%;padding:.6rem 1rem;border-radius:999px;font:600 1rem/1.15 system-ui,sans-serif;cursor:pointer;' +
+      'border:2px solid #2457d6;background:#fff;color:#2457d6}' +
+      '.lvc-ck button[data-ck=all]{background:#2457d6;color:#fff}' +
+      '.lvc-ck button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}' +
+      '@media(max-width:640px){.lvc-ck{left:0;right:0;bottom:0;max-width:none;border-width:2px 0 0;border-radius:18px 18px 0 0;' +
+      'padding:.95rem 1rem calc(.95rem + env(safe-area-inset-bottom));max-height:45vh;overflow:auto}}';
     document.head.appendChild(s);
   }
 
@@ -36,10 +40,11 @@
     var n = document.createElement('div');
     n.className = 'lvc-ck'; n.setAttribute('role', 'region'); n.setAttribute('aria-label', 'Cookie');
     n.innerHTML =
-      '<span>Мы используем cookie, чтобы сайт работал. С вашего разрешения включим Яндекс Метрику — статистику посещений. ' +
-      'Подробнее — в <a href="/privacy.html#ru-10">политике конфиденциальности</a>.</span>' +
+      '<b>Можно учитывать ваше посещение?</b>' +
+      '<span>Яндекс Метрика покажет, что на сайте удобно, а что нет. Она ставит cookie и передаёт Яндексу IP-адрес. Экран и переписку не записываем. ' +
+      '<a href="/privacy.html#ru-10">Подробнее</a></span>' +
       '<span class="lvc-ck-b"><button type="button" data-ck="essential">Только нужные</button>' +
-      '<button type="button" data-ck="all">Принять</button></span>';
+      '<button type="button" data-ck="all">Разрешить</button></span>';
     n.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-ck]') : null; if (!b) return;
       write(b.getAttribute('data-ck')); n.remove();
