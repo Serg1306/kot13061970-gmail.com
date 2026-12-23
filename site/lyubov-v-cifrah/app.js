@@ -1004,7 +1004,7 @@
       if (f.size > 25 * 1024 * 1024) { broken++; continue; }
       try {
         const src = await toJpeg(f);
-        if (LIVE.on) { const r = await LIVE.call('POST', '/api/photos', { dataUrl: src }, err); if (r) myPhotos = r.photos; else refused = err.textContent || refused; }
+        if (LIVE.on) { const r = await LIVE.call('POST', '/api/photos', { dataUrl: src }, err); if (r) { myPhotos = r.photos; inviteSoon(3000); } else refused = err.textContent || refused; }
         else myPhotos.push({ id: Date.now() + Math.random(), src });
       } catch { broken++; }
     }
@@ -1472,6 +1472,38 @@
     return n;
   }
   const hashStr = str => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  // Приглашение окном (23.12.2026): почта есть не у всех, поэтому зовём на самом сайте. Три случая — нет анкеты, нет фото,
+  // не участвует в «Паре недели»; каждое окно показываем один раз (lvc.callSeen) и только когда ничего другого не открыто.
+  const CALLS = {
+    join: ['Осталось заполнить анкету', 'Вы вошли, но анкеты пока нет, поэтому другие люди вас не видят. Имя, дата рождения и город — это одна минута.', 'Заполнить анкету'],
+    photo: ['Осталось добавить фото', 'С фото можно участвовать в «Паре недели»: каждую среду мы находим участникам по одному человеку, самому совместимому по дате рождения. Это бесплатно.', 'Добавить фото'],
+    weekly: ['Выберем вам пару недели', 'Каждую среду в 17:00 по Москве мы находим участникам по одному человеку, самому совместимому по дате рождения. Это бесплатно, выйти можно в любой момент.', 'Участвовать'],
+  };
+  const callKind = () => (!LIVE.on || !LIVE.authed ? '' : browsing() ? 'join' : !LIVE.me ? '' : !myPhotos.length ? 'photo' : !LIVE.me.weekly && !LIVE.weeklyPair ? 'weekly' : '');
+  let callTimer = 0;
+  function inviteSoon(delay = 2500, tries = 60) {
+    clearTimeout(callTimer);
+    callTimer = setTimeout(() => {
+      const kind = callKind(), seen = store.get('callSeen', {});
+      if (!kind || seen[kind]) return;
+      const busy = document.hidden || document.querySelector('dialog[open]') || document.body.classList.contains('join-open') || !$('#call').hidden || !$('#matchFx').hidden
+        || document.documentElement.classList.contains('cookie-open') || document.activeElement?.matches('input, select, textarea') || view === 'messages' && document.body.classList.contains('in-app');
+      if (busy) { if (tries > 0) inviteSoon(4000, tries - 1); return; }
+      store.set('callSeen', { ...seen, [kind]: 1 });
+      goal('call_' + kind);
+      const [title, text, btn] = CALLS[kind];
+      $('#dlgBody').innerHTML = `<div class="head"><h3>${title}</h3><button class="x" type="button" aria-label="Закрыть" data-close>×</button></div>
+        <p>${text}</p><div class="actions"><button class="btn" type="button" data-close>Не сейчас</button><button class="btn rose" type="button" data-act="call">${btn}</button></div>`;
+      showDialog(act => {
+        if (act !== 'call') return;
+        $('#dlg').close();
+        if (kind === 'join') return openJoin();
+        if (kind === 'photo') { setView('me'); return $('#mpInput').click(); }
+        goal('weekly_on');
+        LIVE.settings({ weekly: true }).then(() => { if (LIVE.me?.weekly) toast('Вы участвуете. Ждите пару в среду.'); render(); });
+      });
+    }, delay);
+  }
   // «Пара недели» (23.12.2026, server/weekly.mjs): раз в неделю один человек из участников. Только живой режим.
   function weeklyHtml(all) {
     if (!LIVE.on || !LIVE.authed || !LIVE.me) return '';
@@ -2638,6 +2670,7 @@
     renderLive();
     if ($('#live').hidden || location.hash === '#join') return openJoin();
     closeJoin();
+    inviteSoon();
     if (!$('#fCity').value) $('#fCity').value = cityName(store.get('liveCity') || tzCity());
     requestAnimationFrame(() => $('#live').scrollIntoView({ block: 'start' }));
   }
@@ -2764,6 +2797,7 @@
   const EN_EXACT = {"или": "or", "Поделиться": "Share", "Сохранить": "Save", "по": "under the", "и даю": "and give my", "Войти": "Sign in", "Другое": "Other", "Приложение": "App", "Пью": "Drink", "Вы": "You", "Партнёр": "Partner", "скрыта": "hidden"};
   const CYR = /[А-Яа-яЁё]/;
   // Тексты блока «Кто на сайте подходит вам» (03.12.2026) — отдельной строкой, чтобы не переписывать длинный словарь.
+  Object.assign(EN, {"Осталось заполнить анкету": "Your profile is almost ready", "Вы вошли, но анкеты пока нет, поэтому другие люди вас не видят. Имя, дата рождения и город — это одна минута.": "You are signed in but have no profile yet, so other people can't see you. Name, birth date and city take one minute.", "Заполнить анкету": "Fill in the profile", "Осталось добавить фото": "One thing left: add a photo", "С фото можно участвовать в «Паре недели»: каждую среду мы находим участникам по одному человеку, самому совместимому по дате рождения. Это бесплатно.": "With a photo you can take part in “Match of the week”: every Wednesday we find one person for everyone taking part, the most compatible by birth date. It's free.", "Добавить фото": "Add a photo", "Выберем вам пару недели": "We'll pick your match of the week", "Каждую среду в 17:00 по Москве мы находим участникам по одному человеку, самому совместимому по дате рождения. Это бесплатно, выйти можно в любой момент.": "Every Wednesday at 17:00 Moscow time we find one person for everyone taking part, the most compatible by birth date. It's free, and you can leave at any time.", "Участвовать": "Take part", "Не сейчас": "Not now"});
   // «Пара недели» (23.12.2026)
   Object.assign(EN, {"Пара недели": "Match of the week", "Мы выбрали вас друг для друга на эту неделю. Напишите первым — это бесплатно.": "We picked you for each other this week. Write first — it's free.", "Открыть анкету": "Open profile", "Каждую среду в 17:00 по Москве мы выбираем вам одного человека, самого совместимого среди участников. Это бесплатно.": "Every Wednesday at 17:00 Moscow time we pick one person for you, the most compatible among those taking part. It's free.", "Участвовать": "Take part", "Вы участвуете. Подбор — в среду в 17:00 по Москве. Если подходящего человека не найдётся, попробуем через неделю.": "You're in. The match comes on Wednesday at 17:00 Moscow time. If nobody suitable turns up, we'll try again next week.", "Добавьте фото: без него подбор вас пропустит.": "Add a photo: without it you'll be skipped.", "Позвать друга": "Invite a friend", "Вы участвуете. Ждите пару в среду.": "You're in. Expect your match on Wednesday.", "Участвовать в «Паре недели» (подбор по средам)": "Take part in “Match of the week” (every Wednesday)"});
   Object.assign(EN, { "Кто на сайте подходит вам": "Who on the site matches you", "Смотреть всех — бесплатно": "See them all — free",
@@ -3669,6 +3703,7 @@
       }
       if (store.get('giftCode')) setTimeout(redeemGift, 800);
       LIVE.poll();
+      inviteSoon(fresh ? 25000 : 2500);
       if (bootDone) resumeReport();
       if (store.get('sysNotify') && LIVE.config.vapidPublicKey) LIVE.pushOn(true);
     },
@@ -3690,7 +3725,7 @@
       });
     },
     reset() {
-      clearTimeout(LIVE.timer); LIVE.authed = false; LIVE.me = null; LIVE.codeFor = '';
+      clearTimeout(LIVE.timer); clearTimeout(callTimer); LIVE.authed = false; LIVE.me = null; LIVE.codeFor = '';
       ['user', 'likes', 'passes', 'matches', 'chats', 'unread', 'friends', 'friendIn', 'friendOut', 'events', 'eventsSeen', 'postLikes', 'view', 'blocked', 'verify', 'wallet', 'favs'].forEach(store.del);
       likes.clear(); passes.clear(); matches.clear(); blocked.clear(); favs.clear();
       for (const k in chats) delete chats[k]; for (const k in unread) delete unread[k];

@@ -720,6 +720,8 @@ footer .legal { flex-basis: 100%; max-width: none; padding-top: 1rem; border-top
   .side-nav, .side-me { display: none; }
   .side { display: none; }
   body.in-app #app { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+/* плашка cookie стоит над нижним меню: раньше меню закрывало её кнопку и нажать «Понятно» было нельзя (23.12.2026) */
+  body.in-app > .cookie-note { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); padding-bottom: .95rem; }
   .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: .35rem .25rem calc(.35rem + env(safe-area-inset-bottom, 0px)); }
   .tabbar button { position: relative; display: grid; justify-items: center; gap: .1rem; border: 0; background: none; color: var(--muted); font: 600 .68rem/1.2 var(--font-body); padding: .3rem .1rem; cursor: pointer; border-radius: 12px; }
   .tabbar button svg { width: 24px; height: 24px; }
