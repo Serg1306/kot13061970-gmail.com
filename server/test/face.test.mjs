@@ -3,7 +3,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { hasFace } from '../face/index.mjs';
+import zlib from 'node:zlib';
+import { hasFace, isDrawnFile } from '../face/index.mjs';
 import { scanFaces } from '../photos.mjs';
 import { ADMIN, JPEG, startServer } from './helpers.mjs';
 
@@ -53,4 +54,31 @@ test('уже загруженные фото: без лица возвращаю
   assert.equal(q[0].id, Number(pic));
   assert.equal(q[0].noFace, true);
   assert.ok(!q.some(p => p.id === Number(face)));
+});
+
+// PNG: ровный фон и цветной круг посередине — как готовая аватарка ВКонтакте.
+function avatarPng(size = 200) {
+  const raw = Buffer.alloc((size * 3 + 1) * size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const dx = x - size / 2, dy = y - size / 2, i = y * (size * 3 + 1) + 1 + x * 3, eye = Math.hypot(Math.abs(dx) - 18, dy + 8) < 7;
+    raw.set(Math.hypot(dx, dy) > 50 ? [238, 236, 246] : eye ? [30, 30, 30] : [250, 190 - (dy >> 1), 40], i);
+  }
+  const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), o = Buffer.alloc(8 + d.length + 4); o.writeUInt32BE(d.length); b.copy(o, 4); o.writeUInt32BE(zlib.crc32(b), 8 + d.length); return o; };
+  const h = Buffer.alloc(13); h.writeUInt32BE(size, 0); h.writeUInt32BE(size, 4); h[8] = 8; h[9] = 2;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', h), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+test('готовая аватарка — не лицо; фото людей под признак не попадают', async () => {
+  assert.equal(isDrawnFile(avatarPng()), true);
+  assert.equal(hasFace(avatarPng()), false);
+  for (const f of fs.readdirSync(MEDIA).filter(n => /^avatar-.*\.jpg$/.test(n))) assert.equal(isDrawnFile(file(f)), false, f);
+
+  // Аватарка, принятая раньше как «лицо», перепроверяется один раз.
+  const { db, config } = srv.app, a = await srv.user('vk-cat@example.ru');
+  const add = (name, buf) => { fs.writeFileSync(path.join(config.uploadsDir, name), buf); return db.run("INSERT INTO photos (user_id, file, status, pos, created_at, checked, face) VALUES (?, ?, 'approved', 0, 1, 1, 1)", a.id, name).lastInsertRowid; };
+  const cat = add('a'.repeat(32) + '.png', avatarPng()), man = add('b'.repeat(32) + '.jpg', file('avatar-m-2.jpg'));
+  await scanFaces(srv.app, { pause: 0 }).done;
+  const row = id => ({ ...db.get('SELECT face, drawn, checked FROM photos WHERE id = ?', id) });
+  assert.deepEqual(row(cat), { face: 0, drawn: 1, checked: null });
+  assert.deepEqual(row(man), { face: 1, drawn: 0, checked: 1 });
 });

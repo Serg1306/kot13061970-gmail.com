@@ -172,7 +172,26 @@ export function faceScores(buf) {
   return out;
 }
 
+// Готовая аватарка (котик, робот и т. п. из набора ВКонтакте): рисунок на ровном фоне. Каскад видит у неё «глаза и рот»,
+// поэтому отличаем по краю: все четыре стороны одного цвета и большая часть картинки — фон. У фото человека плечи касаются края.
+export function isDrawn(img) {
+  const N = 96, s = Math.min(img.width, img.height), ox = (img.width - s) >> 1, oy = (img.height - s) >> 1;
+  const at = (x, y) => {
+    const i = ((oy + Math.floor((y + .5) * s / N)) * img.width + ox + Math.floor((x + .5) * s / N)) * 4, a = img.data[i + 3] / 255;
+    return [0, 1, 2].map(k => img.data[i + k] * a + 255 * (1 - a));
+  };
+  const edge = [];
+  for (let i = 0; i < N; i++) edge.push(at(i, 1), at(i, N - 2), at(1, i), at(N - 2, i));
+  const bg = [0, 1, 2].map(k => edge.map(c => c[k]).sort((a, b) => a - b)[edge.length >> 1]);
+  const near = c => c.every((v, k) => Math.abs(v - bg[k]) <= 10);
+  if (edge.filter(near).length < edge.length * .97) return false;
+  let flat = 0;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (near(at(x, y))) flat++;
+  return flat >= N * N * .6;
+}
+export const isDrawnFile = buf => { try { return isDrawn(decode(buf)); } catch { return false; } };
+
 // true — есть лицо; false — нет; null — проверить не удалось (неподдерживаемый формат или битый файл).
 export function hasFace(buf) {
-  try { return faceScores(buf).some((q, i) => q >= PASSES[i].score); } catch { return null; }
+  try { return !isDrawn(decode(buf)) && faceScores(buf).some((q, i) => q >= PASSES[i].score); } catch { return null; }
 }
