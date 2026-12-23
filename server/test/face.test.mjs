@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import zlib from 'node:zlib';
 import { hasFace, isDrawnFile } from '../face/index.mjs';
-import { scanFaces } from '../photos.mjs';
+import { faceMark, scanFaces } from '../photos.mjs';
 import { ADMIN, JPEG, startServer } from './helpers.mjs';
 
 const MEDIA = new URL('../../site/lyubov-v-cifrah/media/', import.meta.url);
@@ -68,9 +68,10 @@ function avatarPng(size = 200) {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', h), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-test('готовая аватарка — не лицо; фото людей под признак не попадают', async () => {
+test('готовая аватарка: узнаём, но не убираем; фото людей под признак не попадают', async () => {
   assert.equal(isDrawnFile(avatarPng()), true);
-  assert.equal(hasFace(avatarPng()), false);
+  assert.equal(faceMark(srv.app, avatarPng()), 0);
+  assert.equal(faceMark(srv.app, file('avatar-m-2.jpg')), 1);
   for (const f of fs.readdirSync(MEDIA).filter(n => /^avatar-.*\.jpg$/.test(n))) assert.equal(isDrawnFile(file(f)), false, f);
 
   // Аватарка, принятая раньше как «лицо», перепроверяется один раз.
@@ -79,6 +80,6 @@ test('готовая аватарка — не лицо; фото людей п�
   const cat = add('a'.repeat(32) + '.png', avatarPng()), man = add('b'.repeat(32) + '.jpg', file('avatar-m-2.jpg'));
   await scanFaces(srv.app, { pause: 0 }).done;
   const row = id => ({ ...db.get('SELECT face, drawn, checked FROM photos WHERE id = ?', id) });
-  assert.deepEqual(row(cat), { face: 0, drawn: 1, checked: null });
+  assert.deepEqual(row(cat), { face: 0, drawn: 1, checked: 1 });
   assert.deepEqual(row(man), { face: 1, drawn: 0, checked: 1 });
 });

@@ -172,7 +172,8 @@ export function faceScores(buf) {
   return out;
 }
 
-// Готовая аватарка (котик, робот и т. п. из набора ВКонтакте): рисунок на ровном фоне. Каскад видит у неё «глаза и рот»,
+// Готовая аватарка (котик, робот и т. п. из набора ВКонтакте): рисунок на ровном фоне. Такие принимаем (решение владельца 23.12.2026: сайт принимает всех),
+// но в подборах они идут после анкет с лицом (photos.face = 0). Каскад видит у неё «глаза и рот»,
 // поэтому отличаем по краю: все четыре стороны одного цвета и большая часть картинки — фон. У фото человека плечи касаются края.
 export function isDrawn(img) {
   const N = 96, s = Math.min(img.width, img.height), ox = (img.width - s) >> 1, oy = (img.height - s) >> 1;
@@ -193,5 +194,5 @@ export const isDrawnFile = buf => { try { return isDrawn(decode(buf)); } catch {
 
 // true — есть лицо; false — нет; null — проверить не удалось (неподдерживаемый формат или битый файл).
 export function hasFace(buf) {
-  try { return !isDrawn(decode(buf)) && faceScores(buf).some((q, i) => q >= PASSES[i].score); } catch { return null; }
+  try { return faceScores(buf).some((q, i) => q >= PASSES[i].score); } catch { return null; }
 }

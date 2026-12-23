@@ -6,7 +6,7 @@ import { authorizeUrl, fetchProfile, pkce } from '../oauth.mjs';
 import { isEmailBanned } from '../pd.mjs';
 import { normPhone } from '../sms.mjs';
 import { decodeImage, saveFile } from '../media.mjs';
-import { faceOk } from '../photos.mjs';
+import { faceMark, faceOk } from '../photos.mjs';
 import { rewardReferral } from '../referral.mjs';
 import { adSource, createUser, normEmail } from './auth.mjs';
 
@@ -68,7 +68,7 @@ async function importAvatar(app, user, url) {
     const file = saveFile(app.config.uploadsDir, img);
     db.tx(() => {
       if (db.get('SELECT 1 FROM photos WHERE user_id = ? LIMIT 1', user.id)) return;
-      db.run("INSERT INTO photos (user_id, file, status, pos, created_at, face) VALUES (?, ?, 'approved', 0, ?, ?)", user.id, file, Date.now(), app.config.faceCheck ? 1 : null);
+      db.run("INSERT INTO photos (user_id, file, status, pos, created_at, face) VALUES (?, ?, 'approved', 0, ?, ?)", user.id, file, Date.now(), faceMark(app, img.buf));
       db.run('UPDATE users SET avatar_done = 1 WHERE id = ?', user.id);
     });
     rewardReferral(db, user.id);
