@@ -41,7 +41,8 @@ const key = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 // Пары на неделю: [{ a, b, pct }], каждый человек — не больше чем в одной.
 export async function makePairs(db, now = Date.now()) {
-  const people = db.all(`SELECT u.id, u.birth, u.g, u.seek, u.city FROM users u
+  const people = db.all(`SELECT u.id, u.birth, u.g, u.seek, u.city,
+      (SELECT p.face FROM photos p WHERE p.user_id = u.id AND p.status = 'approved' ORDER BY p.pos, p.id LIMIT 1) AS face FROM users u
     WHERE u.weekly = 1 AND u.banned = 0 AND u.name IS NOT NULL AND u.birth IS NOT NULL AND u.last_seen > ?
       AND EXISTS (SELECT 1 FROM photos p WHERE p.user_id = u.id AND p.status = 'approved')`, now - ACTIVE_DAYS * DAY)
     .map(u => ({ ...u, age: age(u.birth, now) })).filter(u => u.age >= 18);
@@ -50,6 +51,8 @@ export async function makePairs(db, now = Date.now()) {
     'SELECT DISTINCT from_id AS a, to_id AS b FROM messages', 'SELECT a_id AS a, b_id AS b FROM weekly_pairs']) {
     for (const r of db.all(sql)) no.add(key(r.a, r.b));
   }
+  // Сначала пары, где у обоих на главном фото лицо; анкеты без лица участвуют, но идут следом (решение владельца 23.12.2026).
+  const order = (x, y) => x.nf - y.nf || y.w - x.w;
   const edges = [];
   for (let i = 0; i < people.length; i++) {
     const a = people[i], mine = [];
@@ -57,14 +60,14 @@ export async function makePairs(db, now = Date.now()) {
       const b = people[j];
       if (!wants(a, b) || !wants(b, a) || Math.abs(a.age - b.age) > MAX_AGE_GAP || no.has(key(a.id, b.id))) continue;
       const pct = compatPct(a.birth, b.birth);
-      if (pct != null) mine.push({ a: a.id, b: b.id, pct, w: pct + (a.city && a.city === b.city ? CITY_BONUS : 0) });
+      if (pct != null) mine.push({ a: a.id, b: b.id, pct, nf: (a.face === 0) + (b.face === 0), w: pct + (a.city && a.city === b.city ? CITY_BONUS : 0) });
     }
-    mine.sort((x, y) => y.w - x.w);
+    mine.sort(order);
     edges.push(...mine.slice(0, KEEP));
     // Не держим сервер: между людьми отдаём очередь другим запросам.
     await new Promise(r => setImmediate(r));
   }
-  edges.sort((x, y) => y.w - x.w);
+  edges.sort(order);
   const used = new Set(), out = [];
   for (const { a, b, pct } of edges) {
     if (used.has(a) || used.has(b)) continue;

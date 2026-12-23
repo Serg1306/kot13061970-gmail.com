@@ -88,3 +88,21 @@ test('выход ссылкой из письма и удаление аккау
   srv.app.db.run('DELETE FROM users WHERE id = ?', id);
   assert.equal(srv.app.db.get('SELECT COUNT(*) AS n FROM weekly_pairs WHERE a_id = ? OR b_id = ?', id, id).n, 0);
 });
+
+test('сначала анкеты с лицом; без лица — тоже участвуют', async () => {
+  const { db } = srv.app;
+  db.run('UPDATE users SET weekly = 0');
+  const at = WED + 10 * WEEK;
+  const a = await member('w-p1@example.ru', { birth: '1988-02-17', g: 'f', seek: 'm' });
+  const cat = await member('w-p2@example.ru', { birth: '1992-03-24', g: 'm', seek: 'f' });      // 93%, но без лица
+  const man = await member('w-p3@example.ru', { birth: '1990-07-05', g: 'm', seek: 'f' });
+  db.run('UPDATE photos SET face = 0 WHERE user_id = ?', cat.id);
+  seen(at);
+  assert.equal(await runWeekly(srv.app, at), 1);
+  const p = db.get('SELECT * FROM weekly_pairs WHERE t = ?', at);
+  assert.deepEqual([p.a_id, p.b_id].sort(), [a.id, man.id].sort());
+  const seenCat = (await a.get('/api/people')).body.people.find(x => x.id === cat.id);
+  assert.equal(seenCat.media[0].noFace, true);
+  seen(at + WEEK);
+  assert.equal(await runWeekly(srv.app, at + WEEK), 1, 'осталась только анкета без лица — её тоже берём');
+});

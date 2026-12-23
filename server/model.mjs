@@ -131,10 +131,10 @@ export function peopleOut(db, users, viewerId, now = Date.now()) {
   if (!users.length) return [];
   const ids = users.map(u => u.id);
   const marks = ids.map(() => '?').join(',');
-  const photos = db.all(`SELECT user_id, file FROM photos WHERE status = 'approved' AND user_id IN (${marks}) ORDER BY pos, id`, ...ids);
+  const photos = db.all(`SELECT user_id, file, face FROM photos WHERE status = 'approved' AND user_id IN (${marks}) ORDER BY pos, id`, ...ids);
   const gifts = db.all(`SELECT from_id, to_id, kind FROM gifts WHERE to_id IN (${marks}) ORDER BY t DESC`, ...ids);
   const media = new Map(), giftMap = new Map();
-  for (const p of photos) (media.get(p.user_id) || media.set(p.user_id, []).get(p.user_id)).push({ type: 'photo', src: uploadSrc(p.file) });
+  for (const p of photos) (media.get(p.user_id) || media.set(p.user_id, []).get(p.user_id)).push({ type: 'photo', src: uploadSrc(p.file), ...(p.face === 0 ? { noFace: true } : {}) });
   for (const g of gifts) {
     const list = giftMap.get(g.to_id) || giftMap.set(g.to_id, []).get(g.to_id);
     list.push(g.from_id && g.from_id === viewerId ? { kind: g.kind, from: g.from_id } : { kind: g.kind });

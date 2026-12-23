@@ -1499,13 +1499,15 @@
     if (box.hidden) return;
     const n = dayNumber(u.birth);
     const fresh = all.filter(p => !likes.has(p.id) && !passes.has(p.id) && !matches.has(p.id) && showcase(p) && p.media?.[0]?.src);
-    const pool = (fresh.some(inAgeWindow) ? fresh.filter(inAgeWindow) : fresh).slice(0, 20);
+    // Сначала анкеты, где на главном фото есть лицо; остальные — следом, если место осталось (решение владельца 23.12.2026).
+    const nf = p => (p.media[0].noFace ? 1 : 0), faceFirst = arr => [...arr].sort((a, b) => nf(a) - nf(b));
+    const pool = faceFirst(fresh.some(inAgeWindow) ? fresh.filter(inAgeWindow) : fresh).slice(0, 20);
     // Подбор на сегодня (17.12.2026, как ежедневный подбор у Teamo): до 8 самых совместимых анкет с фото,
     // каждый день новый порядок из лучших 16; на карточке — процент и одна строка «почему вы совпадаете».
-    const best = [...pool].sort((a, b) => b.res.total - a.res.total).slice(0, 16);
+    const best = [...pool].sort((a, b) => nf(a) - nf(b) || b.res.total - a.res.total).slice(0, 16);
     const seed = hashStr(today() + u.birth);
-    const picks = best.map((p, i) => ({ p, k: hashStr(seed + ':' + p.id) % 1000 - (16 - i) * 20 })).sort((a, b) => a.k - b.k).slice(0, 8).map(x => x.p)
-      .sort((a, b) => b.res.total - a.res.total);
+    const picks = best.map((p, i) => ({ p, k: hashStr(seed + ':' + p.id) % 1000 - (16 - i) * 20 })).sort((a, b) => nf(a.p) - nf(b.p) || a.k - b.k).slice(0, 8).map(x => x.p)
+      .sort((a, b) => nf(a) - nf(b) || b.res.total - a.res.total);
     const why = p => { const top = [...p.res.parts].sort((a, b) => b.v - a.v)[0]; return top.key === 'arc' ? `<span>Аркан пары</span> ${top.v}%` : esc(top.why); };
     box.innerHTML = weeklyHtml(all) + `<div class="day"><span class="k">Ваше число дня</span><p style="margin-top:.4rem"><b class="num">${n}</b>${DAY_TEXT[n]}</p></div>` +
       (picks.length ? `<div class="dsel"><div class="dsel-h"><span class="k">Подбор на сегодня</span><span class="dsel-n">обновляется каждый день</span></div>
