@@ -533,7 +533,7 @@ def city_page(c, base, all_cities):
         <div class="center" aria-live="polite"><div data-pct>—</div><div data-verdict></div></div>
       </div>
       <ul class="parts" data-parts></ul>
-      <p class="hint">Расчёт тот же, что на главной странице сайта, и выполняется прямо в браузере: даты никуда не отправляются.</p>
+      <p class="hint">Расчёт тот же, что на главной странице сайта, и выполняется прямо в браузере: даты никуда не отправляются. Отдельно: <a href="/calc">калькулятор совместимости по дате рождения</a>.</p>
       <noscript><p class="hint">Чтобы посчитать совместимость, включите JavaScript.</p></noscript>
     </div>
   </div>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Калькулятор совместимости по дате рождения — Любовь в цифрах</title>
-<meta name="description" content="Две даты рождения — один процент. Бесплатный калькулятор совместимости пары: число судьбы, знак зодиака, восточный год и аркан. Без регистрации.">
+<title>Совместимость по дате рождения в процентах — калькулятор</title>
+<meta name="description" content="Проверьте совместимость пары по дате рождения: бесплатный тест покажет процент по числу судьбы, знаку зодиака, восточному году и аркану. Без регистрации.">
 <link rel="canonical" href="https://lyubovvcifrah.ru/calc">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Любовь в цифрах">
@@ -55,18 +55,30 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
 
 .res { margin-top: 22px; padding: 20px 18px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); }
 .res[hidden] { display: none; }
-.pct { display: flex; align-items: center; gap: 16px; }
-.rings { position: relative; width: 112px; height: 76px; flex: none; }
-.rings i { position: absolute; top: 0; width: 76px; height: 76px; border-radius: 50%; mix-blend-mode: screen; }
-.rings i:first-child { left: 0; background: var(--rose); }
-.rings i:last-child { right: 0; background: var(--blue); transform: translateX(calc((1 - var(--k, .5)) * 18px)); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
-.num { font-size: 56px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.num small { font-size: 28px; }
-.verdict { margin: 6px 0 0; font-weight: 600; font-size: 15px; line-height: 1.3; }
+/* Постер результата: фото пары, число за головами, стеклянные капли (steklo.js) */
+.poster { position: relative; margin: -20px -18px 0; aspect-ratio: 766 / 1290; overflow: hidden; border-radius: 21px 21px 0 0; background: #d3e9f6; color: #4b0f2e; container-type: inline-size; }
+.poster .ph, .poster .cut, .poster canvas { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+.poster canvas { aspect-ratio: 766 / 1375; }
+.poster canvas[hidden] { display: none; }
+.poster .cut { z-index: 2; }
+.cap { position: absolute; z-index: 3; left: 0; right: 0; top: 5.4%; margin: 0; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.2; }
+.num { position: absolute; z-index: 1; left: 0; right: 0; top: 11.5%; text-align: center; color: #cf2457; font-weight: 800; font-size: 53cqw; line-height: .8; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.num small { font-size: .46em; letter-spacing: 0; vertical-align: .66em; margin-left: .05em; }
+.num.long { font-size: 39cqw; }
+.verdict { position: absolute; z-index: 3; left: 14px; right: 14px; bottom: 14px; margin: 0; min-height: 52px; padding: 12px 16px; display: grid; place-items: center; border-radius: 26px; background: #fff; text-align: center; font-weight: 700; font-size: 17px; line-height: 1.25; transition: opacity .4s; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .facts { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
 .facts li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
 .facts b { color: var(--ink); font-weight: 600; text-align: right; }
 .more { margin: 14px 0 0; font-size: 14px; }
+
+.seo { margin: 34px 0 0; }
+.seo h2 { font-size: 22px; line-height: 1.2; margin: 30px 0 10px; }
+.seo h3 { font-size: 17px; line-height: 1.3; margin: 18px 0 4px; }
+.seo p { margin: 0 0 10px; color: var(--muted); }
+.seo ul { margin: 0 0 12px; padding-left: 20px; color: var(--muted); }
+.seo li { margin-bottom: 8px; }
+.seo b { color: var(--ink); }
 
 .join { margin-top: 18px; padding-top: 18px; border-top: 1.5px solid var(--line); }
 .join h2 { margin: 0 0 4px; font-size: 19px; line-height: 1.25; }
@@ -87,6 +99,7 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
 /* Прямая ссылка на сайт — только внутри Telegram (на сайте есть шапка и подвал). Решение владельца 05.12.2026. */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://lyubovvcifrah.ru/calc#page","url":"https://lyubovvcifrah.ru/calc","name":"Совместимость по дате рождения в процентах — калькулятор","description":"Проверьте совместимость пары по дате рождения: бесплатный тест покажет процент по числу судьбы, знаку зодиака, восточному году и аркану. Без регистрации.","inLanguage":"ru","isPartOf":{"@id":"https://lyubovvcifrah.ru/#website"},"breadcrumb":{"@id":"https://lyubovvcifrah.ru/calc#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://lyubovvcifrah.ru/calc#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://lyubovvcifrah.ru/"},{"@type":"ListItem","position":2,"name":"Совместимость по дате рождения","item":"https://lyubovvcifrah.ru/calc"}]},{"@type":"FAQPage","@id":"https://lyubovvcifrah.ru/calc#faq","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Как проверить совместимость по дате рождения?","acceptedAnswer":{"@type":"Answer","text":"Выберите свою дату и дату партнёра, затем нажмите «Узнать совместимость». Калькулятор сравнит пару по четырём системам и покажет общий процент."}},{"@type":"Question","name":"Какой процент считается хорошим?","acceptedAnswer":{"@type":"Answer","text":"От 85% это редкое совпадение. От 72 до 84% хорошая пара, есть о чём поговорить. От 60 до 71% можно попробовать. Ниже 60% ритмы разные, но всё решает встреча."}},{"@type":"Question","name":"Нужно ли знать время и место рождения?","acceptedAnswer":{"@type":"Answer","text":"Нет, достаточно двух дат рождения."}},{"@type":"Question","name":"Это бесплатно?","acceptedAnswer":{"@type":"Answer","text":"Да, процент совместимости бесплатный и доступен без регистрации. Анкета нужна, чтобы знакомиться и переписываться, она тоже бесплатная."}},{"@type":"Question","name":"Насколько точен результат?","acceptedAnswer":{"@type":"Answer","text":"Это развлекательный расчёт: он опирается на нумерологию, астрологию и восточный календарь, а не на научные данные. Процент может стать поводом для разговора, но отношения решают сами люди."}}]}]}</script>
 </head>
 <body>
 <main class="wrap">
@@ -94,8 +107,8 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
     <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="20" r="12" fill="#ff4f8b"/><circle cx="25" cy="20" r="12" fill="#4f7cff" style="mix-blend-mode:screen"/></svg>
     <b>Любовь в цифрах</b>
   </a>
-  <h1>Две даты рождения — один процент</h1>
-  <p class="lead">Покрутите колёсики: ваша дата и дата партнёра.</p>
+  <h1>Совместимость по дате рождения</h1>
+  <p class="lead">Покрутите колёсики — узнайте процент.</p>
 
   <form id="calc" novalidate>
     <label><span>Ваша дата рождения</span><input type="date" name="a" min="1920-01-01" required></label>
@@ -104,16 +117,20 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
     <p class="free">Бесплатно и без регистрации</p>
   </form>
 
-  <section class="res" id="res" hidden aria-live="polite">
-    <div class="pct">
-      <div class="rings" aria-hidden="true"><i></i><i></i></div>
-      <div><div class="num" id="num">0<small>%</small></div><p class="verdict" id="verdict"></p></div>
+  <section class="res" id="res" hidden aria-label="Результат">
+    <div class="poster" id="poster">
+      <img class="ph" alt="" width="766" height="1375" data-src="/media/calc-para.webp">
+      <canvas aria-hidden="true" hidden></canvas>
+      <img class="cut" alt="" width="766" height="640" data-src="/media/calc-para-top.webp">
+      <p class="cap" aria-hidden="true">Вы совпадаете на</p>
+      <div class="num" id="num" aria-hidden="true">0<small>%</small></div>
+      <p class="verdict" aria-live="polite"><span><span class="sr" id="srPct"></span><span id="verdict"></span></span></p>
     </div>
     <ul class="facts" id="facts"></ul>
     <p class="more"><a id="paraLink" href="/">Подробнее о вашей паре →</a></p>
 
     <div class="join">
-      <h2>Полный разбор и подходящие люди — после бесплатной регистрации</h2>
+      <h2>Подходящие люди — после бесплатной регистрации</h2>
       <p>Покажем, кто из анкет совпадает с вами на 85% и выше. Вход за минуту, без пароля.</p>
       <div class="auth">
         <a class="vk" id="inVk" href="/api/oauth/vk" data-goal="cta_click" data-from="calc-vk"><b>VK</b>Войти через VK ID</a>
@@ -122,6 +139,30 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
       </div>
       <p class="note">Сайт получит только имя, пол, дату рождения и фото профиля. 18+</p>
     </div>
+  </section>
+
+  <section class="seo" id="kak-schitaem">
+    <h2>Как считается совместимость по дате рождения</h2>
+    <p>Процент складывается из четырёх частей. Больше всего весит число судьбы.</p>
+    <ul>
+      <li><b>Число судьбы, 30%.</b> Сложите все цифры даты, пока не останется одна. Числа 11 и 22 не сокращаются. Например, 24.03.1992 даёт 30, а затем 3.</li>
+      <li><b>Знак зодиака и стихия, 25%.</b> Огню проще с воздухом, а земле с водой. Противоположные знаки притягиваются.</li>
+      <li><b>Восточный год, 25%.</b> Двенадцать животных делятся на четыре группы союзников. Животные из одной группы хорошо ладят.</li>
+      <li><b>Аркан пары, 20%.</b> Арканы двух дней рождения складываются в один общий, у него своё толкование.</li>
+    </ul>
+    <p>Пример: даты 24.03.1992 и 17.02.1988 дают 93%. Числа судьбы у пары 3 и 9, знаки Овен и Водолей.</p>
+    <p>Описания пар: <a href="/sovmestimost-chisel/">совместимость чисел судьбы</a> и <a href="/sovmestimost-znakov/">совместимость знаков зодиака</a>.</p>
+    <h2>Вопросы и ответы</h2>
+    <h3>Как проверить совместимость по дате рождения?</h3>
+    <p>Выберите свою дату и дату партнёра, затем нажмите «Узнать совместимость». Калькулятор сравнит пару по четырём системам и покажет общий процент.</p>
+    <h3>Какой процент считается хорошим?</h3>
+    <p>От 85% это редкое совпадение. От 72 до 84% хорошая пара, есть о чём поговорить. От 60 до 71% можно попробовать. Ниже 60% ритмы разные, но всё решает встреча.</p>
+    <h3>Нужно ли знать время и место рождения?</h3>
+    <p>Нет, достаточно двух дат рождения.</p>
+    <h3>Это бесплатно?</h3>
+    <p>Да, процент совместимости бесплатный и доступен без регистрации. Анкета нужна, чтобы знакомиться и переписываться, она тоже бесплатная.</p>
+    <h3>Насколько точен результат?</h3>
+    <p>Это развлекательный расчёт: он опирается на нумерологию, астрологию и восточный календарь, а не на научные данные. Процент может стать поводом для разговора, но отношения решают сами люди.</p>
   </section>
 
   <p class="foot site-only"><a href="/">lyubovvcifrah.ru</a> · <a href="/privacy.html">Конфиденциальность</a> · <a href="/terms.html">Соглашение</a></p>
@@ -184,8 +225,6 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
     if (!valid(a) || !valid(b) || !window.LVC) { alertMsg('Покрутите колёсики: выберите обе даты рождения.'); return; }
     var L = window.LVC, r = L.compat(a, b), pa = L.parse(a), pb = L.parse(b);
     var za = L.zodiac(pa), zb = L.zodiac(pb), ea = L.eastern(pa), eb = L.eastern(pb);
-    $('#num').innerHTML = r.total + '<small>%</small>';
-    $('#verdict').textContent = L.verdictOf(r.total);
     var rows = [
       ['Числа судьбы', L.lifePath(pa) + ' и ' + L.lifePath(pb)],
       ['Знаки', za.glyph + ' ' + za.name + ' и ' + zb.glyph + ' ' + zb.name],
@@ -196,17 +235,37 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
     rows.forEach(function (x) { var li = document.createElement('li'), s = document.createElement('span'), v = document.createElement('b'); s.textContent = x[0]; v.textContent = x[1]; li.append(s, v); $('#facts').append(li); });
     $('#paraLink').href = '/para/' + slug(a, b);
     $('#paraLink').textContent = 'Подробнее о паре ' + fmt(a) + ' + ' + fmt(b) + ' →';
-    $('.rings').style.setProperty('--k', String(r.total / 100));
     var res = $('#res'); res.hidden = false;
+    showPoster(r.total, L.verdictOf(r.total));
     if (ageOf(a) >= 18) store.set('guestBirth', a);
     setTimeout(function () { res.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }, 60);
     if (!sent) { sent = true; goal('calc_done', { from: 'calc' }); }
   });
+  // Фото и стекло грузим, только когда человек начал крутить колёсики или нажал кнопку: сама страница остаётся лёгкой.
+  var glass = null;
+  function loadPoster() {
+    if (loadPoster.p) return loadPoster.p;
+    document.querySelectorAll('#poster img').forEach(function (i) { i.src = i.dataset.src; });
+    return (loadPoster.p = new Promise(function (ok) {
+      var s = document.createElement('script'); s.src = '/steklo.js?v=81'; s.onload = s.onerror = ok; document.body.append(s);
+    }));
+  }
+  f.addEventListener('input', loadPoster, { once: true });
+  function showPoster(pct, text) {
+    var num = $('#num'), v = $('#verdict'), box = v.closest('.verdict'), run = showPoster.n = (showPoster.n || 0) + 1;
+    num.classList.toggle('long', pct > 99); num.firstChild.data = '0'; v.textContent = ''; $('#srPct').textContent = ''; box.style.opacity = 0;
+    var done = function () { if (run !== showPoster.n) return; num.firstChild.data = pct; $('#srPct').textContent = 'Совместимость ' + pct + '%. '; v.textContent = text; box.style.opacity = 1; };
+    loadPoster().then(function () {
+      if (run !== showPoster.n) return;
+      if (!glass && window.LVCGlass) glass = window.LVCGlass.create($('#poster'));
+      if (glass) glass.play(pct, done); else done();
+    });
+  }
   function alertMsg(t) { alert(t); }
 })();
 </script>
-<script src="/compat.js?v=58" defer></script>
-<script src="/wheel-date.js?v=58" defer></script>
+<script src="/compat.js?v=81" defer></script>
+<script src="/wheel-date.js?v=81" defer></script>
 <script src="/cookie-metrika.js" defer></script>
 </body>
 </html>

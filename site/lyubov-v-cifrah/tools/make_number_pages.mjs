@@ -144,7 +144,7 @@ dt{font-weight:700;margin-top:.9rem}dd{margin:.2rem 0 0}
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slug = (x, y) => `muzhchina-${x}-zhenshchina-${y}.html`;
 // Без utm-меток: свои ссылки не должны сбивать источники в Метрике; клик размечается целью (cookie-metrika.js).
-const cta = c => `href="/sovmestimost.html" data-goal="seo_cta" data-from="chisla-${c}"`;
+const cta = c => `href="/calc" data-goal="seo_cta" data-from="chisla-${c}"`;
 const FOOT = `<footer><p>Описание носит развлекательный характер. Сервис знакомств для лиц старше 18 лет.</p>
 <p>ООО «ЦИФРА И РЕШЕНИЕ», ИНН 6684050640 · <a href="/oferta.html">Оферта</a> · <a href="/privacy.html">Политика конфиденциальности</a> · <a href="/recommendations.html">Правила подбора</a></p></footer>`;
 
@@ -269,7 +269,7 @@ ${rows}
 <h2>Вопросы и ответы</h2>
 <dl><dt>${FAQ_HOW[0]}</dt><dd>${FAQ_HOW[1]}</dd><dt>${FAQ_MASTER[0]}</dt><dd>${FAQ_MASTER[1]}</dd></dl>
 ${nums.map(x => `<h2>Мужчина с числом судьбы ${x}</h2>\n<ul class="grid">\n${nums.map(y => `<li><a href="${DIR}${slug(x, y)}">♂ ${x} + ♀ ${y} <b>${score(x, y)}%</b></a></li>`).join('\n')}\n</ul>`).join('\n')}
-<p><a href="/sovmestimost-znakov/">Совместимость знаков зодиака</a> · <a href="/sovmestimost.html">Калькулятор совместимости по дате рождения</a></p>`;
+<p><a href="/sovmestimost-znakov/">Совместимость знаков зодиака</a> · <a href="/calc">Калькулятор совместимости по дате рождения</a></p>`;
   return page({ url, title, desc, crumbs: '<a href="/">Главная</a>', body, ld });
 }
 
