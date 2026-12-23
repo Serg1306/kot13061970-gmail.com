@@ -1472,6 +1472,27 @@
     return n;
   }
   const hashStr = str => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  // «Пара недели» (23.12.2026, server/weekly.mjs): раз в неделю один человек из участников. Только живой режим.
+  function weeklyHtml(all) {
+    if (!LIVE.on || !LIVE.authed || !LIVE.me) return '';
+    const head = '<span class="k">Пара недели</span>', w = LIVE.weeklyPair;
+    if (w && !blocked.has(w.id)) {
+      const p = all.find(x => x.id === w.id) || person(w.id), pic = p.media?.[0];
+      if (p && p.name !== '…') return `<div class="alert-box wk"><button class="wk-ph" type="button" data-open="${p.id}" aria-label="Открыть анкету">${pic ? `<img src="${pic.poster || pic.src}" alt="">` : ''}</button>
+        <div class="wk-t">${head}<p><b data-raw>${esc(p.name)}</b> <b data-raw>${w.pct}%</b></p><p>Мы выбрали вас друг для друга на эту неделю. Напишите первым — это бесплатно.</p></div>
+        <button class="btn rose" type="button" data-open="${p.id}">Открыть анкету</button></div>`;
+    }
+    if (!LIVE.me.weekly) return `<div class="alert-box wk"><div class="wk-t">${head}<p>Каждую среду в 17:00 по Москве мы выбираем вам одного человека, самого совместимого среди участников. Это бесплатно.</p></div>
+      <button class="btn rose" type="button" data-weekly-on>Участвовать</button></div>`;
+    return `<div class="alert-box wk"><div class="wk-t">${head}<p>Вы участвуете. Подбор — в среду в 17:00 по Москве. Если подходящего человека не найдётся, попробуем через неделю.</p>
+      ${myPhotos.length ? '' : '<p><b>Добавьте фото: без него подбор вас пропустит.</b></p>'}</div>
+      <button class="btn rose" type="button" data-invite>Позвать друга</button></div>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-weekly-on]'); if (!b) return;
+    goal('weekly_on'); b.disabled = true;
+    LIVE.settings({ weekly: true }).then(() => { if (LIVE.me?.weekly) toast('Вы участвуете. Ждите пару в среду.'); render(); });
+  });
   function renderDaily(all) {
     const box = $('#daily'), u = store.get('user');
     box.hidden = tab !== 'feed';
@@ -1486,7 +1507,7 @@
     const picks = best.map((p, i) => ({ p, k: hashStr(seed + ':' + p.id) % 1000 - (16 - i) * 20 })).sort((a, b) => a.k - b.k).slice(0, 8).map(x => x.p)
       .sort((a, b) => b.res.total - a.res.total);
     const why = p => { const top = [...p.res.parts].sort((a, b) => b.v - a.v)[0]; return top.key === 'arc' ? `<span>Аркан пары</span> ${top.v}%` : esc(top.why); };
-    box.innerHTML = `<div class="day"><span class="k">Ваше число дня</span><p style="margin-top:.4rem"><b class="num">${n}</b>${DAY_TEXT[n]}</p></div>` +
+    box.innerHTML = weeklyHtml(all) + `<div class="day"><span class="k">Ваше число дня</span><p style="margin-top:.4rem"><b class="num">${n}</b>${DAY_TEXT[n]}</p></div>` +
       (picks.length ? `<div class="dsel"><div class="dsel-h"><span class="k">Подбор на сегодня</span><span class="dsel-n">обновляется каждый день</span></div>
         <div class="dsel-row">${picks.map(p => `<button class="dsel-card" type="button" data-open="${p.id}" aria-label="${esc(p.name)}${ageTxt(p)}, совместимость ${p.res.total}%">
           <span class="dsel-ph"><img src="${p.media[0].poster || p.media[0].src}" alt="" loading="lazy"><span class="dsel-pct">${p.res.total}%</span></span>
@@ -2428,7 +2449,7 @@
         <label class="opt"><input type="radio" name="th" value="dark" ${theme === 'dark' ? 'checked' : ''}> Тёмная</label></div></section>
       <section><h3>Уведомления</h3><label class="opt"><input type="checkbox" data-sw="notify" ${store.get('notify', true) ? 'checked' : ''}> Всплывающие уведомления о сообщениях и друзьях</label>
         ${'Notification' in window ? `<label class="opt"><input type="checkbox" data-sw="sysNotify" ${store.get('sysNotify') && Notification.permission === 'granted' ? 'checked' : ''}> ${LIVE.on && LIVE.config.vapidPublicKey ? 'Уведомления на телефон и компьютер, даже когда сайт закрыт' : 'Уведомления браузера, когда вкладка свёрнута'}</label>` : ''}
-        ${LIVE.on ? `<label class="opt"><input type="checkbox" data-sw="notifyEmail" ${LIVE.me?.notifyEmail ? 'checked' : ''}> Письма на почту о взаимных симпатиях и новых сообщениях</label><label class="opt"><input type="checkbox" data-sw="matchAlert" ${LIVE.me?.matchAlert ? 'checked' : ''}> Письмо, когда появится анкета с совместимостью от 85% (не чаще раза в день)</label>` : ''}</section>
+        ${LIVE.on ? `<label class="opt"><input type="checkbox" data-sw="notifyEmail" ${LIVE.me?.notifyEmail ? 'checked' : ''}> Письма на почту о взаимных симпатиях и новых сообщениях</label><label class="opt"><input type="checkbox" data-sw="matchAlert" ${LIVE.me?.matchAlert ? 'checked' : ''}> Письмо, когда появится анкета с совместимостью от 85% (не чаще раза в день)</label><label class="opt"><input type="checkbox" data-sw="weekly" ${LIVE.me?.weekly ? 'checked' : ''}> Участвовать в «Паре недели» (подбор по средам)</label>` : ''}</section>
       <section><h3>Заблокированные</h3>${blocked.size ? `<div class="blocked-list">${[...blocked].filter(person).map(id => `<div><span>${person(id).name}, ${person(id).city}</span><button class="btn" type="button" data-unblock="${id}">Разблокировать</button></div>`).join('')}</div>` : '<p class="note">Вы никого не блокировали.</p>'}</section>
       <section><h3>Приложение</h3>${appInstallHtml()}</section>
       <section><h3>Мои данные</h3><p class="note">Можно скачать всё, что сайт хранит о вас: анкету, согласия, симпатии, переписку и покупки.</p><div class="row"><button class="btn" type="button" data-set="export">Скачать мои данные</button>${store.get('cookieOk') ? '<button class="btn" type="button" data-set="cookies">Настройки cookie</button>' : ''}</div></section>
@@ -2459,6 +2480,7 @@
     if (t.dataset.sw === 'notify') return store.set('notify', t.checked);
     if (t.dataset.sw === 'sysNotify') return setSysNotify(t);
     if (t.dataset.sw === 'notifyEmail') return LIVE.settings({ notifyEmail: t.checked });
+    if (t.dataset.sw === 'weekly') { if (t.checked) goal('weekly_on'); return LIVE.settings({ weekly: t.checked }); }
     if (t.dataset.sw === 'matchAlert') { if (t.checked) goal('alert_on'); return LIVE.settings({ matchAlert: t.checked }); }
     if (t.dataset.sw) { const w = wallet(); w[t.dataset.sw] = t.checked; saveWallet(w); if (LIVE.on) LIVE.settings({ [t.dataset.sw]: t.checked });
       toast(t.dataset.sw === 'invisible' ? (t.checked ? 'Невидимка включена.' : 'Невидимка выключена.') : (t.checked ? 'Возраст скрыт в анкете.' : 'Возраст снова виден.')); }
@@ -2740,6 +2762,8 @@
   const EN_EXACT = {"или": "or", "Поделиться": "Share", "Сохранить": "Save", "по": "under the", "и даю": "and give my", "Войти": "Sign in", "Другое": "Other", "Приложение": "App", "Пью": "Drink", "Вы": "You", "Партнёр": "Partner", "скрыта": "hidden"};
   const CYR = /[А-Яа-яЁё]/;
   // Тексты блока «Кто на сайте подходит вам» (03.12.2026) — отдельной строкой, чтобы не переписывать длинный словарь.
+  // «Пара недели» (23.12.2026)
+  Object.assign(EN, {"Пара недели": "Match of the week", "Мы выбрали вас друг для друга на эту неделю. Напишите первым — это бесплатно.": "We picked you for each other this week. Write first — it's free.", "Открыть анкету": "Open profile", "Каждую среду в 17:00 по Москве мы выбираем вам одного человека, самого совместимого среди участников. Это бесплатно.": "Every Wednesday at 17:00 Moscow time we pick one person for you, the most compatible among those taking part. It's free.", "Участвовать": "Take part", "Вы участвуете. Подбор — в среду в 17:00 по Москве. Если подходящего человека не найдётся, попробуем через неделю.": "You're in. The match comes on Wednesday at 17:00 Moscow time. If nobody suitable turns up, we'll try again next week.", "Добавьте фото: без него подбор вас пропустит.": "Add a photo: without it you'll be skipped.", "Позвать друга": "Invite a friend", "Вы участвуете. Ждите пару в среду.": "You're in. Expect your match on Wednesday.", "Участвовать в «Паре недели» (подбор по средам)": "Take part in “Match of the week” (every Wednesday)"});
   Object.assign(EN, { "Кто на сайте подходит вам": "Who on the site matches you", "Смотреть всех — бесплатно": "See them all — free",
     "Закончить анкету": "Finish your profile", "Остался один шаг": "One step left", "Прокрутите и выберите дату": "Scroll to choose your date" });
   const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -3625,7 +3649,7 @@
       await LIVE.start(me, true);
     },
     async start(me, fresh) {
-      LIVE.authed = true; LIVE.ref = me.ref; LIVE.setMe(me.user); LIVE.setWallet(me.wallet);
+      LIVE.authed = true; LIVE.ref = me.ref; LIVE.weeklyPair = me.weeklyPair || null; LIVE.setMe(me.user); LIVE.setWallet(me.wallet);
       myPhotos = me.photos || [];
       await LIVE.loadPeople();
       const st = await api('GET', '/api/state').catch(() => null); if (st) LIVE.hydrate(st);

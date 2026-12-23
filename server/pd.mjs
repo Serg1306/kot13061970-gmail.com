@@ -108,7 +108,7 @@ export function exportUser(app, u) {
     profile: {
       id: u.id, email: u.email, receiptEmail: u.receipt_email || null, name: u.name, birth: u.birth, g: u.g, seek: u.seek, city: u.city, about: u.about, lang: u.lang,
       createdAt: u.created_at, lastSeen: u.last_seen, verifyStatus: u.verify_status, hideAge: Boolean(u.hide_age),
-      invisible: Boolean(u.invisible), notifyEmail: Boolean(u.notify_email), notifyPush: Boolean(u.notify_push), banned: Boolean(u.banned),
+      invisible: Boolean(u.invisible), notifyEmail: Boolean(u.notify_email), notifyPush: Boolean(u.notify_push), weekly: Boolean(u.weekly), banned: Boolean(u.banned),
       ...detailsOut(u),
     },
     linkedAccounts: db.all('SELECT provider, sub AS id, created_at AS linkedAt FROM oauth_ids WHERE user_id = ? ORDER BY created_at', u.id),
@@ -116,6 +116,7 @@ export function exportUser(app, u) {
     wallet: { coins: u.coins, vipUntil: u.vip_until, boostUntil: u.boost_until },
     photos: db.all('SELECT * FROM photos WHERE user_id = ? ORDER BY pos, id', u.id).map(p => ({ src: abs(uploadSrc(p.file)), status: p.status, createdAt: p.created_at })),
     verification: { status: u.verify_status, gesture: u.verify_gesture, submittedAt: u.verify_at, selfieStored: Boolean(u.verify_file) },
+    weeklyPairs: db.all('SELECT week, pct FROM weekly_pairs WHERE a_id = ? OR b_id = ? ORDER BY t', u.id, u.id),
     likes: {
       given: db.all('SELECT to_id AS id, t FROM likes WHERE from_id = ? ORDER BY t', u.id),
       receivedCount: db.get('SELECT COUNT(*) AS n FROM likes WHERE to_id = ?', u.id).n,

@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import { fail, text } from '../http.mjs';
 import { alertKey } from '../matchAlert.mjs';
+import { weeklyKey } from '../weekly.mjs';
 import { LANGS, langOf } from '../langs.mjs';
 import { decodeImage, removeFile, saveFile } from '../media.mjs';
 import { WRITE_POLICIES, isVip, myPhotos, userOut } from '../model.mjs';
@@ -55,6 +56,15 @@ export default function profileRoutes(route) {
     return text('Готово: письма о новых подходящих анкетах больше не придут. Включить их снова можно в настройках на сайте lyubovvcifrah.ru.');
   }, { auth: 'none' });
 
+  // Выход из «Пары недели» ссылкой из письма.
+  route('GET', '/api/weekly/off', ({ app, url }) => {
+    const id = String(url.searchParams.get('u') || ''), k = String(url.searchParams.get('k') || '');
+    const want = Buffer.from(weeklyKey(app.secret, id)), got = Buffer.from(k);
+    if (!id || got.length !== want.length || !crypto.timingSafeEqual(got, want)) return text('Ссылка недействительна.', 400);
+    app.db.run('UPDATE users SET weekly = 0 WHERE id = ?', id);
+    return text('Готово: вы больше не участвуете в «Паре недели». Вернуться можно в поиске или в настройках на сайте lyubovvcifrah.ru.');
+  }, { auth: 'none' });
+
   route('PUT', '/api/profile', ({ app, user, body, ip }) => {
     const { db } = app;
     const p = validateProfile(body);
@@ -94,7 +104,7 @@ export default function profileRoutes(route) {
   route('PUT', '/api/settings', ({ app, user, body }) => {
     const { db } = app;
     const sets = [], vals = [];
-    for (const [key, col] of [['hideAge', 'hide_age'], ['invisible', 'invisible'], ['notifyEmail', 'notify_email'], ['notifyPush', 'notify_push']]) {
+    for (const [key, col] of [['hideAge', 'hide_age'], ['invisible', 'invisible'], ['notifyEmail', 'notify_email'], ['notifyPush', 'notify_push'], ['weekly', 'weekly']]) {
       if (body[key] === undefined) continue;
       if (typeof body[key] !== 'boolean') invalid(key);
       if (body[key] && (key === 'hideAge' || key === 'invisible') && !isVip(user)) fail(403, 'vip_required');

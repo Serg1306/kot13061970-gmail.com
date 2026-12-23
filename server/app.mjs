@@ -1,6 +1,7 @@
 // Сборка приложения: база, почта, push, маршруты API, статика сайта и загрузок.
 import { pairPage, pairSlug, parsePairSlug } from './para.mjs';
 import { runMatchAlerts } from './matchAlert.mjs';
+import { runWeekly } from './weekly.mjs';
 import { giftPage } from './gifts.mjs';
 import { findReportOrder, reportPage, ensureReportKey, reportPath } from './reportPage.mjs';
 import crypto from 'node:crypto';
@@ -285,6 +286,10 @@ export function createApp(env = process.env, { log = console } = {}) {
   const matchAlerts = () => runMatchAlerts(app).catch(e => logger.warn(`письма о совпадениях: ${e.message}`));
   const alertTimer = setInterval(matchAlerts, 60 * 60e3);
   alertTimer.unref();
+  // «Пара недели»: проверяем раз в 5 минут, подбор — один раз в среду с 17:00 по Москве.
+  const weekly = () => runWeekly(app).catch(e => logger.warn(`пара недели: ${e.message}`));
+  const weeklyTimer = setInterval(weekly, 5 * 60e3);
+  weeklyTimer.unref();
   // Проверка лиц на уже загруженных фото (после обновления — один раз, дальше только новые без отметки).
   const faces = scanFaces(app);
   // Бот «ПАРА» в сообщениях сообщества ВК (включается командой lyubov-vkbot).
@@ -304,6 +309,7 @@ export function createApp(env = process.env, { log = console } = {}) {
       clearInterval(timer);
       clearInterval(payTimer);
       clearInterval(alertTimer);
+      clearInterval(weeklyTimer);
       faces.stop();
       vkBot?.stop();
       server.closeAllConnections?.();

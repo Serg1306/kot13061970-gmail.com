@@ -8,6 +8,7 @@ import { SUPPORT, addEvent, myPhotos, newUserId, sha256, userOut, walletOf } fro
 import { deleteUser, exportUser, isEmailBanned } from '../pd.mjs';
 import { normPhone } from '../sms.mjs';
 import { referralStats, referrerOf } from '../referral.mjs';
+import { weeklyPair } from '../weekly.mjs';
 
 const CODE_TTL = 10 * 60 * 1000;
 const CODE_GAP = 60 * 1000;
@@ -214,5 +215,7 @@ export default function authRoutes(route) {
     banned: Boolean(user.banned),
     // Приглашения: сколько пришло по ссылке и за скольких начислен бонус.
     ref: referralStats(app.db, user.id),
+    // «Пара недели»: { id, pct } или null.
+    weeklyPair: weeklyPair(app.db, user.id),
   }), { auth: 'user', banned: true });
 }
