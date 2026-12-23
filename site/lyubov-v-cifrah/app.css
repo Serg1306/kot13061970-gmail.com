@@ -157,6 +157,12 @@ form.card { background: var(--card); border: 1px solid var(--line); border-radiu
 .preview div span { display: block; color: var(--muted); font-size: .8rem; }
 .preview div b { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; }
 .err { color: var(--rose); font-size: .9rem; min-height: 1.2em; }
+/* Сообщения в окне регистрации: цвет текста окна, иначе розовое на бордовом не прочитать */
+#regForm .err { color: inherit; font-size: 1rem; font-weight: 600; }
+/* На телефоне рядом с «Закончить анкету» название не помещается: оставляем только логотип-шар */
+@media (max-width: 480px) { header.top:has(#navJoin.finish) .logo-txt { display: none !important; } }
+.birth-hint { margin-top: .4rem; font-size: .9rem; color: var(--muted); }
+.wd:not(.wd-empty) ~ .birth-hint { display: none; }
 .check { display: flex; gap: .55rem; align-items: flex-start; font-size: .9rem; color: var(--muted); }
 .check input { margin-top: .3rem; accent-color: var(--rose); }
 

@@ -1079,23 +1079,27 @@
   function setNav() {
     const u = store.get('user'), inApp = document.body.classList.contains('in-app');
     if (!u && editing) setEditing(false);
-    $('#navJoin').textContent = u ? 'Выйти' : 'Войти';
+    $('#navJoin').textContent = u ? 'Выйти' : browsing() ? 'Закончить анкету' : 'Войти';
+    $('#navJoin').classList.toggle('finish', browsing());
     $('#navJoin').href = u ? '#' : '#join';
     // Анализ сайта, п. 5: у вошедшего «Выйти» в шапке не показываем — выход в «Настройки → Аккаунт».
     $('#navJoin').hidden = Boolean(u);
     $('#navView').hidden = !u;
     $('#navView').textContent = inApp ? 'Главная' : 'Моя анкета';
     // кто уже зарегистрирован, тому кнопки главной открывают кабинет, а не регистрацию
-    document.querySelectorAll('[data-cta]').forEach(a => { a.textContent = u ? 'Мои совпадения' : 'Создать анкету'; });
+    document.querySelectorAll('[data-cta]').forEach(a => { a.textContent = u ? 'Мои совпадения' : browsing() ? 'Закончить анкету' : 'Создать анкету'; });
     $('#regForm button[type=submit]').textContent = u ? 'Сохранить анкету' : 'Показать мои совпадения';
     // зарегистрированным не предлагаем регистрацию снова: вместо формы — переход в анкету, форма только для правки
     $('#joined').hidden = !u || editing;
     $('.reg').hidden = Boolean(u) && !editing;
-    $('#regTitle').textContent = u ? 'Изменить анкету' : 'Регистрация за минуту';
+    $('#regTitle').textContent = u ? 'Изменить анкету' : newTitle();
     if (u) $('#joinedTitle').textContent = `Вы вошли как ${u.name}`;
     $('#priceJoin').hidden = Boolean(u);
     showStep(wizardOn() ? wStep : 1);
   }
+  // Вошёл (VK ID, Яндекс ID или почта), но анкету ещё не заполнил: таким весь сайт напоминает закончить анкету.
+  function browsing() { return LIVE.on && LIVE.authed && !store.get('user'); }
+  function newTitle() { return browsing() ? 'Остался один шаг' : 'Регистрация за минуту'; }
   let editing = false;
   // правка анкеты: та же форма, но без шагов и галочек согласий (они даны при регистрации), с кнопкой «Отмена»
   function setEditing(on) { editing = on; $('#regForm').classList.toggle('edit-mode', on); $('#editCancel').hidden = !on; }
@@ -1250,6 +1254,8 @@
     $('#fBirth').dispatchEvent(new Event('input'));
   }
   $('#navJoin').addEventListener('click', async e => {
+    // вошёл, но без анкеты: кнопка «Закончить анкету» открывает анкету, а не вход по почте
+    if (browsing()) { if (loginMode) setLoginMode(false); return; }
     if (!store.get('user')) { if (LIVE.on && !loginMode) setLoginMode(true); return; }
     e.preventDefault();
     if (LIVE.on) { if (await ask('Выйти из аккаунта? Анкета, фото и переписка сохранятся, войти можно по почте.', 'Выйти')) LIVE.logout(); return; }
@@ -2539,7 +2545,6 @@
     'Asia/Tashkent': 'Ташкент', 'Europe/Kyiv': 'Киев', 'Europe/Kiev': 'Киев', 'Europe/Minsk': 'Минск' };
   const tzCity = () => { try { return TZ_CITY[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch { return ''; } };
   let liveCity = '';
-  const browsing = () => LIVE.on && LIVE.authed && !store.get('user');
   // Дата рождения гостя (из блока «Уже на сайте» или калькулятора) — чтобы проценты были честно про него.
   const guestBirth = () => { const b = store.get('guestBirth', ''); return valid(b) && ageOf(b) >= 18 ? b : ''; };
   function renderLive() {
@@ -2581,6 +2586,7 @@
   $('#liveGrid').addEventListener('click', e => {
     const b = e.target.closest('.mx-live-card'); if (!b) return;
     if (store.get('user')) openPerson(b.dataset.id);
+    else if (browsing()) openJoin();
     else openGuest(b.dataset.id);
   });
   // Гость открывает анкету: процент — только с его собственной датой рождения.
@@ -2601,10 +2607,12 @@
     if (valid(b) && ageOf(b) < 18) { toast('Сайт только для тех, кому есть 18 лет.'); return; }
     if (valid(b)) { store.set('guestBirth', b); renderLive(); }
   });
-  // Вошёл через VK ID или Яндекс ID, а анкеты ещё нет: сначала показываем людей, анкету просим заполнить потом.
+  // Вошёл через VK ID или Яндекс ID, а анкеты ещё нет. Сразу после входа (сервер возвращает на /#join) открываем анкету:
+  // раньше здесь показывали людей, и многие уходили, думая, что уже зарегистрировались (23.12.2026).
+  // Если человек вернулся на сайт позже, окно само не открываем: людей видно, а закончить анкету напоминают шапка и плашка.
   function startBrowse() {
     renderLive();
-    if ($('#live').hidden) return openJoin();
+    if ($('#live').hidden || location.hash === '#join') return openJoin();
     closeJoin();
     if (!$('#fCity').value) $('#fCity').value = cityName(store.get('liveCity') || tzCity());
     requestAnimationFrame(() => $('#live').scrollIntoView({ block: 'start' }));
@@ -2732,7 +2740,8 @@
   const EN_EXACT = {"или": "or", "Поделиться": "Share", "Сохранить": "Save", "по": "under the", "и даю": "and give my", "Войти": "Sign in", "Другое": "Other", "Приложение": "App", "Пью": "Drink", "Вы": "You", "Партнёр": "Partner", "скрыта": "hidden"};
   const CYR = /[А-Яа-яЁё]/;
   // Тексты блока «Кто на сайте подходит вам» (03.12.2026) — отдельной строкой, чтобы не переписывать длинный словарь.
-  Object.assign(EN, { "Кто на сайте подходит вам": "Who on the site matches you", "Смотреть всех — бесплатно": "See them all — free" });
+  Object.assign(EN, { "Кто на сайте подходит вам": "Who on the site matches you", "Смотреть всех — бесплатно": "See them all — free",
+    "Закончить анкету": "Finish your profile", "Остался один шаг": "One step left", "Прокрутите и выберите дату": "Scroll to choose your date" });
   const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Граница слова нужна только там, где ключ начинается или заканчивается буквой: «Одна стихия (» должно совпасть перед «вода».
   const L = 'А-Яа-яЁё';
@@ -3546,7 +3555,7 @@
         if (location.hash === '#admin-login') { location.href = '/admin.html'; return; }
         const me = await LIVE.call('GET', '/api/me'); if (!me) return;
         if (me.user) return LIVE.start(me);
-        setLoginMode(false);
+        setLoginMode(false); setNav();
         $('#err').textContent = LIVE.by === 'phone' ? 'Номер подтверждён. Теперь заполните анкету, это займёт минуту.' : 'Почта подтверждена. Осталось заполнить анкету.';
       } finally {
         btn.disabled = false;
@@ -3558,7 +3567,7 @@
       $('#regForm').classList.toggle('need-auth', on);
       $('#authStep').hidden = !on; $('#loginSwitch').hidden = true;
       if (on) LIVE.authUi();
-      else if (!store.get('user')) { $('#regTitle').textContent = 'Регистрация за минуту'; showStep(wStep); }
+      else if (!store.get('user')) { $('#regTitle').textContent = newTitle(); showStep(wStep); }
     },
     authUi() {
       const byPhone = LIVE.by === 'phone', sent = !$('#codeField').hidden;
@@ -3605,7 +3614,7 @@
       if (!LIVE.authed && !await LIVE.auth()) return;
       const me = await LIVE.call('GET', '/api/me'); if (!me) return;
       if (me.user) return LIVE.start(me);
-      setLoginMode(false); $('#err').textContent = 'Почта подтверждена. Осталось заполнить анкету.';
+      setLoginMode(false); setNav(); $('#err').textContent = 'Почта подтверждена. Осталось заполнить анкету.';
     },
     async register(user) {
       if (!LIVE.authed && !await LIVE.auth()) return;
@@ -3781,7 +3790,7 @@
     $('#loginQ').textContent = on ? 'Ещё нет анкеты?' : 'Уже есть анкета?';
     $('#loginLink').textContent = on ? 'Зарегистрироваться' : 'Войти по почте';
     $('#regForm button[type=submit]').textContent = on ? 'Войти' : store.get('user') ? 'Сохранить анкету' : 'Показать мои совпадения';
-    $('#regTitle').textContent = on ? 'Вход по почте' : store.get('user') ? 'Изменить анкету' : 'Регистрация за минуту';
+    $('#regTitle').textContent = on ? 'Вход по почте' : store.get('user') ? 'Изменить анкету' : newTitle();
     $('#err').textContent = '';
     showStep(1);
   }
