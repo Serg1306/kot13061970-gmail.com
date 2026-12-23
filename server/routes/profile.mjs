@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { fail, text } from '../http.mjs';
 import { alertKey } from '../matchAlert.mjs';
 import { weeklyKey } from '../weekly.mjs';
+import { mailKey } from '../photoLetter.mjs';
 import { LANGS, langOf } from '../langs.mjs';
 import { decodeImage, removeFile, saveFile } from '../media.mjs';
 import { WRITE_POLICIES, isVip, myPhotos, userOut } from '../model.mjs';
@@ -54,6 +55,15 @@ export default function profileRoutes(route) {
     if (!id || k.length !== want.length || !crypto.timingSafeEqual(Buffer.from(k), Buffer.from(want))) return text('Ссылка недействительна.', 400);
     app.db.run('UPDATE users SET match_alert = 0 WHERE id = ?', id);
     return text('Готово: письма о новых подходящих анкетах больше не придут. Включить их снова можно в настройках на сайте lyubovvcifrah.ru.');
+  }, { auth: 'none' });
+
+  // Отказ от писем сайта ссылкой из письма (коды входа приходят всё равно).
+  route('GET', '/api/mail/off', ({ app, url }) => {
+    const id = String(url.searchParams.get('u') || ''), k = String(url.searchParams.get('k') || '');
+    const want = Buffer.from(mailKey(app.secret, id)), got = Buffer.from(k);
+    if (!id || got.length !== want.length || !crypto.timingSafeEqual(got, want)) return text('Ссылка недействительна.', 400);
+    app.db.run('UPDATE users SET notify_email = 0 WHERE id = ?', id);
+    return text('Готово: письма от сайта больше не придут, кроме кодов входа. Включить их снова можно в настройках на сайте lyubovvcifrah.ru.');
   }, { auth: 'none' });
 
   // Выход из «Пары недели» ссылкой из письма.
