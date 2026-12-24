@@ -1,0 +1,105 @@
+/* Общий вид отдельных страниц в стиле «вечерний журнал» (24.12.2026): /calc, советы, города, совместимость, документы,
+   установка приложения, 404, страница пары, подарок, готовый разбор. Подключается последним — после стилей самой страницы.
+   Только для экрана: печать разборов и сертификатов остаётся на своих стилях. /vk/ не трогаем: мини-приложение на модерации. */
+@font-face { font-family: 'Oswald'; src: url(/fonts/Oswald-var.woff2) format('woff2'); font-weight: 200 700; font-display: swap; }
+@media screen {
+:root:root:root {
+  --paper: #fbf7f9; --bg: #fbf7f9; --bg-pink: #fbf7f9; --bg-mid: #fbf7f9; --bg-blue: #fbf7f9; --card: #fff; --deep: #f3e8ed;
+  --ink: #24121b; --muted: #5c424e; --line: #dfcbd4; --rose: #c2225a; --btn: #d42a62; --sea: #2456b3; --plum: #6b3fa0; --sun: #a86a00; --blue: #2456b3; --brand: #d42a62;
+  --wheel-bg: #fff; --wheel-ink: #24121b; --wheel-muted: #7b5f6b; --wheel-line: #c9aeba; --wheel-accent: #d42a62;
+  --nv-head: 'Oswald', 'Golos Text', sans-serif; --nv-it: 'Playfair Display', Georgia, serif;
+  color-scheme: light;
+}
+html:root, :root body { background: #fbf7f9; color: #24121b; }
+:root body { font-family: 'Golos Text', 'Segoe UI', system-ui, sans-serif; overflow-x: clip; }
+:root body::before { display: none; }
+:root a { color: #b01f4e; }
+:root :focus-visible { outline: 3px solid #d42a62; outline-offset: 3px; }
+
+/* тёмная шапка во всю ширину и название как на главной */
+:root header, :root .wrap > a.top { background: #170b12; box-shadow: 0 0 0 100vmax #170b12; clip-path: inset(0 -100vmax); border: 0; padding: 16px 0; margin: 0 auto 32px; color: #fff; align-items: center; }
+:root .wrap:has(> header), :root .wrap:has(> a.top) { padding-top: 0; }
+:root .logo, :root .wrap > a.top { color: #fff; font-family: var(--nv-head); font-size: 25px; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-decoration: none; white-space: nowrap; }
+:root .logo { display: inline-flex; align-items: baseline; gap: 7px; }
+:root .logo svg, :root .wrap > a.top svg { display: none; }
+:root .logo b, :root .wrap > a.top b { font: 600 1em/1.2 var(--nv-head); text-transform: uppercase; letter-spacing: .02em; color: #fff; }
+:root .logo i, :root .wrap > a.top i { font: italic 500 .96em/1.2 var(--nv-it); color: #fff; }
+:root .wrap > a.top { gap: 7px; align-items: baseline; display: flex; }
+:root header .age { border: 1px solid rgb(255 255 255 / .65); color: #fff; font-weight: 400; font-size: 14px; padding: 2px 9px; }
+:root header .dates { color: #f4e6ec; }
+:root header .lang, :root header .btn { background: none; color: #fff; border: 1px solid rgb(255 255 255 / .65); }
+:root header .lang:hover, :root header .btn:hover { background: #fff; color: #24121b; }
+:root header .btn.rose { background: #d42a62; border-color: #d42a62; }
+:root header .btn.rose:hover { background: #b01f4e; color: #fff; filter: none; }
+
+/* заголовки и текст */
+:root h1, :root h2 { font-family: var(--nv-head); font-weight: 600; letter-spacing: 0; line-height: 1.18; color: #24121b; }
+:root h1 { font-size: clamp(32px, 6vw, 50px); margin-bottom: 16px; }
+:root h2 { font-size: clamp(24px, 3.4vw, 32px); }
+:root h3 { font-family: 'Golos Text', sans-serif; font-weight: 700; letter-spacing: 0; }
+:root .lead { color: #4f3642; }
+:root .kicker { font: italic 500 28px/1.2 var(--nv-it); }
+:root :is(.pct, .ring [data-pct], .systems .w, .top .big) { font-family: var(--nv-head); font-weight: 600; color: #c2225a; }
+:root .list b { color: #24121b; }
+:root blockquote { background: #f3e8ed; }
+
+/* карточки */
+:root :is(.card, .list a, .box) { background: #fff; color: #24121b; border: 1px solid #ebdce3; box-shadow: none; }
+:root .grid a { background: #fff; border: 1px solid #ebdce3; color: #24121b; }
+@media (hover: hover) and (pointer: fine) { :root :is(.grid a, .list a):hover { border-color: #c2225a; } }
+:root .city-count, :root .unlock { background: #fbeaf0; }
+:root .duo span + span { mix-blend-mode: normal; }
+
+/* кнопки */
+:root :is(a.cta, button.cta, .btn:not(header .btn), .tools button, .tools a) { background: #d42a62; color: #fff; border: 0; border-radius: 30px; box-shadow: none; font-weight: 600; min-height: 50px; padding: 13px 26px; line-height: 1.3; }
+:root :is(a.cta, .tools a) { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+:root :is(a.cta.ghost, a.cta.cta2, a.btn.ghost, .tools .ghost, .btn.sun, .btn.blue, .btns a.btn:not(.rose):not(:first-child)):not(header .btn) { background: #fff; color: #24121b; box-shadow: inset 0 0 0 1.5px #24121b; }
+:root .btn:not(.rose):not(.big):not(header .btn):is(.wrap .share-row *, .card .btn:not(.wide)) { background: #fff; color: #24121b; box-shadow: inset 0 0 0 1.5px #24121b; }
+@media (hover: hover) and (pointer: fine) { :root :is(a.cta:not(.ghost):not(.cta2), button.cta, .btn.rose):hover { background: #b01f4e; color: #fff; filter: none; } }
+
+:root .chips a { color: #24121b; border-color: #c9aeba; background: #fff; }
+:root .chips a[aria-current="page"] { background: #24121b; color: #fff; }
+:root .chips a[aria-current="page"] .city-n { color: #f4e6ec; }
+
+/* поля */
+:root input:is([type=date], [type=text], [type=email]) { background: #fff; color: #24121b; border: 1.5px solid #c9aeba; border-radius: 14px; color-scheme: light; }
+:root :is(.seo-calc, form.again) label { color: #24121b; }
+
+/* таблицы совместимости: чем выше процент, тем насыщеннее цвет */
+:root :is(.s94, .s95) { background: #c2225a; color: #fff !important; }
+:root .s88 { background: #f0a9c2; color: #24121b !important; }
+:root .s75 { background: #f6c8d8; color: #24121b !important; }
+:root .s72 { background: #f8d6e1; color: #24121b !important; }
+:root .s64 { background: #fae3ea; color: #24121b !important; }
+:root :is(.s52, .s35) { background: #ece6e9; color: #4f3642 !important; }
+
+/* калькулятор */
+:root .wrap > form label { color: #24121b; }
+:root .res { background: #fff; border-color: #ebdce3; }
+:root .auth .ya { background: #fff; color: #24121b; box-shadow: inset 0 0 0 1.5px #c9aeba; }
+:root .auth a.vk { background: #0067dd; color: #fff; }
+:root .auth a.ya b { background: #d9300f; }
+:root .auth a.mail { color: #24121b; border-color: #c9aeba; }
+:root .auth .mail b { background: #f3e8ed; }
+
+/* 404 */
+:root .rings span { mix-blend-mode: multiply; }
+:root .rings span:nth-child(1) { background: #ff9dbd; } :root .rings span:nth-child(2) { background: #a9c0ff; }
+:root .rings b { color: #24121b; font-family: var(--nv-head); }
+
+/* подарочный сертификат */
+:root .gift .card { background: #170b12; color: #fff; border: 0; }
+:root .gift .card h1 { color: #fff; }
+:root .gift .card::after { background: #d42a62; right: -110px; top: -130px; }
+:root .gift .card > * { position: relative; z-index: 1; }
+:root .gift header { display: flex; justify-content: space-between; }
+:root .gift header .age { border-radius: 20px; }
+:root .gift .tools button { background: #fff; color: #24121b; box-shadow: inset 0 0 0 1.5px #24121b; }
+:root .gift footer { opacity: 1; }
+
+:root footer { color: #5c424e; }
+@media (max-width: 520px) {
+  :root .logo, :root .wrap > a.top { font-size: 21px; }
+  :root header { margin-bottom: 22px; }
+}
+}

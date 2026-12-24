@@ -198,7 +198,7 @@ const page = ({ title, desc, canonical, body, crumbs, ld }) => `<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#470a1b">
+<meta name="theme-color" content="#170b12">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} — Любовь в цифрах</title>
 <meta name="description" content="${esc(desc)}">
@@ -210,11 +210,12 @@ const page = ({ title, desc, canonical, body, crumbs, ld }) => `<!doctype html>
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>${STYLE}</style>
+<link rel="stylesheet" href="/stranicy.css?v=1">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
 <div class="wrap">
-<header><a class="logo" href="/">Любовь в цифрах</a><span class="age">18+</span></header>
+<header><a class="logo" href="/"><b>Любовь</b> <i>в цифрах</i></a><span class="age">18+</span></header>
 <p class="crumbs">${crumbs}</p>
 ${body}
 <footer><p>Советы носят общий характер, расчёты совместимости — развлекательный. Сервис знакомств для лиц старше 18 лет.</p>
