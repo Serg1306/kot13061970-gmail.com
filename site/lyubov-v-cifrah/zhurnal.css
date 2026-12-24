@@ -318,3 +318,26 @@ body.in-app .t-foot { padding-inline: max(16px, calc((100% - 1120px) / 2)); }
 @media (min-width: 761px) { body.in-app #app { padding-top: 22px; } }
 body.in-app .game .round.no { color: #c2225a; }
 @media (max-width: 760px) { body.in-app.in-app .chat.has-thread .thread-head .btn:not(#_):not(#_):not(#_) { min-height: 42px; min-width: 42px; padding: 0 .6rem; font-size: .85rem; } }
+
+/* «Регистрация» в шапке: видна новому человеку сразу, на телефоне тоже (24.12.2026, просьба владельца) */
+.top nav .nv-reg { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; box-sizing: border-box; margin-left: 10px; padding: 8px 24px; border-radius: 28px; background: #d42a62; color: #fff; font: 600 17px/1.2 'Golos Text', system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.top nav .nv-reg[hidden], body.in-app .top nav .nv-reg { display: none; }
+@media (hover: hover) and (pointer: fine) { .top nav .nv-reg:hover { background: #b01f4e; } }
+.top nav .nv-reg:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .top nav .nv-reg { min-height: 44px; margin-left: 2px; padding: 6px 15px; font-size: 15px; }
+  /* рядом с «Регистрацией» «Войти» — простым словом, чтобы шапка поместилась в одну строку */
+  body.guest:not(.in-app) .top nav #navJoin.g3.g3-sm.btn:not(#_):not(#_):not(#_):not(#_):not(#_) { border: 0; padding: 6px 6px; min-height: 44px; font-size: 15px; }
+  /* вторая кнопка — сразу под калькулятором, до текста */
+  .nv-lead { display: flex; flex-direction: column; margin-top: 18px; }
+  .nv-lead .nv-act { order: -1; margin: 0 0 18px; }
+}
+/* узкий телефон: выбор языка — под шапкой справа, иначе логотип упирается в него */
+@media (max-width: 480px) {
+  body.guest:not(.in-app) .top nav select.lang:not(#_) { position: absolute; top: 60px; right: 16px; z-index: 3; width: 44px; min-height: 44px; margin: 0; }
+  body.guest:not(.in-app) .top .logo:not(#_):not(#_) { font-size: clamp(15px, 4.6vw, 20px); }
+  html:not([lang="ru"]) body.guest:not(.in-app) .top .logo .logo-name { font-size: 14px; white-space: normal; line-height: 1.15; }
+}
+/* планшет и узкое окно: ссылки меню повторяют разделы страницы, новому человеку важнее «Войти» и «Регистрация» в одну строку */
+@media (min-width: 761px) and (max-width: 1180px) { body.guest:not(.in-app) .top nav a.btn.ghost:not(#_):not(#_) { display: none; } }
+@media (max-width: 900px) and (min-width: 481px) { body.guest:not(.in-app) .top nav select.lang:not(#_) { max-width: 130px; } }
