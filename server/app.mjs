@@ -11,7 +11,7 @@ import path from 'node:path';
 import { loadConfig } from './config.mjs';
 import { openDb } from './db.mjs';
 import {
-  HttpError, TEXT, clientIp, createLimiter, isHttps, parseCookies, readBody, safeJoin, securityHeaders, sendJson, sendText, serveFile,
+  HttpError, TEXT, allowVkFrame, isVkApp, clientIp, createLimiter, isHttps, parseCookies, readBody, safeJoin, securityHeaders, sendJson, sendText, serveFile,
 } from './http.mjs';
 import { createMailer } from './mail.mjs';
 import { isSafeName } from './media.mjs';
@@ -251,6 +251,7 @@ export function createApp(env = process.env, { log = console } = {}) {
     securityHeaders(res, isHttps(req, config.publicUrl));
     let url;
     try { url = new URL(req.url, 'http://localhost'); } catch { return sendText(res, 400, 'Bad request'); }
+    if (isVkApp(url.pathname)) allowVkFrame(res);
     try {
       if (url.pathname.startsWith('/api/')) await handleApi(req, res, url);
       else handleStatic(req, res, url);
