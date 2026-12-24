@@ -358,3 +358,17 @@ body.in-app .game .round.no { color: #c2225a; }
 .nv-citybirth { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 18px; font: 500 16px/1.4 'Golos Text', sans-serif; }
 .nv-citybirth[hidden] { display: none; }
 .nv-citybirth input { min-height: 48px; box-sizing: border-box; padding: 6px 16px; border: 1.5px solid var(--nv-field); border-radius: 28px; background: transparent; color: inherit; font: inherit; }
+
+/* ---------- короткая анкета и «Отправить ему / ей» (24.12.2026) ---------- */
+#regForm.known .known-hide { display: none !important; }
+#regForm.need-auth .reg-people, #regForm.need-auth .reg-known { display: none !important; }
+.reg-people[hidden], .reg-known[hidden] { display: none; }
+.reg-people { display: grid; gap: .6rem; margin: 0 0 4px; }
+.reg-people h3 { margin: 0; font: 600 22px/1.2 var(--nv-head); }
+.reg-known { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border: 1.5px solid var(--nv-field, #cdb6c2); border-radius: 16px; }
+.reg-known p { margin: 0; font-size: 16px; line-height: 1.4; }
+.reg-known .linkish { min-height: 44px; flex: none; }
+#regForm .check.need { outline: 2px solid #c2225a; outline-offset: 6px; border-radius: 6px; }
+.pr-send-note { margin: -4px 0 0; font-size: 15px; text-align: center; opacity: .8; }
+#regTitle:focus { outline: none; }
+#prPeople:empty { display: none; }
