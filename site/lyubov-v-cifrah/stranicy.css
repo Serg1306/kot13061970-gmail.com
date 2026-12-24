@@ -107,3 +107,5 @@ html:root, :root body { background: #fbf7f9; color: #24121b; }
 /* /calc: «Отправить ему / ей» (24.12.2026) */
 .res .btn.send { display: block; width: 100%; margin: 18px 0 0; }
 .res .send-note { margin: 8px 0 0; text-align: center; font-size: 15px; overflow-wrap: anywhere; }
+:root .auth a.start { justify-content: center; background: #d42a62; color: #fff; }
+.join .note a { display: inline-block; padding: 10px 4px; color: inherit; }

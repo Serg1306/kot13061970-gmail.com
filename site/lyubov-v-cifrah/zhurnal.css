@@ -372,3 +372,20 @@ body.in-app .game .round.no { color: #c2225a; }
 .pr-send-note { margin: -4px 0 0; font-size: 15px; text-align: center; opacity: .8; }
 #regTitle:focus { outline: none; }
 #prPeople:empty { display: none; }
+
+/* ---------- сначала анкета, потом вход (24.12.2026) ---------- */
+#regForm.pre-form > .wstep[data-step="3"] { display: none !important; }
+#regForm.need-auth.pre-save:not(#_) > .reg-people:not([hidden]) { display: grid !important; }
+#regForm.need-auth.pre-save:not(#_) > .reg-known:not([hidden]) { display: flex !important; }
+#regForm.need-auth.pre-save:not(#_) > .wstep[data-step="3"] { display: grid !important; gap: 14px; }
+#regForm.need-auth.pre-save.oauth-first > .oauth { order: 1; }
+#regForm.need-auth.pre-save.pre-mail > .oauth { order: 4; }
+#regForm.pre-mail > .auth-step { order: 1; }
+#regForm.pre-mail > .err { order: 2; }
+#regForm.pre-mail > .wiz-nav { order: 3; }
+#regForm.pre-save .oauth-or, #regForm.pre-save .oauth-note { display: none; }
+#regForm:not(#_) > .login-switch:not([hidden]) { display: block !important; order: 100; margin: 4px 0 0; text-align: center; font-size: 16px; }
+#regForm > .login-switch .linkish { min-height: 44px; font-size: 16px; }
+#regForm button[type=submit][hidden], #preMail[hidden] { display: none !important; }
+body:not(.in-app) #join .oauth-post b { background: #f3e8ed; color: #24121b; }
+#regForm.need-auth.pre-save:not(#_) > .err:empty { display: none !important; }

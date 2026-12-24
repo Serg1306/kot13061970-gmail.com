@@ -99,7 +99,7 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
 /* Прямая ссылка на сайт — только внутри Telegram (на сайте есть шапка и подвал). Решение владельца 05.12.2026. */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
-<link rel="stylesheet" href="/stranicy.css?v=2">
+<link rel="stylesheet" href="/stranicy.css?v=3">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://lyubovvcifrah.ru/calc#page","url":"https://lyubovvcifrah.ru/calc","name":"Совместимость по дате рождения в процентах — калькулятор","description":"Проверьте совместимость пары по дате рождения: бесплатный тест покажет процент по числу судьбы, знаку зодиака, восточному году и аркану. Без регистрации.","inLanguage":"ru","isPartOf":{"@id":"https://lyubovvcifrah.ru/#website"},"breadcrumb":{"@id":"https://lyubovvcifrah.ru/calc#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://lyubovvcifrah.ru/calc#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://lyubovvcifrah.ru/"},{"@type":"ListItem","position":2,"name":"Совместимость по дате рождения","item":"https://lyubovvcifrah.ru/calc"}]},{"@type":"FAQPage","@id":"https://lyubovvcifrah.ru/calc#faq","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Как проверить совместимость по дате рождения?","acceptedAnswer":{"@type":"Answer","text":"Выберите свою дату и дату партнёра, затем нажмите «Узнать совместимость». Калькулятор сравнит пару по четырём системам и покажет общий процент."}},{"@type":"Question","name":"Какой процент считается хорошим?","acceptedAnswer":{"@type":"Answer","text":"От 85% это редкое совпадение. От 72 до 84% хорошая пара, есть о чём поговорить. От 60 до 71% можно попробовать. Ниже 60% ритмы разные, но всё решает встреча."}},{"@type":"Question","name":"Нужно ли знать время и место рождения?","acceptedAnswer":{"@type":"Answer","text":"Нет, достаточно двух дат рождения."}},{"@type":"Question","name":"Это бесплатно?","acceptedAnswer":{"@type":"Answer","text":"Да, процент совместимости бесплатный и доступен без регистрации. Анкета нужна, чтобы знакомиться и переписываться, она тоже бесплатная."}},{"@type":"Question","name":"Насколько точен результат?","acceptedAnswer":{"@type":"Answer","text":"Это развлекательный расчёт: он опирается на нумерологию, астрологию и восточный календарь, а не на научные данные. Процент может стать поводом для разговора, но отношения решают сами люди."}}]}]}</script>
 </head>
 <body>
@@ -134,13 +134,12 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
 
     <div class="join">
       <h2>Подходящие люди — после бесплатной регистрации</h2>
-      <p>Покажем, кто из анкет совпадает с вами на 85% и выше. Вход за минуту, без пароля.</p>
+      <p>Покажем, кто из анкет совпадает с вами на 85% и выше. Без пароля.</p>
       <div class="auth">
-        <a class="vk" id="inVk" href="/api/oauth/vk" data-goal="cta_click" data-from="calc-vk"><b>VK</b>Войти через VK ID</a>
-        <a class="ya" id="inYa" href="/api/oauth/yandex" data-goal="cta_click" data-from="calc-yandex"><b>Я</b>Войти с Яндекс ID</a>
-        <a class="mail" id="inMail" href="/#join" data-goal="cta_click" data-from="calc-mail"><b>@</b>Войти по почте — пришлём код</a>
+        <a class="start" href="/#join" data-goal="cta_click" data-from="calc-anketa">Посмотреть, кто мне подходит</a>
       </div>
-      <p class="note">Сайт получит только имя, пол, дату рождения и фото профиля. 18+</p>
+      <p class="note">Анкета — имя, дата и город, это минута. Войти можно через VK, Яндекс или почту. 18+</p>
+      <p class="note">Уже есть анкета? <a href="/#login" data-goal="cta_click" data-from="calc-login">Войти</a></p>
     </div>
   </section>
 
@@ -212,14 +211,6 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
 
   function fmt(s) { return s.split('-').reverse().join('.'); }
   function slug(a, b) { return a.split('-').reverse().join('-') + '-i-' + b.split('-').reverse().join('-'); }
-  function oauthQuery() {
-    var src = store.get('src') || {}, p = new URLSearchParams({ lang: 'ru' });
-    if (src.s) { p.set('s', src.s); p.set('m', src.m || ''); p.set('c', src.c || ''); }
-    var r = store.get('ref'); if (r) p.set('r', r);
-    return p.toString();
-  }
-  $('#inVk').href = '/api/oauth/vk?' + oauthQuery();
-  $('#inYa').href = '/api/oauth/yandex?' + oauthQuery();
 
   var sent = false, pairShare = null;
   $('#sendPair').addEventListener('click', async function () {
