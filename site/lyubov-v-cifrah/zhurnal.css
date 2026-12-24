@@ -1,0 +1,242 @@
+/* Главная «вечерний журнал», 24.12.2026 (макет одобрен владельцем).
+   Светлые страницы, тёмные только главные блоки; Oswald — заголовки, Playfair Display Italic — акцентные слова, Golos Text — текст.
+   Подключается последним и действует только на главную и «Как это работает»: кабинет (body.in-app) не меняется. */
+body:not(.in-app) {
+  --nv-ink: #24121b; --nv-dark: #170b12; --nv-paper: #fbf7f9; --nv-soft: #5c424e; --nv-line: #dfcbd4; --nv-field: #c9aeba;
+  --nv-red: #d42a62; --nv-red-t: #c2225a; --nv-pink: #ff9dbd; --nv-blush: #f4e6ec;
+  --nv-head: 'Oswald', 'Golos Text', sans-serif; --nv-it: 'Playfair Display', Georgia, serif;
+}
+:root:root:root:root body:not(.in-app) { background: var(--nv-paper); }
+#landing#landing#landing.t {
+  --t-bg: #fbf7f9; --t-surface: #f3e8ed; --t-paper: #fff; --t-ink: #24121b; --t-muted: #5c424e;
+  --t-accent: #d42a62; --t-accent-ink: #fff; --t-field-ink: #24121b;
+  --paper: #fbf7f9; --card: #fff; --ink: #24121b; --muted: #5c424e; --line: #dfcbd4;
+}
+body:not(.in-app) #landing .mx { background: var(--nv-paper); color: var(--nv-ink); }
+#landing .nv-off:not(#_) { display: none; }
+
+/* ---------- кнопки ---------- */
+.nv-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; box-sizing: border-box; padding: 10px 34px; border: 0; border-radius: 32px;
+  background: var(--nv-red); color: #fff; font: 600 18px/1.2 'Golos Text', system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .2s; }
+.nv-btn.nv-dark { background: var(--nv-ink); }
+.nv-btn.nv-white { background: #fff; color: var(--nv-ink); }
+@media (hover: hover) and (pointer: fine) { .nv-btn:hover { background: #b01f4e; } .nv-btn.nv-dark:hover { background: #45263a; } .nv-btn.nv-white:hover { background: #f8dbe6; } }
+.nv-btn:focus-visible { outline: 3px solid var(--nv-red); outline-offset: 3px; }
+.nv-hero .nv-lead .nv-btn:focus-visible, .nv-week .nv-btn:focus-visible, .nv-last .nv-btn:focus-visible { outline-color: #fff; }
+/* прежние объёмные кнопки на главной — плоские */
+body:not(.in-app) :is(.top, #landing .mx, #landing .t-list, #landing .more-only) :is(.g3, .btn:not(.ghost):not(.lang), .t-btn):not(#_):not(#_):not(#_) {
+  background: var(--nv-red); color: #fff; border: 0; border-radius: 32px; box-shadow: none; text-shadow: none; filter: none; min-height: 52px; padding: 8px 28px; transform: none; }
+body:not(.in-app) :is(.top, #landing .mx, #landing .t-list, #landing .more-only) :is(.g3, .btn:not(.ghost):not(.lang), .t-btn):not(#_):not(#_):not(#_)::before,
+body:not(.in-app) :is(.top, #landing .mx, #landing .t-list, #landing .more-only) :is(.g3, .btn:not(.ghost):not(.lang), .t-btn):not(#_):not(#_):not(#_)::after { content: none; display: none; }
+@media (hover: hover) and (pointer: fine) {
+  body:not(.in-app) :is(.top, #landing .mx, #landing .t-list, #landing .more-only) :is(.g3, .btn:not(.ghost):not(.lang), .t-btn):not(#_):not(#_):not(#_):hover { background: #b01f4e; color: #fff; }
+}
+
+/* ---------- шапка ---------- */
+.nv-mark { display: none; }
+body:not(.in-app) .top { padding-block: 22px; padding-inline: max(24px, calc((100% - 1192px) / 2)); background: none; }
+body.more:not(.in-app) .top { background: var(--nv-dark); box-shadow: 0 0 0 100vmax var(--nv-dark); }
+body:not(.in-app) .top .logo:not(#_) { font-size: 28px; gap: 8px; color: #fff; }
+body:not(.in-app) .top .logo :is(.logo-ball, .logo-motto):not(#_) { display: none; }
+html[lang="ru"] body:not(.in-app) .top .logo .nv-mark { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+html[lang="ru"] body:not(.in-app) .top .logo .logo-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.nv-mark b { font: 600 1em/1 var(--nv-head); letter-spacing: .02em; }
+.nv-mark i { font: italic 500 .96em/1 var(--nv-it); }
+.nv-mark small { align-self: center; margin-left: 4px; padding: 3px 8px; border: 1px solid rgb(255 255 255 / .6); border-radius: 20px; font: 400 14px/1 'Golos Text', sans-serif; letter-spacing: 0; }
+html:not([lang="ru"]) body:not(.in-app) .top .logo-name { font: 600 1em/1.4 var(--nv-head); letter-spacing: .01em; }
+body:not(.in-app) .top nav .btn { font-size: 17px; font-weight: 500; }
+body:not(.in-app) .top #themeBtn { display: none; }
+body:not(.in-app) .top nav .g3.g3-sm.btn:not(#_):not(#_):not(#_):not(#_) { background: none; border: 1px solid rgb(255 255 255 / .65); min-height: 46px; padding: 6px 24px; font-size: 17px; }
+@media (hover: hover) and (pointer: fine) { body:not(.in-app) .top nav .g3.g3-sm.btn:not(#_):not(#_):not(#_):not(#_):hover { background: #fff; color: var(--nv-ink); } }
+
+/* ---------- первый экран ---------- */
+.nv-hero { position: relative; isolation: isolate; color: #fff; }
+.nv-hero::before, .nv-hero::after { content: ""; position: absolute; inset: 0 0 96px; z-index: -2; background: var(--nv-dark); }
+.nv-hero::after { z-index: -1; background: linear-gradient(90deg, #170b12 26%, rgb(23 11 18 / .7) 42%, rgb(23 11 18 / 0) 64%), linear-gradient(0deg, rgb(23 11 18 / .7), rgb(23 11 18 / 0) 30%), linear-gradient(180deg, rgb(23 11 18 / .6), rgb(23 11 18 / 0) 16%); }
+#landing .nv-hero-img { position: absolute; z-index: -1; top: 0; right: 0; width: 74%; height: calc(100% - 96px); max-width: none; object-fit: cover; object-position: 60% 30%; }
+.nv-hero-in { max-width: 1240px; margin: 0 auto; padding: 158px 24px 0; box-sizing: border-box; }
+#landing .nv-h1 { margin: 0; max-width: 640px; font: 600 clamp(52px, 6.4vw, 92px)/1.06 var(--nv-head); letter-spacing: 0; color: #fff; }
+.nv-h1 span { display: block; text-transform: uppercase; }
+.nv-h1 em, .nv-h2 em { font: italic 500 1em/1.1 var(--nv-it); }
+.nv-h1 em { color: var(--nv-pink); }
+html[lang="ru"] .nv-h1 em { white-space: nowrap; }
+.nv-lead { max-width: 480px; margin: 26px 0 0; padding-bottom: 60px; }
+.nv-lead > p:first-child { margin: 0; font: 400 21px/1.5 'Golos Text', sans-serif; color: var(--nv-blush); }
+.nv-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 32px; }
+.nv-small { margin: 0; font: 400 16px/1.4 'Golos Text', sans-serif; color: var(--nv-blush); }
+.nv-lead .mx-hcount { margin-top: 10px; }
+.nv-lead .mx-hcount[hidden] { display: none; }
+
+/* ---------- калькулятор ---------- */
+#landing .nv-calc:not(#_) { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr) auto; align-items: center; gap: 20px 28px; margin: 0; padding: 30px 40px; border-radius: 28px; background: #fff; color: var(--nv-ink); box-shadow: 0 24px 60px rgb(60 16 36 / .16); text-align: left; }
+.nv-calc-t h2 { margin: 0; font: 600 30px/1.2 var(--nv-head); color: var(--nv-ink); letter-spacing: 0; }
+.nv-calc-t p { margin: 6px 0 0; font: 400 16px/1.4 'Golos Text', sans-serif; color: var(--nv-soft); }
+#landing .nv-calc label:not(#_):not(#_) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font: 600 15px/1.2 'Golos Text', sans-serif; color: var(--nv-ink); }
+#landing .nv-calc input { height: 58px; border: 1.5px solid var(--nv-field); border-radius: 16px; font-size: 18px; color: var(--nv-ink); }
+#landing .nv-calc button { grid-column: auto; width: auto; padding-inline: 28px; font-size: 17px; }
+/* колёсики дат на светлом */
+#landing :is(.nv-calc, .mx-rb-form) .wd { --wheel-bg: #fff; --wheel-ink: #24121b; --wheel-muted: #7b5f6b; --wheel-line: #c9aeba; --wheel-accent: #d42a62; }
+
+/* ---------- разделы ---------- */
+.nv-sec { max-width: 1240px; box-sizing: border-box; margin: 0 auto; padding: clamp(64px, 7.6vw, 112px) 24px 0; font: 400 18px/1.5 'Golos Text', sans-serif; color: var(--nv-ink); scroll-margin-top: 20px; }
+#landing :is(.nv-h2, .mx-live h2, .mx-rb h2, .t-list h2, .t-seo h2) { margin: 0; font: 600 clamp(34px, 4vw, 54px)/1.14 var(--nv-head); letter-spacing: 0; color: var(--nv-ink); }
+.nv-h2 span { display: block; }
+.nv-h2 em { color: var(--nv-red-t); }
+#landing .nv-sec .nv-h2-s { font-size: clamp(30px, 3vw, 40px); margin-bottom: 18px; }
+.nv-p { margin: 20px 0 30px; max-width: 500px; font-size: 19px; color: #4f3642; }
+.nv-note { margin: 22px 0 0; font-size: 16px; color: var(--nv-soft); }
+.nv-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
+#landing .nv-two img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 28px; }
+.nv-sys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 24px; }
+.nv-sys b { display: block; font: 500 44px/1.15 var(--nv-head); color: var(--nv-red-t); }
+.nv-sys span { font-weight: 600; }
+.nv-prices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px clamp(32px, 6vw, 80px); align-items: start; }
+.nv-list { list-style: none; margin: 0 0 30px; padding: 0; }
+.nv-list li { border-top: 1px solid var(--nv-line); font-size: 19px; }
+.nv-list:not(.nv-reps) li { padding: 18px 0; }
+.nv-list.nv-reps { margin-bottom: 0; }
+.nv-rep { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; padding: 16px 0; border: 0; background: none; color: var(--nv-ink); font: inherit; text-align: left; cursor: pointer; }
+.nv-rep b { font-weight: 600; }
+.nv-rep span { grid-row: 2; font-size: 16px; line-height: 1.4; color: var(--nv-soft); }
+.nv-rep em { grid-row: 1 / span 2; grid-column: 2; align-self: center; padding: 10px 18px; border: 1.5px solid var(--nv-red-t); border-radius: 24px; font-style: normal; font-weight: 600; font-size: 17px; line-height: 1.2; white-space: nowrap; color: var(--nv-red-t); transition: background-color .2s, color .2s; }
+@media (hover: hover) and (pointer: fine) { .nv-rep:hover em { background: var(--nv-red); border-color: var(--nv-red); color: #fff; } }
+.nv-rep:focus-visible { outline: 3px solid var(--nv-red); outline-offset: 3px; border-radius: 6px; }
+.nv-week { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: hidden; border-radius: 28px; background: var(--nv-dark); color: #fff; }
+#landing .nv-week img { width: 100%; height: 100%; min-height: 480px; max-height: 540px; object-fit: cover; object-position: 50% 62%; }
+.nv-week > div { padding: clamp(28px, 5vw, 68px); align-self: center; }
+#landing .nv-week h2, .nv-week h2 em { color: var(--nv-pink); }
+.nv-week p { margin: 18px 0 30px; font-size: 20px; color: var(--nv-blush); }
+
+/* ---------- «Уже на сайте» ---------- */
+#landing .mx .mx-live { max-width: 1240px; box-sizing: border-box; margin: 0 auto; padding: clamp(64px, 7.6vw, 112px) 24px 0; background: none; color: var(--nv-ink); }
+#landing .mx .mx-live[hidden] { display: none; }
+#landing .mx .mx-live-in { max-width: none; }
+#landing .mx .mx-live-count { color: var(--nv-soft); }
+#landing .mx .mx-live-count b { color: #1c7a45; }
+#landing .mx .mx-live-birth { color: var(--nv-ink); font-size: 16px; }
+#landing .mx .mx-live-birth input { border: 1.5px solid var(--nv-field); background: #fff; color: var(--nv-ink); color-scheme: light; }
+#landing .mx .mx-live-cities { margin: 0 -24px; padding: 2px 24px; }
+#landing .mx .mx-live-cities button { min-height: 46px; border: 1.5px solid var(--nv-field); background: #fff; color: var(--nv-ink); font-size: 16px; }
+#landing .mx .mx-live-cities button small { opacity: 1; color: var(--nv-soft); }
+#landing .mx .mx-live-cities button[aria-pressed="true"] { background: var(--nv-ink); border-color: var(--nv-ink); color: #fff; }
+#landing .mx .mx-live-cities button[aria-pressed="true"] small { color: var(--nv-blush); }
+#landing .mx .mx-live-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+#landing .mx .mx-live-card { aspect-ratio: 4 / 5; border-radius: 22px; background: var(--nv-line); }
+#landing .mx .mx-live-card span { left: 18px; right: 18px; bottom: 16px; font-size: 16px; }
+#landing .mx .mx-live-card b { font-size: 21px; font-weight: 700; }
+#landing .mx .mx-live-card .mx-live-pct { top: 14px; right: 14px; left: auto; bottom: auto; padding: 7px 12px; background: #fff; color: var(--nv-red-t); font: 600 20px/1 var(--nv-head); }
+#landing .mx .mx-live-hi { border-radius: 22px; background: #fff; color: var(--nv-ink); border: 1px solid var(--nv-line); }
+.mx-live-card:focus-visible { outline: 3px solid var(--nv-red); outline-offset: 3px; }
+
+/* ---------- «Почему» и формы разборов ---------- */
+#landing .mx .mx-rb, #landing .mx .mx-rb + .mx-rb { max-width: 1240px; box-sizing: border-box; margin: 0 auto; padding: clamp(64px, 7.6vw, 112px) 24px 0; }
+#landing .mx .mx-rb-in { max-width: none; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--nv-ink); }
+#landing .mx .mx-rb:not(.mx-why-us) .mx-rb-in { padding: clamp(24px, 4vw, 52px); border-radius: 28px; background: #fff; box-shadow: 0 16px 44px rgb(60 16 36 / .09); }
+#landing .mx .mx-rb-kicker { display: none; }
+#landing .mx .mx-rb h2 { margin-bottom: 14px; }
+#landing .mx .mx-rb-lead { color: #4f3642; }
+#landing .mx .mx-rb-form label { color: var(--nv-ink); font-weight: 600; font-size: 15px; }
+#landing .mx .mx-rb-form input { border: 1.5px solid var(--nv-field); color: var(--nv-ink); }
+#landing .mx :is(.mx-rb-note, .mx-rb-other) { color: var(--nv-soft); font-size: 16px; }
+#landing .mx .mx-rb-more > summary { background: none; color: var(--nv-ink); box-shadow: inset 0 0 0 1.5px var(--nv-ink); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { #landing .mx .mx-rb-more > summary:hover { background: #f3e8ed; } }
+#landing .mx .mx-rb-list { gap: 0 28px; }
+#landing .mx .mx-rb-list li { padding: 13px 0; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--nv-line); font-size: 16px; color: var(--nv-ink); }
+#landing .mx .mx-rb-list span { color: var(--nv-red-t); }
+#landing .mx :is(.mx-rb-mine-box p, .mx-rb-link) { color: var(--nv-red-t); }
+#landing .mx .mx-rb-mine { background: #f3e8ed; color: var(--nv-ink); }
+#landing .mx .mx-life { margin-top: 36px; padding: 32px 0 0; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--nv-line); }
+#landing .mx .mx-life h3 { font: 600 clamp(24px, 2.4vw, 30px)/1.2 var(--nv-head); color: var(--nv-ink); }
+#landing .mx .mx-gift button { justify-self: start; }
+#landing .mx .mx-why-us h2 { max-width: 820px; }
+#landing .mx .mx-why-grid { gap: 36px 40px; margin-top: 36px; }
+#landing .mx .mx-why-grid li { padding: 18px 0 0; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--nv-line); }
+#landing .mx .mx-why-grid b { font-size: 20px; color: var(--nv-ink); }
+#landing .mx .mx-why-grid span { font-size: 17px; color: #4f3642; }
+#landing .mx .mx-why-cta { margin-top: 36px; }
+#landing .mx .mx-why-link { color: var(--nv-red-t); font-size: 17px; }
+#landing .mx:last-of-type { padding-bottom: clamp(24px, 4vw, 56px); }
+
+/* ---------- города, частые вопросы, подвал ---------- */
+#landing > :is(.t-list, .t-seo) { background: var(--nv-paper); padding-inline: max(24px, calc((100% - 1192px) / 2)); }
+body:not(.in-app) .t-foot { padding-inline: max(24px, calc((100% - 1192px) / 2)); }
+#landing :is(h3, h2) { letter-spacing: 0; }
+#landing .t-seo .seo-faq details { border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--nv-line); }
+#landing .t-seo .seo-faq { gap: 0; max-width: 820px; }
+#landing .t-seo .seo-faq summary { padding: 18px 44px 18px 0; font-size: 18px; }
+#landing .t-seo .seo-faq p { padding: 0 44px 18px 0; }
+#landing .t-seo .seo-faq-title { font: 600 30px/1.2 var(--nv-head); margin-top: 44px; }
+#landing .t-seo p { max-width: 760px; color: #4f3642; font-size: 18px; }
+body:not(.in-app) .t-foot { background: var(--nv-dark); color: var(--nv-blush); --t-ink: #f4e6ec; --t-muted: #dcc3ce; }
+.nv-last { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; margin-bottom: 56px; padding-bottom: 56px; border-bottom: 1px solid rgb(255 255 255 / .2); }
+.nv-last p { margin: 0; max-width: 640px; font: italic 500 clamp(30px, 3.4vw, 46px)/1.2 var(--nv-it); color: #fff; }
+body.in-app .nv-last { display: none; }
+
+/* ---------- планшет и телефон ---------- */
+@media (max-width: 1100px) {
+  #landing .nv-calc:not(#_) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 28px; }
+  .nv-calc-t { grid-column: 1 / -1; }
+  #landing .nv-calc button { grid-column: 1 / -1; width: 100%; }
+  #landing .mx .mx-live-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  body:not(.in-app) .top { padding-block: 10px; }
+  body:not(.in-app) .top .logo:not(#_) { font-size: clamp(19px, 5.8vw, 24px); gap: 6px; }
+  html[lang="ru"] body:not(.in-app) .top .logo .nv-mark { gap: 6px; }
+  .nv-mark small { display: none; }
+  body:not(.in-app) .top, body:not(.in-app) .t-foot, #landing > :is(.t-list, .t-seo) { padding-inline: 16px; }
+  body:not(.in-app) .top nav .g3.g3-sm.btn:not(#_):not(#_):not(#_):not(#_) { min-height: 44px; padding: 6px 16px; font-size: 16px; }
+  /* калькулятор остаётся на первом экране телефона: фото с заголовком, сразу под ним — даты и кнопка */
+  .nv-hero::before, .nv-hero::after { inset: 0 0 auto; height: 316px; }
+  .nv-hero::after { background: linear-gradient(0deg, #170b12 6%, rgb(23 11 18 / .72) 42%, rgb(23 11 18 / 0) 74%), linear-gradient(180deg, rgb(23 11 18 / .72), rgb(23 11 18 / 0) 30%); }
+  #landing .nv-hero-img { width: 100%; height: 316px; object-position: 48% 20%; }
+  .nv-hero-in { display: flex; flex-direction: column; padding: 158px 16px 0; }
+  #landing .nv-h1 { font-size: clamp(34px, 10.4vw, 46px); line-height: 1.08; }
+  #landing .nv-calc:not(#_) { order: 1; margin-top: 18px; padding: 16px 16px 18px; gap: 10px; border-radius: 24px; grid-template-columns: minmax(0, 1fr); }
+  .nv-calc-t { display: none; }
+  #landing .nv-calc label:not(#_):not(#_) { gap: 4px; }
+  .nv-lead { order: 2; max-width: none; margin-top: 28px; padding: 0; }
+  .nv-lead > p:first-child { font-size: 18px; color: #4f3642; }
+  .nv-lead .nv-small { color: var(--nv-soft); }
+  .nv-act { margin-top: 18px; }
+  .nv-act .nv-btn { width: 100%; }
+  .nv-sec { padding-inline: 16px; font-size: 17px; }
+  .nv-two, .nv-prices, .nv-week { grid-template-columns: minmax(0, 1fr); }
+  #landing .nv-two img { border-radius: 22px; }
+  .nv-prices .nv-btn { width: 100%; }
+  .nv-list li { font-size: 18px; }
+  #landing .nv-week img { min-height: 0; height: 320px; }
+  .nv-week p { font-size: 18px; }
+  .nv-week .nv-btn { width: 100%; }
+  #landing .mx .mx-live, #landing .mx .mx-rb, #landing .mx .mx-rb + .mx-rb { padding-inline: 16px; }
+  #landing .mx .mx-live-cities { margin: 0 -16px; padding: 2px 16px; }
+  #landing .mx .mx-live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #landing .mx .mx-live-card { border-radius: 18px; }
+  #landing .mx .mx-live-card span { left: 12px; right: 12px; bottom: 12px; font-size: 14px; }
+  #landing .mx .mx-live-card b { font-size: 18px; }
+  #landing .mx .mx-live-card .mx-live-pct { top: 10px; right: 10px; font-size: 17px; padding: 6px 10px; }
+  #landing .mx .mx-why-grid { gap: 22px; }
+  .nv-last .nv-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .nv-btn, .nv-rep em { transition: none; } }
+
+/* ---------- окна, открытые с главной: расчёт, покупка разбора, вход, cookie ---------- */
+body:not(.in-app) { --wheel-bg: #fff; --wheel-ink: #24121b; --wheel-muted: #7b5f6b; --wheel-line: #c9aeba; --wheel-accent: #d42a62; }
+body:not(.in-app) :is(dialog, .cookie-note, #join) {
+  --paper: #fff; --card: #fff; --ink: #24121b; --muted: #5c424e; --line: #dfcbd4; --rose: #c2225a;
+  --t-bg: #fff; --t-surface: #f3e8ed; --t-paper: #fff; --t-ink: #24121b; --t-muted: #5c424e; color-scheme: light; }
+body:not(.in-app) :is(dialog .dlg, .cookie-note) { background: #fff; color: #24121b; border-color: #dfcbd4; }
+body:not(.in-app) :is(dialog, #join) :is(h2, h3) { font-family: var(--nv-head); font-weight: 600; letter-spacing: 0; line-height: 1.2; }
+body:not(.in-app) :is(dialog, .cookie-note, #join, .toast) :is(.g3, .btn:not(.ghost):not(.icon):not(.lang), .t-btn):not(.oauth-btn):not(#_):not(#_):not(#_) {
+  background: var(--nv-red); color: #fff; border: 0; border-radius: 30px; box-shadow: none; text-shadow: none; filter: none; transform: none; min-height: 52px; padding: 8px 24px; line-height: 1.25; }
+body:not(.in-app) :is(dialog, .cookie-note, #join, .toast) .btn:not(.g3):not(.rose):not(.solid):not(.ghost):not(.icon):not(.oauth-btn):not(#_):not(#_):not(#_) { background: #fff; color: #24121b; box-shadow: inset 0 0 0 1.5px #24121b; }
+body:not(.in-app) .cookie-note :is(.g3, .btn):not(#_):not(#_):not(#_) { background: #24121b; color: #fff; box-shadow: none; }
+body:not(.in-app) :is(dialog, .cookie-note, #join, .toast) :is(.g3, .btn, .t-btn):not(#_):not(#_):not(#_)::before,
+body:not(.in-app) :is(dialog, .cookie-note, #join, .toast) :is(.g3, .btn, .t-btn):not(#_):not(#_):not(#_)::after { content: none; display: none; }
+body:not(.in-app) #join .oauth-btn:not(#_):not(#_):not(#_) { background: #fff; color: #24121b; border: 0; border-radius: 30px; box-shadow: inset 0 0 0 1.5px #c9aeba; text-shadow: none; filter: none; transform: none; min-height: 54px; }
+body:not(.in-app) #join .oauth-btn.oauth-vk:not(#_):not(#_):not(#_) { background: #0067dd; color: #fff; box-shadow: none; }
+body:not(.in-app) :is(dialog, .cookie-note, #join) :is(.g3, .btn, .t-btn):not(#_):not(#_):not(#_):focus-visible { outline: 3px solid #d42a62; outline-offset: 3px; }
+body:not(.in-app) .cookie-note a { color: #b01f4e; }
+body:not(.in-app) .top nav .g3.g3-sm.btn:not(#_):not(#_):not(#_):not(#_) { margin: 0; align-self: center; }
+body:not(.in-app) dialog .g3.g3-blue:not(#_):not(#_):not(#_) { background: #fff; color: #24121b; box-shadow: inset 0 0 0 1.5px #24121b; }
+body:not(.in-app) .rp-price { color: #b01f4e; }
