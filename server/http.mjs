@@ -106,6 +106,14 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+// Мини-приложение ВКонтакте (/vk/) открывается во фрейме vk.com и vk.ru — только этот раздел.
+const VK_FRAME = "frame-ancestors https://vk.com https://*.vk.com https://vk.ru https://*.vk.ru https://*.vk-apps.com https://*.vk-portal.net";
+export const isVkApp = pathname => pathname === '/vk' || pathname.startsWith('/vk/');
+export function allowVkFrame(res) {
+  res.removeHeader('X-Frame-Options');
+  res.setHeader('Content-Security-Policy', CSP.replace("frame-ancestors 'none'", VK_FRAME));
+}
+
 export function securityHeaders(res, https) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');

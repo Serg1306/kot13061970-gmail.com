@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#470a1b">
+<meta name="robots" content="noindex">
+<title>Совместимость по дате рождения — Любовь в цифрах</title>
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<!-- Мини-приложение ВКонтакте: калькулятор совместимости внутри ВК. Сервер разрешает показывать /vk/ во фрейме vk.com и vk.ru. -->
+<style>
+:root{--bg:#470a1b;--card:#2e0611;--ink:#f6e4e8;--muted:#d4b8c0;--rose:#ff7aa6;--sea:#8eaaff;--btn:#d42a64;--fd:"Golos Text","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 var(--fd)}
+.wrap{max-width:560px;margin:0 auto;padding:1rem 1rem calc(2rem + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.brand{font-weight:700;font-size:1.05rem}.age{border:1.5px solid var(--ink);border-radius:999px;padding:0 .5rem;font-weight:700;font-size:.8rem}
+h1{font-size:1.6rem;line-height:1.15;margin:1rem 0 .4rem}p{margin:.4rem 0}.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:22px;padding:1.1rem;margin-top:1rem;box-shadow:inset 0 0 0 1px rgb(246 228 232 / .12)}
+label{display:grid;gap:.25rem;font-weight:600;margin-top:.7rem}label .dot{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-right:.35rem}
+input[type=date]{width:100%;min-width:0;font:inherit;color:var(--ink);background:#470a1b;border:0;border-radius:999px;padding:.75rem 1rem;color-scheme:dark}
+.btn{display:block;width:100%;text-align:center;border:0;cursor:pointer;margin-top:.8rem;background:var(--btn);color:#fff;border-radius:999px;padding:.85rem 1rem;font:600 1rem var(--fd);text-decoration:none}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rose)}
+.res{display:flex;align-items:center;gap:1rem}.pct{font-weight:700;font-size:3.2rem;line-height:1}.pct small{font-size:1.5rem}
+.parts{list-style:none;padding:0;margin:.8rem 0 0;display:grid;gap:.55rem}.parts li{border-left:4px solid var(--c);padding-left:.6rem}
+.parts b{display:flex;justify-content:space-between;gap:.5rem}.parts span{color:var(--muted);font-size:.92rem}
+footer{margin-top:1.6rem;color:var(--muted);font-size:.8rem}footer a{color:inherit}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="brand">Любовь в цифрах</span><span class="age" title="Только для совершеннолетних">18+</span></header>
+  <h1>Совместимость по дате рождения</h1>
+  <p class="muted">Две даты — и сразу процент по четырём системам: число судьбы, знак зодиака, восточный год и аркан пары. Бесплатно.</p>
+
+  <form class="card" id="form">
+    <label for="d1"><span><span class="dot" style="background:var(--rose)"></span>Ваша дата рождения</span><input type="date" id="d1" min="1920-01-01" required></label>
+    <label for="d2"><span><span class="dot" style="background:var(--sea)"></span>Дата партнёра</span><input type="date" id="d2" min="1920-01-01" required></label>
+    <button class="btn" type="submit">Узнать совместимость</button>
+  </form>
+
+  <section class="card" id="result" hidden aria-live="polite">
+    <div class="res"><div class="pct" id="pct"></div><div><b id="verdict"></b></div></div>
+    <ul class="parts" id="parts"></ul>
+    <a class="btn" id="join" target="_blank" rel="noopener">Посмотреть, кто подходит вам на сайте — бесплатно</a>
+    <button class="btn ghost" type="button" id="share">Пригласить друга проверить пару</button>
+    <a class="btn ghost" id="report" target="_blank" rel="noopener">Подробный разбор пары на сайте</a>
+  </section>
+
+  <footer>
+    <p>Даты считаются прямо в приложении и никуда не отправляются. Расчёты носят развлекательный характер. Сервис знакомств для лиц старше 18 лет.</p>
+    <p>ООО «ЦИФРА И РЕШЕНИЕ», ИНН 6684050640 · <a href="https://lyubovvcifrah.ru/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a> · <a href="https://lyubovvcifrah.ru/terms.html" target="_blank" rel="noopener">Соглашение</a></p>
+  </footer>
+</div>
+<script src="vk-bridge.js"></script>
+<script src="/compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
