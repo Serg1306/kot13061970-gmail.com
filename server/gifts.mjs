@@ -154,7 +154,7 @@ ${reports.map((k, i) => `<label class="opt"><input type="radio" name="product" v
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#470a1b">
+<meta name="theme-color" content="#170b12">
 <title>Подарочный сертификат · Любовь в цифрах</title>
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/fonts/fonts.css">
 <style>
@@ -178,10 +178,11 @@ ${reports.map((k, i) => `<label class="opt"><input type="radio" name="product" v
 footer{font-size:13px;opacity:.75;margin-top:22px}footer a{color:inherit}
 @media print{body{background:#fff}.tools,.box,footer{display:none}.card{box-shadow:none}}
 </style>
+<link rel="stylesheet" href="/stranicy.css?v=1">
 </head>
-<body>
+<body class="gift">
 <div class="wrap">
-<a class="logo" href="/">Любовь в цифрах</a>
+<header><a class="logo" href="/"><b>Любовь</b> <i>в цифрах</i></a><span class="age">18+</span></header>
 <div class="card"><small>Подарочный сертификат</small>
 <h1>${esc(what)}</h1>
 <p>${vip ? 'Знакомства по дате рождения: кто вам подходит и насколько — в процентах.' : 'Разбор по дате рождения: совместимость, характер и удачные периоды — по четырём системам.'}</p>

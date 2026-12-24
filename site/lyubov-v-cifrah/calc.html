@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://lyubovvcifrah.ru/calc">
 <meta property="og:image" content="https://lyubovvcifrah.ru/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#470a1b">
+<meta name="theme-color" content="#170b12">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -99,13 +99,14 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
 /* Прямая ссылка на сайт — только внутри Telegram (на сайте есть шапка и подвал). Решение владельца 05.12.2026. */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+<link rel="stylesheet" href="/stranicy.css?v=1">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://lyubovvcifrah.ru/calc#page","url":"https://lyubovvcifrah.ru/calc","name":"Совместимость по дате рождения в процентах — калькулятор","description":"Проверьте совместимость пары по дате рождения: бесплатный тест покажет процент по числу судьбы, знаку зодиака, восточному году и аркану. Без регистрации.","inLanguage":"ru","isPartOf":{"@id":"https://lyubovvcifrah.ru/#website"},"breadcrumb":{"@id":"https://lyubovvcifrah.ru/calc#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://lyubovvcifrah.ru/calc#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://lyubovvcifrah.ru/"},{"@type":"ListItem","position":2,"name":"Совместимость по дате рождения","item":"https://lyubovvcifrah.ru/calc"}]},{"@type":"FAQPage","@id":"https://lyubovvcifrah.ru/calc#faq","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Как проверить совместимость по дате рождения?","acceptedAnswer":{"@type":"Answer","text":"Выберите свою дату и дату партнёра, затем нажмите «Узнать совместимость». Калькулятор сравнит пару по четырём системам и покажет общий процент."}},{"@type":"Question","name":"Какой процент считается хорошим?","acceptedAnswer":{"@type":"Answer","text":"От 85% это редкое совпадение. От 72 до 84% хорошая пара, есть о чём поговорить. От 60 до 71% можно попробовать. Ниже 60% ритмы разные, но всё решает встреча."}},{"@type":"Question","name":"Нужно ли знать время и место рождения?","acceptedAnswer":{"@type":"Answer","text":"Нет, достаточно двух дат рождения."}},{"@type":"Question","name":"Это бесплатно?","acceptedAnswer":{"@type":"Answer","text":"Да, процент совместимости бесплатный и доступен без регистрации. Анкета нужна, чтобы знакомиться и переписываться, она тоже бесплатная."}},{"@type":"Question","name":"Насколько точен результат?","acceptedAnswer":{"@type":"Answer","text":"Это развлекательный расчёт: он опирается на нумерологию, астрологию и восточный календарь, а не на научные данные. Процент может стать поводом для разговора, но отношения решают сами люди."}}]}]}</script>
 </head>
 <body>
 <main class="wrap">
   <a class="top site-only" href="/" aria-label="Любовь в цифрах — на главную">
     <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="20" r="12" fill="#ff4f8b"/><circle cx="25" cy="20" r="12" fill="#4f7cff" style="mix-blend-mode:screen"/></svg>
-    <b>Любовь в цифрах</b>
+    <b>Любовь</b> <i>в цифрах</i>
   </a>
   <h1>Совместимость по дате рождения</h1>
   <p class="lead">Покрутите колёсики — узнайте процент.</p>
@@ -113,7 +114,7 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
   <form id="calc" novalidate>
     <label><span>Ваша дата рождения</span><input type="date" name="a" min="1920-01-01" required></label>
     <label class="b"><span>Дата рождения партнёра</span><input type="date" name="b" min="1920-01-01" required></label>
-    <button class="btn" type="submit">💞 Узнать совместимость</button>
+    <button class="btn" type="submit">Узнать совместимость</button>
     <p class="free">Бесплатно и без регистрации</p>
   </form>
 

@@ -54,7 +54,7 @@ export function reportPage(order, { base = '', download = false } = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#470a1b">
+<meta name="theme-color" content="#170b12">
 <title>${esc(title)} · ${esc(dates)} · Любовь в цифрах</title>
 ${download ? '' : '<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/fonts/fonts.css">'}
 <style>
@@ -78,11 +78,11 @@ footer{margin-top:30px;padding-top:12px;border-top:1px solid var(--line);color:v
 footer a{color:inherit}
 @media print{body{background:#fff;font-size:12pt}.no-print{display:none!important}.wrap{max-width:none;padding:0}.top,.toc{box-shadow:none;border:1px solid var(--line)}a{color:inherit}}
 @page{margin:16mm 14mm}
-</style>
+</style>${download ? '' : '<link rel="stylesheet" href="/stranicy.css?v=1">'}
 </head>
 <body>
 <div class="wrap">
-<header><a class="logo" href="${esc(String(base).replace(/\/$/, '') || '/')}/">Любовь в цифрах</a><span class="dates">Заказ № ${esc(order.inv_id)}</span></header>
+<header><a class="logo" href="${esc(String(base).replace(/\/$/, '') || '/')}/"><b>Любовь</b> <i>в цифрах</i></a><span class="dates">Заказ № ${esc(order.inv_id)}</span></header>
 <h1>${esc(title)}</h1>
 <div class="dates">${friend ? 'Ваша дата и дата друга' : pair ? 'Ваша дата и дата партнёра' : 'Дата рождения'}: ${esc(dates)}</div>
 ${top}

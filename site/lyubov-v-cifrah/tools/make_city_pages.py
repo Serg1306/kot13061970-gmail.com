@@ -411,8 +411,8 @@ def head(title, desc, canonical, base, extra_ld, css_href, prefix):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{esc(canonical)}">
-<meta name="theme-color" content="#f1e1f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#24183a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#170b12" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#170b12" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:locale" content="ru_RU">
@@ -432,6 +432,7 @@ def head(title, desc, canonical, base, extra_ld, css_href, prefix):
 <link rel="manifest" href="{prefix}manifest.webmanifest">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="{css_href}">
+<link rel="stylesheet" href="/stranicy.css?v=1">
 {THEME_JS}
 <script type="application/ld+json">
 {json.dumps(extra_ld, ensure_ascii=False, indent=1)}
@@ -444,7 +445,7 @@ def header(prefix):
     return f"""<body>
 <div class="wrap">
 <header class="top">
-  <a class="logo" href="{prefix}">{LOGO_SVG}{BRAND}</a>
+  <a class="logo" href="{prefix}">{LOGO_SVG}<b>Любовь</b> <i>в цифрах</i></a>
   <span class="age" title="Только для совершеннолетних">18+</span>
   <nav>
     <a class="btn opt" href="{prefix}goroda/">Города</a>

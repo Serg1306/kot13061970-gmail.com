@@ -58,7 +58,7 @@ export function pairPage({ a, b }, publicUrl = '') {
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#470a1b">
+<meta name="theme-color" content="#170b12">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -84,10 +84,11 @@ form.again{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}form.again label
 form.again input{height:44px;border:0;border-radius:12px;padding:0 .6rem;font:500 1rem var(--f);color-scheme:light}form.again .btn{grid-column:1/-1}
 .toast{position:fixed;left:50%;bottom:1rem;translate:-50% 0;background:#fff;color:#3b0a18;border-radius:14px;padding:.6rem 1rem;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
 footer{margin-top:2.5rem;color:var(--muted);font-size:.85rem}footer a{color:inherit}</style>
+<link rel="stylesheet" href="/stranicy.css?v=1">
 </head>
 <body>
 <div class="wrap">
-<header><a class="logo" href="/">Любовь в цифрах</a><span class="age">18+</span></header>
+<header><a class="logo" href="/"><b>Любовь</b> <i>в цифрах</i></a><span class="age">18+</span></header>
 <h1>Совместимость ${dots(a)} и ${dots(b)}</h1>
 <div class="card">
 <div class="top"><div class="pct">${r.total}<small>%</small></div><div><b>${esc(L.verdictOf(r.total))}</b><br><span class="muted">${esc(fa.z.glyph)} ${esc(fa.z.name)} + ${esc(fb.z.name)} ${esc(fb.z.glyph)} · аркан пары «${esc(r.arc[0])}»</span></div></div>

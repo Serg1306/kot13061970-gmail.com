@@ -97,7 +97,7 @@ function page({ url, title, desc, crumbs, body, ld }) {
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#470a1b">
+<meta name="theme-color" content="#170b12">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -108,11 +108,12 @@ function page({ url, title, desc, crumbs, body, ld }) {
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>${STYLE}${CALC_CSS}</style>
+<link rel="stylesheet" href="/stranicy.css?v=1">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
 <div class="wrap">
-<header><a class="logo" href="/">Любовь в цифрах</a><span class="age">18+</span></header>
+<header><a class="logo" href="/"><b>Любовь</b> <i>в цифрах</i></a><span class="age">18+</span></header>
 <p class="crumbs">${crumbs}</p>
 ${body}
 ${FOOT}
