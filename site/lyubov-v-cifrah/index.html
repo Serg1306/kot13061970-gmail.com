@@ -9,8 +9,8 @@
 <link rel="canonical" href="https://lyubovvcifrah.ru/">
 <meta name="description" content="Сайт знакомств, который подбирает партнёра по дате рождения: число судьбы, знак зодиака, восточный год и аркан пары.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#470a1b" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#470a1b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#170b12" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#170b12" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -30,10 +30,11 @@
 <meta name="twitter:title" content="Любовь в цифрах — знакомства по дате рождения">
 <meta name="twitter:description" content="Сайт знакомств, который подбирает партнёра по дате рождения: число судьбы, знак зодиака, восточный год и аркан пары.">
 <meta name="twitter:image" content="https://lyubovvcifrah.ru/og-image.jpg">
-<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="fonts/fonts.css?v=83">
 <link rel="stylesheet" href="mix.css?v=68">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="app.css?v=81">
+<link rel="stylesheet" href="app.css?v=83">
+<link rel="stylesheet" href="zhurnal.css?v=83">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://lyubovvcifrah.ru/#website","url":"https://lyubovvcifrah.ru/","name":"Любовь в цифрах","description":"Сайт знакомств, который подбирает партнёра по дате рождения: число судьбы, знак зодиака, восточный год и аркан пары.","inLanguage":"ru","publisher":{"@id":"https://lyubovvcifrah.ru/#organization"}},{"@type":"Organization","@id":"https://lyubovvcifrah.ru/#organization","name":"Любовь в цифрах","url":"https://lyubovvcifrah.ru/","logo":{"@type":"ImageObject","url":"https://lyubovvcifrah.ru/icons/favicon-120.png"},"legalName":"ООО «ЦИФРА И РЕШЕНИЕ»","email":"b1.u@bk.ru","address":{"@type":"PostalAddress","postalCode":"623107","addressRegion":"Свердловская обл.","addressLocality":"Первоуральск","streetAddress":"пер. Серова, д. 14","addressCountry":"RU"}},{"@type":"FAQPage","@id":"https://lyubovvcifrah.ru/#faq","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Как считается совместимость?","acceptedAnswer":{"@type":"Answer","text":"Мы сравниваем ваши даты рождения по четырём системам: число судьбы (30%), знак зодиака и стихия (25%), восточный год (25%) и аркан пары (20%). В анкете человека видно, из чего сложился процент."}},{"@type":"Question","name":"Нужна ли регистрация, чтобы узнать совместимость?","acceptedAnswer":{"@type":"Answer","text":"Нет. Калькулятор, разбор пары и разбор по дате рождения работают без регистрации. Анкета нужна только для знакомства и переписки."}},{"@type":"Question","name":"Кто видит мою дату рождения?","acceptedAnswer":{"@type":"Answer","text":"В анкете показываем возраст, знак и число судьбы. Сама дата нужна только для расчёта совместимости. С VIP можно скрыть и возраст."}},{"@type":"Question","name":"Как написать человеку?","acceptedAnswer":{"@type":"Answer","text":"Откройте анкету и нажмите «Написать». Первым можно бесплатно написать до 15 новым людям в день, с VIP — без ограничения; отвечать можно всегда. Если человек разрешил писать только при взаимной симпатии, сначала поставьте ему симпатию."}},{"@type":"Question","name":"Как не попасть на мошенников?","acceptedAnswer":{"@type":"Answer","text":"Не переводите деньги людям с сайта, не сообщайте коды из СМС и данные карты. Номера карт в переписке мы не пропускаем, а ссылки и телефоны — пока собеседник вам не ответил. Если кто-то просит деньги, нажмите в его анкете «Пожаловаться»."}}]}]}</script>
 </head>
 <body>
@@ -42,6 +43,7 @@
   <header class="top">
     <a class="logo" href="#" id="home">
       <canvas class="logo-ball" data-logo3d data-fallback="icons/logo-3d-256.png" width="60" height="60" aria-hidden="true"></canvas>
+      <span class="nv-mark" data-raw aria-hidden="true"><b>ЛЮБОВЬ</b><i>в цифрах</i><small>18+</small></span>
       <span class="logo-txt"><span class="logo-name">Любовь в цифрах</span><span class="logo-motto">В какой бы части Земли ты ни находился, мы найдём твою половинку!</span></span>
     </a>
     <nav>
@@ -56,50 +58,40 @@
 
 <main id="landing" class="t">
   <div class="mx home-only">
-    <section class="mx-hero mx-static" aria-labelledby="mxH1">
-      <div class="mx-stage">
-        <div class="mx-pad">
-          <div class="mx-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <div class="mx-sheet mx-cover">
-            <p class="mx-top"><span>Отрывной</span><span>календарь пары</span></p>
-            <h1 class="mx-cal" id="mxH1">Любовь в&nbsp;цифрах</h1>
-            <div class="mx-who">Две даты рождения — один процент</div>
-            <form class="mx-hcalc mx-hcalc-in" data-hero-calc novalidate>
-              <label><span>Ваша дата</span><input type="date" name="a" min="1920-01-01" required></label>
-              <label><span>Дата партнёра</span><input type="date" name="b" min="1920-01-01" required></label>
-              <button class="g3 g3-brand g3-sm" type="submit">Узнать совместимость</button>
-            </form>
-          </div>
+    <!-- Новая главная «вечерний журнал» (24.12.2026, макет одобрен владельцем). Стили — zhurnal.css -->
+    <section class="nv-hero" aria-labelledby="mxH1">
+      <img class="nv-hero-img" src="media/nv-hero.webp" alt="Мужчина и женщина улыбаются друг другу в кафе" width="1024" height="720" fetchpriority="high">
+      <div class="nv-hero-in">
+        <h1 class="nv-h1" id="mxH1"><span>Найдите того,</span> <em>кто совпадёт</em></h1>
+        <div class="nv-lead">
+          <p>Знакомства по дате рождения. Рядом с каждой анкетой видно, насколько вы подходите друг другу и в чём именно.</p>
+          <div class="nv-act"><a class="nv-btn" href="#join" data-cta="Создать анкету бесплатно">Создать анкету бесплатно</a><span class="nv-small">Вход через VK, Яндекс или почту</span></div>
+          <p class="nv-small mx-hcount" id="hCount" hidden><span>Анкет на сайте:</span> <b data-raw></b></p>
         </div>
-        <div class="mx-film">
-          <video src="media/hero-boat.mp4" poster="media/frames/f001.webp" muted loop playsinline preload="none" aria-label="Пара на носу лодки подплывает к причалу"></video>
-          <div class="mx-sticky mx-n1 on"><b>3 и 9</b>Числа судьбы из одной семьи: ритм жизни совпадает</div>
-          <div class="mx-sticky mx-n2 on"><b>Огонь + воздух</b>Стихии усиливают друг друга</div>
-          <div class="mx-sticky mx-n3 on"><b>Обезьяна + Дракон</b>Союзники по восточному кругу</div>
-        </div>
-        <p class="mx-hnote"><span>Бесплатно и без регистрации</span> · <a href="#join" data-cta>Создать анкету</a><span class="mx-hcount" id="hCount" hidden> · <span>Анкет на сайте:</span> <b data-raw></b></span></p>
-        <form class="mx-hcalc mx-hcalc-m" data-hero-calc novalidate>
-          <p class="mx-hlead">Две даты рождения — один процент</p>
+        <form class="mx-hcalc nv-calc" data-hero-calc novalidate>
+          <div class="nv-calc-t"><h2>Проверьте вашу пару</h2><p>Бесплатно и без регистрации</p></div>
           <label><span>Ваша дата</span><input type="date" name="a" min="1920-01-01" required></label>
           <label><span>Дата партнёра</span><input type="date" name="b" min="1920-01-01" required></label>
-          <button class="g3 g3-brand g3-sm" type="submit">Узнать совместимость</button>
+          <button class="nv-btn nv-dark" type="submit">Узнать совместимость</button>
         </form>
       </div>
     </section>
 
-    <!-- «Разборы» (18.12.2026, просьба владельца): все платные разборы сразу под первым экраном; плитка открывает окно покупки -->
-    <section class="mx-reps" id="razbory" aria-labelledby="repsTitle">
-      <div class="mx-reps-in">
-        <div class="mx-reps-head"><h2 id="repsTitle">Разборы по дате рождения</h2><p>Без регистрации: разбор откроется сразу после оплаты, ссылка придёт на почту</p></div>
-        <ul class="mx-reps-grid">
-          <li><button class="mx-rep" type="button" data-rep="birth"><b>Разбор по дате рождения</b><span>Характер, любовь, работа и деньги — 21 раздел</span><em>99 ₽</em></button></li>
-          <li><button class="mx-rep" type="button" data-rep="pair"><b>Полный разбор пары</b><span>Сильные стороны, ссоры, деньги и быт, удачные месяцы — 15 разделов</span><em>99 ₽</em></button></li>
-          <li><button class="mx-rep" type="button" data-rep="friend"><b>Разбор друзей</b><span>Дружба, а в полном разборе — ещё работа и общее дело</span><em>от 99 ₽</em></button></li>
-          <li><button class="mx-rep" type="button" data-rep="life"><b>Деньги, быт и удачные периоды</b><span>Как вы обращаетесь с деньгами, удачные годы, месяцы и дни</span><em>99 ₽</em></button></li>
-          <li><button class="mx-rep" type="button" data-rep="gift"><b>Подарить разбор или VIP</b><span>Открытка со ссылкой и кодом придёт на почту</span><em>от 99 ₽</em></button></li>
+    <section class="nv-sec nv-two" aria-labelledby="nvHow">
+      <div>
+        <h2 class="nv-h2" id="nvHow"><span>Процент, который</span> <em>можно прочитать</em></h2>
+        <p class="nv-p">Совместимость складывается из четырёх систем. Мы показываем каждую, поэтому сразу есть о чём заговорить.</p>
+        <ul class="nv-sys">
+          <li><b data-raw>30%</b><span>Число судьбы</span></li>
+          <li><b data-raw>25%</b><span>Знак и стихия</span></li>
+          <li><b data-raw>25%</b><span>Восточный год</span></li>
+          <li><b data-raw>20%</b><span>Аркан пары</span></li>
         </ul>
+        <p class="nv-note">Расчёты носят развлекательный характер.</p>
       </div>
+      <img src="media/nv-pair.webp" alt="Женщина и мужчина выходят навстречу друг другу из двух больших телефонов" width="960" height="980" loading="lazy" decoding="async">
     </section>
+
 
     <section class="mx-live" id="live" hidden aria-labelledby="liveTitle">
       <div class="mx-live-in">
@@ -114,10 +106,46 @@
         <a class="mx-live-more g3 g3-sm" href="#join" id="liveMore" data-cta>Смотреть все анкеты</a>
       </div>
     </section>
+    <!-- «Разборы» (18.12.2026, просьба владельца): строка открывает окно покупки -->
+    <section class="nv-sec nv-prices" id="razbory" aria-labelledby="repsTitle">
+      <div>
+        <h2 class="nv-h2 nv-h2-s">Бесплатно</h2>
+        <ul class="nv-list">
+          <li>Калькулятор совместимости</li>
+          <li>Анкета и просмотр анкет</li>
+          <li>Первые сообщения: до 15 новым людям в день</li>
+          <li>Ответы без ограничений</li>
+        </ul>
+        <a class="nv-btn" href="#join" data-cta="Создать анкету бесплатно">Создать анкету бесплатно</a>
+      </div>
+      <div>
+        <h2 class="nv-h2 nv-h2-s" id="repsTitle">Разборы по дате рождения</h2>
+        <ul class="nv-list nv-reps">
+          <li><button class="nv-rep" type="button" data-rep="birth"><b>Разбор по дате рождения</b><span>Характер, любовь, работа и деньги — 21 раздел</span><em>99 ₽</em></button></li>
+          <li><button class="nv-rep" type="button" data-rep="pair"><b>Полный разбор пары</b><span>Сильные стороны, ссоры, деньги и быт, удачные месяцы — 15 разделов</span><em>99 ₽</em></button></li>
+          <li><button class="nv-rep" type="button" data-rep="friend"><b>Разбор друзей</b><span>Дружба, а в полном разборе — ещё работа и общее дело</span><em>от 99 ₽</em></button></li>
+          <li><button class="nv-rep" type="button" data-rep="life"><b>Деньги, быт и удачные периоды</b><span>Как вы обращаетесь с деньгами, удачные годы, месяцы и дни</span><em>99 ₽</em></button></li>
+          <li><button class="nv-rep" type="button" data-rep="gift"><b>Подарить разбор или VIP</b><span>Открытка со ссылкой и кодом придёт на почту</span><em>от 99 ₽</em></button></li>
+        </ul>
+        <p class="nv-note">Без регистрации: разбор откроется сразу после оплаты, ссылка придёт на почту</p>
+      </div>
+    </section>
+
+    <section class="nv-sec" aria-labelledby="nvWeek">
+      <div class="nv-week">
+        <img src="media/nv-street.webp" alt="Пара встретилась на вечерней зимней улице" width="960" height="980" loading="lazy" decoding="async">
+        <div>
+          <h2 class="nv-h2" id="nvWeek"><em>Пара недели</em></h2>
+          <p>Каждую среду в 17:00 по Москве мы выбираем вам одного человека, самого совместимого среди участников. Участие бесплатное.</p>
+          <a class="nv-btn nv-white" href="#join" data-cta="Участвовать">Участвовать</a>
+        </div>
+      </div>
+    </section>
+
     <a class="mx-fillbar g3 g3-brand g3-sm" href="#join" id="fillBar" data-fill hidden>Заполнить анкету и познакомиться</a>
 
   
-    <section class="mx-match" data-scene aria-labelledby="mxMaTitle">
+    <section class="mx-match nv-off" data-scene aria-labelledby="mxMaTitle">
       <div class="mx-stage">
         <h2 class="mx-sr" id="mxMaTitle">Совпадение</h2>
         <figure class="mx-pola mx-a"><img src="media/avatar-f-13.jpg" alt="Она" width="600" height="800" loading="lazy" decoding="async"><figcaption class="mx-hand">21.10 · Весы</figcaption></figure>
@@ -130,7 +158,7 @@
       </div>
     </section>
   
-    <section class="mx-booth" id="snimok" data-scene aria-labelledby="mxBoTitle">
+    <section class="mx-booth nv-off" id="snimok" data-scene aria-labelledby="mxBoTitle">
       <div class="mx-stage">
         <figure class="mx-bpola" style="--k:0" aria-hidden="true"><img src="media/pair-3.webp" alt="" width="600" height="800" loading="lazy" decoding="async"></figure>
         <figure class="mx-bpola" style="--k:1" aria-hidden="true"><img src="media/avatar-f-6.jpg" alt="" width="600" height="800" loading="lazy" decoding="async"></figure>
@@ -393,7 +421,7 @@
       </div>
     </section>
 
-    <section class="mx-today" data-scene aria-labelledby="mxTTitle">
+    <section class="mx-today nv-off" data-scene aria-labelledby="mxTTitle">
       <div class="mx-stage">
         <div class="mx-big">
           <p class="mx-top"><span id="mxTY">2026</span><span id="mxTW">сегодня</span></p>
@@ -689,6 +717,7 @@
 </main>
 
 <footer class="t-foot">
+  <div class="nv-last"><p>Ваш человек тоже ищет. Помогите ему вас найти.</p><a class="nv-btn" href="#join" data-cta="Создать анкету бесплатно">Создать анкету бесплатно</a></div>
   <div class="foot-cols">
     <nav aria-labelledby="fcLegal"><h3 id="fcLegal">Правовая информация</h3><a href="oferta.html">Оферта, оплата и возврат</a><a href="terms.html">Пользовательское соглашение</a><a href="privacy.html">Политика конфиденциальности</a><a href="consent.html">Согласие на обработку данных</a><a href="recommendations.html">Правила рекомендаций</a></nav>
     <nav aria-labelledby="fcService"><h3 id="fcService">Сервис</h3><a href="#razbory">Разборы по дате рождения</a><a href="#how">Как это работает</a><a href="/calc">Калькулятор совместимости</a><a href="#podarit" data-gift-open>Подарить разбор</a><a href="/sovety/">Советы о знакомствах</a><a href="sovmestimost-znakov/">Совместимость знаков зодиака</a><a href="sovmestimost-chisel/">Совместимость чисел судьбы</a><a href="#prices">Цены</a><a href="goroda/">Знакомства по городам</a><a href="app.html">Установить приложение</a></nav>
@@ -748,7 +777,7 @@
 <script src="scroll.js?v=68" defer></script>
 <script src="compat.js?v=68" defer></script>
 <script src="logo3d.js" defer></script>
-<script src="boot.js?v=81" data-app="app.js?v=81" defer></script>
+<script src="boot.js?v=83" data-app="app.js?v=83" defer></script>
 <script src="globe.js" defer></script>
 <script src="alive.js?v=68" defer></script>
 <script src="wheel-date.js?v=68" defer></script>
