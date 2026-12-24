@@ -2563,8 +2563,10 @@
     if (homeCity && !pool.some(p => p.city === homeCity)) homeCity = '';
     const list = pool.filter(p => !homeCity || p.city === homeCity)
       .map(p => ({ p, pct: pctOf(mine, p) }))
-      .sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0));
+      .sort((a, b) => (u ? 0 : b.p.hasPhoto - a.p.hasPhoto) || (b.pct ?? 0) - (a.pct ?? 0));
     $('#cities').hidden = !pool.length && !u;
+    $('#cityBirthBox').hidden = Boolean(u);
+    if (!u && document.activeElement !== $('#cityBirth')) $('#cityBirth').value = guestBirth();
     $('#homeCities').innerHTML = cityChips(pool, homeCity);
     $('#cityCount').textContent = many(list.length) ? `${list.length} анкет${homeCity ? `, ${homeCity}` : ''}` : '';
     $('#cityGrid').innerHTML = list.slice(0, homeShown).map(({ p, pct }) => {
@@ -2638,7 +2640,9 @@
     }).join('');
     const more = $('#liveMore');
     more.hidden = browsing();
-    more.textContent = u ? 'Смотреть все анкеты' : 'Войти и смотреть всех';
+    more.textContent = 'Смотреть все анкеты';
+    // гость смотрит всех по городам без входа (24.12.2026, решение владельца)
+    more.href = u ? '#join' : '#cities';
   }
   $('#liveCities').addEventListener('click', e => {
     const b = e.target.closest('[data-city]'); if (!b) return;
@@ -2659,10 +2663,17 @@
         .then(r => { p.guestRes = { ...r.res, b: guestBirth() }; openPerson(id, guestBirth()); }).catch(() => toast('Не получилось посчитать совместимость. Попробуйте ещё раз.'));
       return;
     }
+    // в общем списке по городам — своё поле даты: блок «Уже на сайте» там не виден
     const box = $('#liveBirthBox');
-    if (!$('#live').hidden && !box.hidden) { box.scrollIntoView({ block: 'center' }); $('#liveBirth').focus({ preventScroll: true }); }
+    if (document.body.classList.contains('more') && !$('#cityBirthBox').hidden) { $('#cityBirthBox').scrollIntoView({ block: 'center' }); $('#cityBirth').focus({ preventScroll: true }); }
+    else if (!$('#live').hidden && !box.hidden) { box.scrollIntoView({ block: 'center' }); $('#liveBirth').focus({ preventScroll: true }); }
     toast('Укажите дату рождения: так мы покажем совместимость с этим человеком.');
   }
+  $('#cityBirth').addEventListener('change', e => {
+    const b = e.target.value;
+    if (valid(b) && ageOf(b) < 18) { toast('Сайт только для тех, кому есть 18 лет.'); return; }
+    if (valid(b)) { store.set('guestBirth', b); renderLive(); renderCities(); }
+  });
   $('#liveBirth').addEventListener('change', e => {
     const b = e.target.value;
     if (valid(b) && ageOf(b) < 18) { toast('Сайт только для тех, кому есть 18 лет.'); return; }

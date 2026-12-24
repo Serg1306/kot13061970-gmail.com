@@ -256,13 +256,19 @@ test('подробности анкеты как на Mamba: семья, тел�
   assert.equal((await a.get('/api/account/export')).body.profile.langs.length, 0);
 });
 
-test('гостям список людей показывает только анкеты с фото, вошедшим — всех', async () => {
+test('гость видит всех, как и вошедший: анкеты с фото первыми, без согласия на показ — нет', async () => {
   const withPhoto = await srv.user('guest-photo@example.ru', { name: 'С фото' });
   const noPhoto = await srv.user('guest-nophoto@example.ru', { name: 'Без фото' });
   await withPhoto.post('/api/photos', { dataUrl: JPEG });
   const guest = (await srv.client().get('/api/people')).body.people.map(p => p.id);
   assert.ok(guest.includes(withPhoto.id));
-  assert.ok(!guest.includes(noPhoto.id));
+  assert.ok(guest.includes(noPhoto.id));
+  assert.equal((await srv.client().get(`/api/people/${noPhoto.id}/compat?birth=1990-05-17`)).status, 200);
+  assert.ok(noPhoto.id in (await srv.client().get('/api/people/compat?birth=1990-05-17')).body.pct);
+  assert.ok(guest.indexOf(withPhoto.id) < guest.indexOf(noPhoto.id));
+  srv.app.db.run('UPDATE users SET consent_public_at = NULL WHERE id = ?', noPhoto.id);
+  assert.ok(!(await srv.client().get('/api/people')).body.people.some(p => p.id === noPhoto.id));
+  assert.equal((await srv.client().get(`/api/people/${noPhoto.id}/compat?birth=1990-05-17`)).status, 404);
   assert.ok(await person(withPhoto, noPhoto.id), 'в кабинете анкета без фото видна');
 });
 

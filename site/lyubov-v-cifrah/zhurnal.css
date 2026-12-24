@@ -341,3 +341,20 @@ body.in-app .game .round.no { color: #c2225a; }
 /* планшет и узкое окно: ссылки меню повторяют разделы страницы, новому человеку важнее «Войти» и «Регистрация» в одну строку */
 @media (min-width: 761px) and (max-width: 1180px) { body.guest:not(.in-app) .top nav a.btn.ghost:not(#_):not(#_) { display: none; } }
 @media (max-width: 900px) and (min-width: 481px) { body.guest:not(.in-app) .top nav select.lang:not(#_) { max-width: 130px; } }
+
+/* Сколько людей на сайте — сразу под заголовком (24.12.2026, просьба владельца) */
+.nv-count { margin: 22px 0 0; }
+.nv-count[hidden] { display: none; }
+.nv-count + .nv-lead { margin-top: 18px; }
+#landing .nv-count a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 4px 18px; border: 1px solid rgb(255 255 255 / .55); border-radius: 28px; background: rgb(23 11 18 / .55); color: #fff; font: 500 18px/1.2 'Golos Text', sans-serif; text-decoration: none; }
+.nv-count b { font: 600 26px/1 var(--nv-head); color: var(--nv-pink); }
+@media (max-width: 760px) {
+  .nv-hero::before, .nv-hero::after, #landing .nv-hero-img { height: 356px; }
+  .nv-count { margin-top: 10px; }
+  #landing .nv-count a { font-size: 16px; padding: 2px 16px; }
+  .nv-count b { font-size: 22px; }
+  #landing .nv-count:not([hidden]) ~ .nv-calc:not(#_) { margin-top: 12px; }
+}
+.nv-citybirth { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 18px; font: 500 16px/1.4 'Golos Text', sans-serif; }
+.nv-citybirth[hidden] { display: none; }
+.nv-citybirth input { min-height: 48px; box-sizing: border-box; padding: 6px 16px; border: 1.5px solid var(--nv-field); border-radius: 28px; background: transparent; color: inherit; font: inherit; }
