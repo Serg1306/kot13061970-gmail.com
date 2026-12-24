@@ -73,8 +73,8 @@ export function guestPeopleOut(db, users, now = Date.now()) {
 export default function peopleRoutes(route) {
   // Список анкет работает и без входа (карусель и города на главной). С сессией — без себя и заблокированных.
   // Невидимки в списке есть: режим невидимки влияет только на визиты.
-  // Гостям (главная, города) анкеты без одобренного фото не показываем: пустые карточки выглядят как заброшенный сайт.
-  // В кабинете вошедшие видят всех.
+  // Гость видит столько же анкет, сколько вошедший (решение владельца 24.12.2026): настоящее число людей сразу, с фото — первыми.
+  // Без фото — только те, кто дал согласие на показ анкеты посетителям сайта (consent_public_at).
   route('GET', '/api/people', ({ app, user, ip }) => {
     const { db } = app;
     // Выгрузку анкет скриптом ограничиваем: гостю — 60 запросов за 10 минут с адреса, вошедшему — 120 за 10 минут.
@@ -82,9 +82,9 @@ export default function peopleRoutes(route) {
     const now = Date.now();
     const me = user ? user.id : '';
     const rows = db.all(`SELECT * FROM users u WHERE u.name IS NOT NULL AND u.banned = 0 AND u.id != :me
-        AND (:me != '' OR EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved'))
+        AND (:me != '' OR u.consent_public_at IS NOT NULL OR EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved'))
         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.from_id = :me AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = :me))
-      ORDER BY (u.boost_until > :now) DESC, u.boost_until DESC, u.last_seen DESC LIMIT 200`, { me, now });
+      ORDER BY (:me = '' AND EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved')) DESC, (u.boost_until > :now) DESC, u.boost_until DESC, u.last_seen DESC LIMIT 200`, { me, now });
     if (!user) return { people: guestPeopleOut(db, rows, now), guest: true };
     return { people: peopleOut(db, rows, me, now) };
   }, { auth: 'optional' });
@@ -96,7 +96,7 @@ export default function peopleRoutes(route) {
     if (!birth) fail(400, 'bad_birth');
     const { db } = app;
     const rows = db.all(`SELECT u.id, u.birth FROM users u WHERE u.name IS NOT NULL AND u.banned = 0
-      AND EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved') LIMIT 200`);
+      AND (u.consent_public_at IS NOT NULL OR EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved')) LIMIT 200`);
     const pct = {};
     for (const r of rows) { const v = compatPct(birth, r.birth); if (v !== null) pct[r.id] = v; }
     return { pct };
@@ -108,7 +108,7 @@ export default function peopleRoutes(route) {
     const birth = guestBirth(url);
     if (!birth) fail(400, 'bad_birth');
     const other = app.db.get(`SELECT * FROM users u WHERE u.id = ? AND u.name IS NOT NULL AND u.banned = 0
-      AND EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved')`, params.id);
+      AND (u.consent_public_at IS NOT NULL OR EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved'))`, params.id);
     if (!other || !BIRTH_RE.test(other.birth || '')) fail(404, 'not_found');
     return { res: lvc().compat(birth, other.birth) };
   }, { auth: 'optional' });
