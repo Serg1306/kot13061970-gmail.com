@@ -30,11 +30,11 @@
 <meta name="twitter:title" content="Любовь в цифрах — знакомства по дате рождения">
 <meta name="twitter:description" content="Сайт знакомств, который подбирает партнёра по дате рождения: число судьбы, знак зодиака, восточный год и аркан пары.">
 <meta name="twitter:image" content="https://lyubovvcifrah.ru/og-image.jpg">
-<link rel="stylesheet" href="fonts/fonts.css?v=87">
+<link rel="stylesheet" href="fonts/fonts.css?v=88">
 <link rel="stylesheet" href="mix.css?v=68">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="app.css?v=87">
-<link rel="stylesheet" href="zhurnal.css?v=87">
+<link rel="stylesheet" href="app.css?v=88">
+<link rel="stylesheet" href="zhurnal.css?v=88">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://lyubovvcifrah.ru/#website","url":"https://lyubovvcifrah.ru/","name":"Любовь в цифрах","description":"Сайт знакомств, который подбирает партнёра по дате рождения: число судьбы, знак зодиака, восточный год и аркан пары.","inLanguage":"ru","publisher":{"@id":"https://lyubovvcifrah.ru/#organization"}},{"@type":"Organization","@id":"https://lyubovvcifrah.ru/#organization","name":"Любовь в цифрах","url":"https://lyubovvcifrah.ru/","logo":{"@type":"ImageObject","url":"https://lyubovvcifrah.ru/icons/favicon-120.png"},"legalName":"ООО «ЦИФРА И РЕШЕНИЕ»","email":"b1.u@bk.ru","address":{"@type":"PostalAddress","postalCode":"623107","addressRegion":"Свердловская обл.","addressLocality":"Первоуральск","streetAddress":"пер. Серова, д. 14","addressCountry":"RU"}},{"@type":"FAQPage","@id":"https://lyubovvcifrah.ru/#faq","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Как считается совместимость?","acceptedAnswer":{"@type":"Answer","text":"Мы сравниваем ваши даты рождения по четырём системам: число судьбы (30%), знак зодиака и стихия (25%), восточный год (25%) и аркан пары (20%). В анкете человека видно, из чего сложился процент."}},{"@type":"Question","name":"Нужна ли регистрация, чтобы узнать совместимость?","acceptedAnswer":{"@type":"Answer","text":"Нет. Калькулятор, разбор пары и разбор по дате рождения работают без регистрации. Анкета нужна только для знакомства и переписки."}},{"@type":"Question","name":"Кто видит мою дату рождения?","acceptedAnswer":{"@type":"Answer","text":"В анкете показываем возраст, знак и число судьбы. Сама дата нужна только для расчёта совместимости. С VIP можно скрыть и возраст."}},{"@type":"Question","name":"Как написать человеку?","acceptedAnswer":{"@type":"Answer","text":"Откройте анкету и нажмите «Написать». Первым можно бесплатно написать до 15 новым людям в день, с VIP — без ограничения; отвечать можно всегда. Если человек разрешил писать только при взаимной симпатии, сначала поставьте ему симпатию."}},{"@type":"Question","name":"Как не попасть на мошенников?","acceptedAnswer":{"@type":"Answer","text":"Не переводите деньги людям с сайта, не сообщайте коды из СМС и данные карты. Номера карт в переписке мы не пропускаем, а ссылки и телефоны — пока собеседник вам не ответил. Если кто-то просит деньги, нажмите в его анкете «Пожаловаться»."}}]}]}</script>
 </head>
 <body>
@@ -466,7 +466,7 @@
     </div>
     <div class="reg">
       <div>
-        <h2 id="regTitle">Регистрация за минуту</h2>
+        <h2 id="regTitle" tabindex="-1">Регистрация за минуту</h2>
         <p class="reg-gift" id="regGift" hidden>Вас пригласил друг: 7 дней VIP в подарок, когда добавите фото в анкету.</p>
         <p style="color:var(--muted);margin-top:1rem">Дата рождения нужна для расчёта совместимости. В анкете другие видят возраст, знак и число судьбы, а возраст можно скрыть с VIP.</p>
         <ol class="steps-list" id="steps">
@@ -485,10 +485,12 @@
           <div class="field" id="codeField" hidden><label for="fCode" id="codeLabel">Код из письма</label><input id="fCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр"></div>
           <button class="linkish auth-alt" type="button" id="authAlt" hidden>Войти по почте</button>
         </div>
+        <section class="reg-people reg-only consent-only" id="regPeople" aria-live="polite" hidden></section>
+        <div class="reg-known reg-only consent-only" id="regKnown" hidden><p><b id="regKnownName" data-raw></b><span id="regKnownRest" data-raw></span></p><button class="linkish" type="button" id="regKnownEdit">Изменить</button></div>
         <div class="wiz-head reg-only" id="wizHead" hidden><span>Шаг <b id="wizNum">1</b></span></div>
         <div class="wstep" data-step="1">
-        <div class="field reg-only"><label for="fName">Имя</label><input id="fName" autocomplete="given-name" maxlength="30" required></div>
-        <div class="field reg-only"><label>Я</label>
+        <div class="field reg-only known-hide"><label for="fName">Имя</label><input id="fName" autocomplete="given-name" maxlength="30" required></div>
+        <div class="field reg-only known-hide"><label>Я</label>
           <div class="seg">
             <input type="radio" name="g" id="gM" value="m"><label for="gM">мужчина</label>
             <input type="radio" name="g" id="gF" value="f" checked><label for="gF">девушка</label>
@@ -501,8 +503,8 @@
             <input type="radio" name="s" id="sA" value="a"><label for="sA">не важно</label>
           </div>
         </div>
-        <div class="field reg-only"><label for="fBirth">Дата рождения</label><input type="date" id="fBirth" required><p class="birth-hint">Прокрутите и выберите дату</p></div>
-        <div class="preview reg-only" id="preview" aria-live="polite"></div>
+        <div class="field reg-only known-hide"><label for="fBirth">Дата рождения</label><input type="date" id="fBirth" required><p class="birth-hint">Прокрутите и выберите дату</p></div>
+        <div class="preview reg-only known-hide" id="preview" aria-live="polite"></div>
         <div class="field reg-only"><label for="fCity">Город</label>
           <input id="fCity" list="cityList" autocomplete="address-level2" maxlength="60" placeholder="Начните вводить, например Москва" required>
           <datalist id="cityList"></datalist>
@@ -779,7 +781,7 @@
 <script src="scroll.js?v=68" defer></script>
 <script src="compat.js?v=68" defer></script>
 <script src="logo3d.js" defer></script>
-<script src="boot.js?v=87" data-app="app.js?v=87" defer></script>
+<script src="boot.js?v=88" data-app="app.js?v=88" defer></script>
 <script src="globe.js" defer></script>
 <script src="alive.js?v=68" defer></script>
 <script src="wheel-date.js?v=68" defer></script>

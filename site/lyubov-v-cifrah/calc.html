@@ -99,7 +99,7 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
 /* Прямая ссылка на сайт — только внутри Telegram (на сайте есть шапка и подвал). Решение владельца 05.12.2026. */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
-<link rel="stylesheet" href="/stranicy.css?v=1">
+<link rel="stylesheet" href="/stranicy.css?v=2">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://lyubovvcifrah.ru/calc#page","url":"https://lyubovvcifrah.ru/calc","name":"Совместимость по дате рождения в процентах — калькулятор","description":"Проверьте совместимость пары по дате рождения: бесплатный тест покажет процент по числу судьбы, знаку зодиака, восточному году и аркану. Без регистрации.","inLanguage":"ru","isPartOf":{"@id":"https://lyubovvcifrah.ru/#website"},"breadcrumb":{"@id":"https://lyubovvcifrah.ru/calc#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://lyubovvcifrah.ru/calc#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://lyubovvcifrah.ru/"},{"@type":"ListItem","position":2,"name":"Совместимость по дате рождения","item":"https://lyubovvcifrah.ru/calc"}]},{"@type":"FAQPage","@id":"https://lyubovvcifrah.ru/calc#faq","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Как проверить совместимость по дате рождения?","acceptedAnswer":{"@type":"Answer","text":"Выберите свою дату и дату партнёра, затем нажмите «Узнать совместимость». Калькулятор сравнит пару по четырём системам и покажет общий процент."}},{"@type":"Question","name":"Какой процент считается хорошим?","acceptedAnswer":{"@type":"Answer","text":"От 85% это редкое совпадение. От 72 до 84% хорошая пара, есть о чём поговорить. От 60 до 71% можно попробовать. Ниже 60% ритмы разные, но всё решает встреча."}},{"@type":"Question","name":"Нужно ли знать время и место рождения?","acceptedAnswer":{"@type":"Answer","text":"Нет, достаточно двух дат рождения."}},{"@type":"Question","name":"Это бесплатно?","acceptedAnswer":{"@type":"Answer","text":"Да, процент совместимости бесплатный и доступен без регистрации. Анкета нужна, чтобы знакомиться и переписываться, она тоже бесплатная."}},{"@type":"Question","name":"Насколько точен результат?","acceptedAnswer":{"@type":"Answer","text":"Это развлекательный расчёт: он опирается на нумерологию, астрологию и восточный календарь, а не на научные данные. Процент может стать поводом для разговора, но отношения решают сами люди."}}]}]}</script>
 </head>
 <body>
@@ -128,6 +128,8 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
       <p class="verdict" aria-live="polite"><span><span class="sr" id="srPct"></span><span id="verdict"></span></span></p>
     </div>
     <ul class="facts" id="facts"></ul>
+    <button class="btn send" type="button" id="sendPair">Отправить ему / ей</button>
+    <p class="send-note" id="sendNote" role="status">Человек откроет ваш общий разбор. Регистрация для этого не нужна.</p>
     <p class="more"><a id="paraLink" href="/">Подробнее о вашей паре →</a></p>
 
     <div class="join">
@@ -219,7 +221,14 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
   $('#inVk').href = '/api/oauth/vk?' + oauthQuery();
   $('#inYa').href = '/api/oauth/yandex?' + oauthQuery();
 
-  var sent = false;
+  var sent = false, pairShare = null;
+  $('#sendPair').addEventListener('click', async function () {
+    if (!pairShare) return;
+    goal('pair_share', { from: 'calc' });
+    if (navigator.share) { try { await navigator.share({ title: 'Любовь в цифрах', text: pairShare.text, url: pairShare.url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(pairShare.text + ': ' + pairShare.url); $('#sendPair').textContent = 'Ссылка скопирована — отправьте её'; }
+    catch (e) { $('#sendNote').textContent = pairShare.url; }
+  });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var a = f.a.value, b = f.b.value;
@@ -236,6 +245,8 @@ input[type=date] { height: 48px; border: 0; border-radius: 12px; padding: 0 12px
     rows.forEach(function (x) { var li = document.createElement('li'), s = document.createElement('span'), v = document.createElement('b'); s.textContent = x[0]; v.textContent = x[1]; li.append(s, v); $('#facts').append(li); });
     $('#paraLink').href = '/para/' + slug(a, b);
     $('#paraLink').textContent = 'Подробнее о паре ' + fmt(a) + ' + ' + fmt(b) + ' →';
+    pairShare = { url: location.origin + '/para/' + slug(a, b) + '?utm_source=share&utm_medium=pair', text: 'Посмотри наш разбор совместимости по датам рождения — ' + r.total + '%' };
+    $('#sendPair').textContent = 'Отправить ему / ей';
     var res = $('#res'); res.hidden = false;
     showPoster(r.total, L.verdictOf(r.total));
     if (ageOf(a) >= 18) store.set('guestBirth', a);

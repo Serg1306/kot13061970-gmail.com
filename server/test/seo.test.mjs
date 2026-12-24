@@ -47,7 +47,7 @@ test('разбор пары: свой адрес /para/ДД-ММ-ГГГГ-i-ДД
   const html = await r.text();
   assert.match(html, /Совместимость 24\.03\.1992 и 17\.02\.1988/);
   assert.match(html, /rel="canonical" href="https:\/\/lyubovvcifrah\.ru\/para\/24-03-1992-i-17-02-1988"/);
-  assert.match(html, /Отправить разбор партнёру/);
+  assert.match(html, /Отправить ему \/ ей/);
   assert.match(html, /Аркан пары/);
   // форма без скрипта ведёт на адрес разбора
   const q = await get('/para/?a=1992-03-24&b=1988-02-17', 'lyubovvcifrah.ru');
