@@ -28,6 +28,7 @@ import authRoutes from './routes/auth.mjs';
 import oauthRoutes from './routes/oauth.mjs';
 import payRoutes, { checkPendingOrders } from './routes/pay.mjs';
 import peopleRoutes from './routes/people.mjs';
+import statsRoutes from './routes/stats.mjs';
 import profileRoutes from './routes/profile.mjs';
 import okBotRoutes from './routes/okbot.mjs';
 import { createOkBot } from './okbot.mjs';
@@ -73,7 +74,7 @@ export function createApp(env = process.env, { log = console } = {}) {
   app.notify = createNotifier(app);
 
   const router = createRouter();
-  for (const add of [authRoutes, oauthRoutes, profileRoutes, peopleRoutes, actionRoutes, payRoutes, adminRoutes, okBotRoutes]) add(router.route);
+  for (const add of [authRoutes, oauthRoutes, profileRoutes, peopleRoutes, actionRoutes, payRoutes, adminRoutes, okBotRoutes, statsRoutes]) add(router.route);
   // Бот «ПАРА» в сообщениях группы ОК (включается командой lyubov-okbot): отвечает на вебхук /api/ok/webhook/<секрет>.
   app.okBot = config.okBot ? createOkBot(config.okBot, { log: logger, publicUrl: config.publicUrl }) : null;
 

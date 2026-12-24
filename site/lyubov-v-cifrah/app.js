@@ -3437,7 +3437,9 @@
     const inv = q.get('ref');
     if (inv && /^[0-9a-f]{16}$/.test(inv) && !store.get('ref')) store.set('ref', inv);
     q.delete('ref');
-    if (s || inv) history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    // переход из рекламного поста или клипа — сразу к калькулятору: две даты и процент на первом экране
+    const toCalc = s && ['post', 'clip', 'cpc', 'ad'].includes(String(new URLSearchParams(location.search).get('utm_medium') || '').toLowerCase()) && !location.hash && !q.has('check') && !q.has('d1');
+    if (s || inv) history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + (toCalc ? '#calc' : location.hash));
   }
   rememberAdSource();
   if (store.get('seenResult')) document.body.classList.add('seen-result');

@@ -131,6 +131,14 @@
     run();
   }
   if (typeof document !== 'undefined') document.querySelectorAll('[data-calc]').forEach(initCalc);
+  // Сколько человек заполнили анкету в городе за неделю — только настоящее число с сервера и только от трёх.
+  if (typeof document !== 'undefined') document.querySelectorAll('[data-city-live]').forEach(el => {
+    fetch('/api/stats/city?c=' + encodeURIComponent(el.getAttribute('data-city-live'))).then(r => r.ok ? r.json() : null).then(r => {
+      if (!r || !(r.week >= 3)) return;
+      el.textContent = 'За последнюю неделю здесь заполнили анкету: ' + r.week + ' чел.';
+      el.hidden = false;
+    }).catch(() => {});
+  });
 
   /* ---------- честный счётчик анкет: в каком городе сколько людей ---------- */
   // Пока людей мало, страница города прямо пишет, сколько анкет, и зовёт стать первым.
