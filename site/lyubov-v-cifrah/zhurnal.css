@@ -1,6 +1,6 @@
 /* Главная «вечерний журнал», 24.12.2026 (макет одобрен владельцем).
    Светлые страницы, тёмные только главные блоки; Oswald — заголовки, Playfair Display Italic — акцентные слова, Golos Text — текст.
-   Подключается последним и действует только на главную и «Как это работает»: кабинет (body.in-app) не меняется. */
+   Подключается последним. Сначала правила главной (body:not(.in-app)), в конце файла — кабинет (body.in-app). */
 body:not(.in-app) {
   --nv-ink: #24121b; --nv-dark: #170b12; --nv-paper: #fbf7f9; --nv-soft: #5c424e; --nv-line: #dfcbd4; --nv-field: #c9aeba;
   --nv-red: #d42a62; --nv-red-t: #c2225a; --nv-pink: #ff9dbd; --nv-blush: #f4e6ec;
@@ -240,3 +240,81 @@ body:not(.in-app) .cookie-note a { color: #b01f4e; }
 body:not(.in-app) .top nav .g3.g3-sm.btn:not(#_):not(#_):not(#_):not(#_) { margin: 0; align-self: center; }
 body:not(.in-app) dialog .g3.g3-blue:not(#_):not(#_):not(#_) { background: #fff; color: #24121b; box-shadow: inset 0 0 0 1.5px #24121b; }
 body:not(.in-app) .rp-price { color: #b01f4e; }
+
+/* невысокий экран ноутбука: калькулятор виден без прокрутки */
+@media (min-width: 1101px) and (max-height: 820px) {
+  .nv-hero-in { padding-top: 112px; }
+  #landing .nv-h1 { font-size: clamp(48px, 5.4vw, 72px); }
+  .nv-lead { margin-top: 16px; padding-bottom: 30px; }
+  .nv-lead > p:first-child { font-size: 18px; }
+  .nv-act { margin-top: 18px; }
+  .nv-lead .mx-hcount { display: inline-block; margin-top: 8px; }
+  #landing .nv-calc:not(#_) { padding-block: 18px; }
+}
+
+/* ==================== КАБИНЕТ (24.12.2026): те же светлые страницы ==================== */
+html:has(body.in-app) { background: #fbf7f9; }
+:root:root:root:root body.in-app {
+  --nv-ink: #24121b; --nv-dark: #170b12; --nv-red: #d42a62; --nv-red-t: #c2225a; --nv-head: 'Oswald', 'Golos Text', sans-serif; --nv-it: 'Playfair Display', Georgia, serif;
+  --t-bg: #fbf7f9; --t-surface: #f3e8ed; --t-paper: #fff; --t-ink: #24121b; --t-muted: #5c424e;
+  --t-accent: #d42a62; --t-accent-ink: #fff; --t-field-ink: #24121b;
+  --paper: #fbf7f9; --card: #fff; --ink: #24121b; --muted: #5c424e; --line: #e4d3db;
+  --bg-mid: #fbf7f9; --bg-pink: #fbeaf0; --bg-blue: #eaf0fb;
+  --rose: #c2225a; --sea: #2456b3; --plum: #6b3fa0; --good: #1c7a45;
+  --brand: #d42a62; --brand-a: #d42a62; --brand-b: #d42a62;
+  --wheel-bg: #fff; --wheel-ink: #24121b; --wheel-muted: #7b5f6b; --wheel-line: #c9aeba; --wheel-accent: #d42a62;
+  background: #fbf7f9; color: #24121b; color-scheme: light;
+}
+/* шапка — как на главной */
+body.in-app .top { background: #170b12; box-shadow: 0 0 0 100vmax #170b12; padding-block: 14px; }
+body.in-app .top .logo:not(#_) { font-size: 26px; gap: 8px; color: #fff; }
+body.in-app .top .logo :is(.logo-ball, .logo-motto):not(#_):not(#_) { display: none; }
+html[lang="ru"] body.in-app .top .logo .nv-mark { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+html[lang="ru"] body.in-app .top .logo .logo-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html:not([lang="ru"]) body.in-app .top .logo-name { font: 600 1em/1.4 var(--nv-head); }
+body.in-app .top nav .btn { color: #fff; font-size: 16px; font-weight: 500; }
+body.in-app .top #themeBtn { display: none; }
+body.in-app .top nav .btn:not(.ghost):not(.lang):not(#_):not(#_):not(#_):not(#_) { background: none; color: #fff; border: 1px solid rgb(255 255 255 / .65); min-height: 44px; padding: 6px 20px; box-shadow: none; }
+/* кнопки */
+body.in-app :is(.g3, .btn:not(.ghost):not(.icon):not(.lang), .t-btn):not(#_):not(#_):not(#_) {
+  background: #fff; color: #24121b; border: 0; border-radius: 28px; box-shadow: inset 0 0 0 1.5px #24121b; text-shadow: none; filter: none; transform: none; min-height: 48px; padding: 8px 22px; line-height: 1.25; }
+body.in-app.in-app.in-app.in-app :is(.g3-brand, .btn.rose, .btn.solid, .t-btn):not(#_):not(#_):not(#_) { background: #d42a62; color: #fff; box-shadow: none; }
+body.in-app :is(.g3, .btn, .t-btn):not(#_):not(#_):not(#_)::before, body.in-app :is(.g3, .btn, .t-btn):not(#_):not(#_):not(#_)::after { content: none; display: none; }
+@media (hover: hover) and (pointer: fine) {
+  body.in-app :is(.g3, .btn:not(.ghost):not(.icon):not(.lang), .t-btn):not(#_):not(#_):not(#_):hover { background: #f3e8ed; }
+  body.in-app.in-app.in-app.in-app :is(.g3-brand, .btn.rose, .btn.solid, .t-btn):not(#_):not(#_):not(#_):hover { background: #b01f4e; color: #fff; }
+}
+body.in-app :is(.g3, .btn, .t-btn, .round):not(#_):not(#_):not(#_):focus-visible { outline: 3px solid #d42a62; outline-offset: 3px; }
+/* галочки и кружки */
+input:is([type=checkbox], [type=radio]):not(.seg input):not(.interest-picks input):not(.sr):not(#_) { background: #fff; box-shadow: inset 0 0 0 1.5px #8d6f7c; }
+input:is([type=checkbox], [type=radio]):not(.seg input):not(.interest-picks input):not(.sr):not(#_):checked { box-shadow: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 72% no-repeat #d42a62; }
+input[type=radio]:not(.seg input):not(.interest-picks input):not(.sr):not(#_):checked { background: radial-gradient(circle, #fff 0 26%, #d42a62 31%); }
+input:is([type=checkbox], [type=radio]):not(.seg input):not(.interest-picks input):not(.sr):not(#_):focus-visible { outline: 3px solid #d42a62; }
+/* заголовки, меню, счётчики */
+body.in-app #app :is(.view-title, h2) { font-family: var(--nv-head); font-weight: 600; letter-spacing: 0; line-height: 1.15; }
+body.in-app .view-title { font-size: clamp(32px, 3.4vw, 44px); }
+body.in-app :is(.side-nav .n.hot, .tabbar .n.hot, .menu-n, .un) { background: #c2225a; color: #fff; }
+/* места, где был вписан бордовый или белый цвет */
+body.in-app :is(.alert-box, .gift-offer, .rep, .rp-more) { background: #fff; box-shadow: inset 0 0 0 1px #e4d3db; color: #24121b; }
+@media (hover: hover) and (pointer: fine) { body.in-app .rep:hover { background: #fbf1f5; } }
+body.in-app .rep em { color: #c2225a; }
+body.in-app .rep:focus-visible { outline-color: #d42a62; }
+body.in-app dialog .dlg { background: #fff; color: #24121b; }
+body.in-app .t-foot { background: #170b12; color: #f4e6ec; --t-ink: #f4e6ec; --t-muted: #dcc3ce; }
+@media (max-width: 760px) {
+  body.in-app .top { padding-block: 10px; }
+  body.in-app .top .logo:not(#_):not(#_) { font-size: clamp(18px, 5.2vw, 22px); gap: 6px; }
+  body.in-app .nv-mark small { display: none; }
+  body.in-app .top nav .btn:not(.ghost):not(.lang):not(#_):not(#_):not(#_):not(#_) { min-height: 42px; padding: 6px 14px; font-size: 15px; }
+}
+/* переписка */
+body.in-app { --bg: #fbf7f9; }
+body.in-app .send-row .btn.rose:not(#_):not(#_):not(#_)::after { content: '➤'; display: inline; position: static; inset: auto; width: auto; height: auto; background: none; box-shadow: none; color: #fff; font-size: 1.15rem; }
+body.in-app .send-row .btn.rose:not(#_):not(#_):not(#_) { min-width: 48px; padding-inline: 14px; }
+body.in-app .chat .msg.mine { background: #d42a62; color: #fff; }
+body.in-app .chat .msg:not(.mine):not(.sticker) { background: #f3e8ed; color: #24121b; }
+body.in-app .chat .msg.sticker { background: none; }
+body.in-app .t-foot { padding-inline: max(16px, calc((100% - 1120px) / 2)); }
+@media (min-width: 761px) { body.in-app #app { padding-top: 22px; } }
+body.in-app .game .round.no { color: #c2225a; }
+@media (max-width: 760px) { body.in-app.in-app .chat.has-thread .thread-head .btn:not(#_):not(#_):not(#_) { min-height: 42px; min-width: 42px; padding: 0 .6rem; font-size: .85rem; } }
