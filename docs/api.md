@@ -56,9 +56,16 @@ Signal       = { id, from: id, t: ms, data: object }
 - `GET /api/account/export` → файл JSON (`Content-Disposition: attachment; filename="lyubov-v-cifrah-data.json"`) со всеми данными о себе (152-ФЗ, ст. 14): `profile, consents {processingAt, publicAt, version, ip}, wallet, photos, verification, likes {given, receivedCount}, passes, matches, friends, blocked, messages (свои и мне: текст, ссылки на голосовые), posts, visits {madeByMe, receivedCount}, gifts {sent, received}, reportsFiled, orders, events`. О других людях — только их id или количество. Не чаще 5 раз в час (`429 rate_limited`).
 - Почта удалённого забаненного аккаунта: `auth/start` и `auth/verify` → `403 banned` (хранится только HMAC-хэш почты, 3 года).
 
+## Привлечение
+
+- `POST /api/pair { d1, d2 }` (даты `YYYY-MM-DD`, не в будущем; без входа можно) → `{ id, ref }` — короткая ссылка «Проверь нас с тобой»: `/?pair=<id>`. Пара хранится 90 дней, даты в адрес не попадают; `ref` — id автора, если он вошёл. Не больше 30 ссылок в час с IP.
+- `GET /api/pair/:id` → `{ d1, d2, ref }` или `404`. Сайт меняет даты местами: получатель — «партнёр».
+- Приглашения: `?ref=<id пользователя>` запоминается в браузере при первом визите и уходит в `auth/verify` как `src.r` (или `r` в `GET /api/oauth/…`); в базе — `users.ref_by`. Когда приглашённый впервые заполняет анкету, каждые 3 таких человека дают пригласившему 30 дней VIP (не больше 10 раз) и событие `system`.
+- `GET /api/stats/city?c=<город>` → `{ city, week }` — сколько анкет в городе заполнено за 7 дней; страницы городов показывают число от 3.
+
 ## Своя анкета
 
-- `GET /api/me` → `401 {error:"auth"}` или `{ user: User|null, wallet: Wallet, photos: Photo[], admin: bool, banned: bool }`.
+- `GET /api/me` → `401 {error:"auth"}` или `{ user: User|null, wallet: Wallet, photos: Photo[], invited: number, inviteStep: 3, admin: bool, banned: bool }`. `invited` — сколько человек по ссылке `?ref=<id>` заполнили анкету.
 - `PUT /api/profile { name, birth, g, seek, city, about, lang, consent, consentPublic }` → `{ user }`. Проверки (строки обрезаются, внутренние пробелы в имени и городе схлопываются):
   - `name` — `/^[\p{L}\p{M}][\p{L}\p{M} .'’-]{0,39}$/u`, иначе `400 bad_name`;
   - `city` — `/^[\p{L}\p{M}0-9][\p{L}\p{M}0-9 .,'’()-]{0,59}$/u`, иначе `400 bad_city`;

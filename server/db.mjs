@@ -185,6 +185,14 @@ CREATE TABLE IF NOT EXISTS oauth_ids (
 );
 CREATE INDEX IF NOT EXISTS oauth_user ON oauth_ids(user_id);
 -- Почты удалённых забаненных (только HMAC-хэш), чтобы они не могли зарегистрироваться снова. Хранятся 3 года.
+-- Короткие ссылки «Проверь нас с тобой»: пара дат хранится 90 дней, в адресе только id.
+CREATE TABLE IF NOT EXISTS pair_links (
+  id TEXT PRIMARY KEY,
+  d1 TEXT NOT NULL,
+  d2 TEXT NOT NULL,
+  from_id TEXT,
+  created_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS banned_emails (
   email_hash TEXT PRIMARY KEY,
   reason TEXT NOT NULL,
@@ -194,7 +202,7 @@ CREATE TABLE IF NOT EXISTS banned_emails (
 
 // Колонки, добавленные после первого выпуска: в старой базе их создаём через ALTER TABLE.
 const COLUMNS = {
-  users: { consent_public_at: 'INTEGER', consent_version: 'TEXT', consent_ip: 'TEXT', ban_reason: 'TEXT', goal: 'TEXT', interests: 'TEXT', height: 'INTEGER', kids: 'TEXT', smoke: 'TEXT', src: 'TEXT', marital: 'TEXT', body: 'TEXT', drink: 'TEXT', edu: 'TEXT', home: 'TEXT', income: 'TEXT', job: 'TEXT', langs: 'TEXT' },
+  users: { consent_public_at: 'INTEGER', consent_version: 'TEXT', consent_ip: 'TEXT', ban_reason: 'TEXT', goal: 'TEXT', interests: 'TEXT', height: 'INTEGER', kids: 'TEXT', smoke: 'TEXT', src: 'TEXT', ref_by: 'TEXT', marital: 'TEXT', body: 'TEXT', drink: 'TEXT', edu: 'TEXT', home: 'TEXT', income: 'TEXT', job: 'TEXT', langs: 'TEXT' },
   orders: { confirmed_at: 'INTEGER', refunded_at: 'INTEGER', refund_note: 'TEXT', last_checked_at: 'INTEGER', payment_id: 'TEXT' },
 };
 

@@ -4,6 +4,7 @@ import { LANGS, langOf } from '../langs.mjs';
 import { decodeImage, removeFile, saveFile } from '../media.mjs';
 import { isVip, myPhotos, userOut } from '../model.mjs';
 import { CHOICES, DETAIL_KEYS, parseDetails } from '../options.mjs';
+import { rewardInviter } from './growth.mjs';
 
 const MAX_PHOTOS = 10;
 const invalid = field => fail(400, 'invalid', { field });
@@ -50,6 +51,7 @@ export default function profileRoutes(route) {
     if (!user.consent_public_at && body.consentPublic !== true) fail(400, 'consent_public_required');
     const now = Date.now();
     const fresh = !user.consent_at || !user.consent_public_at;
+    const firstProfile = !user.consent_at;
     db.tx(() => {
       db.run('UPDATE users SET name = ?, birth = ?, g = ?, seek = ?, city = ?, about = ?, lang = ? WHERE id = ?',
         p.name, p.birth, p.g, p.seek, p.city, p.about, body.lang ? p.lang : user.lang, user.id);
@@ -63,6 +65,7 @@ export default function profileRoutes(route) {
         db.run('UPDATE users SET consent_at = COALESCE(consent_at, ?), consent_public_at = COALESCE(consent_public_at, ?), consent_version = ?, consent_ip = ? WHERE id = ?',
           now, now, app.config.consentVersion, String(ip || '').slice(0, 64), user.id);
       }
+      if (firstProfile) rewardInviter(db, user);
     });
     return { user: userOut(meAgain(db, user.id)) };
   }, { auth: 'user' });

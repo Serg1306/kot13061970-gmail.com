@@ -212,6 +212,15 @@ WIDGET_JS = r"""
     run();
   }
   if (typeof document !== 'undefined') document.querySelectorAll('[data-calc]').forEach(initCalc);
+  // Сколько человек заполнили анкету в городе за неделю — только настоящее число с сервера и только от трёх.
+  if (typeof document !== 'undefined') document.querySelectorAll('[data-city-live]').forEach(el => {
+    const city = el.getAttribute('data-city-live');
+    fetch('/api/stats/city?c=' + encodeURIComponent(city)).then(r => r.ok ? r.json() : null).then(r => {
+      if (!r || !(r.week >= 3)) return;
+      el.textContent = 'За последнюю неделю здесь заполнили анкету: ' + r.week + ' чел.';
+      el.hidden = false;
+    }).catch(() => {});
+  });
   if (typeof module !== 'undefined' && module.exports) module.exports = { compat, lifePath, zodiac, eastern, arcanum, scoreNumerology, scoreZodiac, scoreEastern, verdictOf };
   else if (typeof window !== 'undefined') window.LVC = { compat, verdictOf };
 """
@@ -327,6 +336,8 @@ section.block { padding: 2.2rem 0; border-top: 1px solid var(--line); }
 .group h2 { font-size: 1.3rem; }
 .final { text-align: center; }
 .final p { margin-inline: auto; }
+.city-live { display: inline-block; background: var(--card); border: 1.5px solid var(--rose); color: var(--ink); border-radius: 999px; padding: .35rem 1rem; font-weight: 600; }
+.city-live[hidden] { display: none; }
 
 footer { border-top: 1px solid var(--line); margin-top: 1rem; padding: 1.6rem 0 2.2rem; color: var(--muted); font-size: .88rem; }
 footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin-bottom: .7rem; }
@@ -529,6 +540,7 @@ def city_page(c, base, all_cities):
 
   <section class="block final">
     <h2>Ваша пара {esc(nprep)} уже может быть на сайте</h2>
+    <p class="city-live" data-city-live="{esc(name)}" hidden></p>
     <p>Регистрация бесплатная и занимает минуту: имя, дата рождения, город и фото. Сайт только для тех, кому исполнилось 18 лет.</p>
     <p><a class="btn rose big" href="{esc(cta)}">Найти пару {esc(nprep)}</a></p>
   </section>
@@ -582,6 +594,11 @@ def index_page(base, cities):
 def sitemap(base, cities):
     urls = [("/", "1.0", "weekly"), ("/goroda/", "0.8", "weekly")]
     urls += [(f"/goroda/{c[0]}.html", "0.7", "monthly") for c in cities]
+    # страницы совместимости пар (tools/make_pair_pages.mjs) — сохраняем, если они уже сгенерированы
+    pairs_dir = os.path.join(SITE, "sovmestimost")
+    if os.path.isdir(pairs_dir):
+        files = sorted(f for f in os.listdir(pairs_dir) if f.endswith(".html") and f != "index.html")
+        urls += [("/sovmestimost/", "0.8", "monthly")] + [(f"/sovmestimost/{f}", "0.6", "monthly") for f in files]
     urls += [("/privacy.html", "0.3", "yearly"), ("/consent.html", "0.2", "yearly"), ("/terms.html", "0.3", "yearly"), ("/oferta.html", "0.3", "yearly")]
     body = "\n".join(
         f"  <url><loc>{esc(base + u)}</loc><lastmod>{TODAY}</lastmod><changefreq>{f}</changefreq><priority>{p}</priority></url>" for u, p, f in urls)

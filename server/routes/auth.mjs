@@ -6,6 +6,7 @@ import { fail } from '../http.mjs';
 import { langOf, textFor } from '../langs.mjs';
 import { SUPPORT, addEvent, myPhotos, newUserId, sha256, userOut, walletOf } from '../model.mjs';
 import { deleteUser, exportUser, isEmailBanned } from '../pd.mjs';
+import { INVITE_STEP, invitedCount, inviterOf } from './growth.mjs';
 import { normPhone } from '../sms.mjs';
 
 const CODE_TTL = 10 * 60 * 1000;
@@ -64,12 +65,12 @@ export function adSource(src) {
 }
 
 // Новый пользователь: приветствие от поддержки и системное событие.
-export function createUser(db, email, lang, src = null) {
+export function createUser(db, email, lang, src = null, refBy = null) {
   const id = newUserId();
   const now = Date.now();
   const t = textFor(WELCOME, lang);
   db.tx(() => {
-    db.run('INSERT INTO users (id, email, lang, src, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?)', id, email, lang, src, now, now);
+    db.run('INSERT INTO users (id, email, lang, src, ref_by, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)', id, email, lang, src, refBy, now, now);
     db.run("INSERT INTO messages (from_id, to_id, t, kind, text) VALUES (?, ?, ?, 'text', ?)", SUPPORT, id, now, t.support);
     addEvent(db, id, 'system', null, t.event);
   });
@@ -169,7 +170,7 @@ export default function authRoutes(route) {
     let user = db.get('SELECT * FROM users WHERE email = ?', email);
     if (!user) {
       if (isEmailBanned(app, email)) fail(403, 'banned');
-      user = createUser(db, email, row.lang, adSource(body.src));
+      user = createUser(db, email, row.lang, adSource(body.src), inviterOf(db, body.src?.r));
     }
     startSession(user.id);
     return { user: userOut(user) };
@@ -205,6 +206,7 @@ export default function authRoutes(route) {
     ...(!user.name && app.oauthHints?.get(user.id) ? { hint: app.oauthHints.get(user.id).hint } : {}),
     wallet: walletOf(user),
     photos: myPhotos(app.db, user.id),
+    invited: invitedCount(app.db, user.id), inviteStep: INVITE_STEP,
     admin: app.config.adminEmails.has(user.email),
     banned: Boolean(user.banned),
   }), { auth: 'user', banned: true });

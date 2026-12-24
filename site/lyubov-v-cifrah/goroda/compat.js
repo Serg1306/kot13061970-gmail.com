@@ -131,6 +131,15 @@
     run();
   }
   if (typeof document !== 'undefined') document.querySelectorAll('[data-calc]').forEach(initCalc);
+  // Сколько человек заполнили анкету в городе за неделю — только настоящее число с сервера и только от трёх.
+  if (typeof document !== 'undefined') document.querySelectorAll('[data-city-live]').forEach(el => {
+    const city = el.getAttribute('data-city-live');
+    fetch('/api/stats/city?c=' + encodeURIComponent(city)).then(r => r.ok ? r.json() : null).then(r => {
+      if (!r || !(r.week >= 3)) return;
+      el.textContent = 'За последнюю неделю здесь заполнили анкету: ' + r.week + ' чел.';
+      el.hidden = false;
+    }).catch(() => {});
+  });
   if (typeof module !== 'undefined' && module.exports) module.exports = { compat, lifePath, zodiac, eastern, arcanum, scoreNumerology, scoreZodiac, scoreEastern, verdictOf };
   else if (typeof window !== 'undefined') window.LVC = { compat, verdictOf };
 })();
