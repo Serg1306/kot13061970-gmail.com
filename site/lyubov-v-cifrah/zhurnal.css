@@ -328,9 +328,13 @@ body.in-app .game .round.no { color: #c2225a; }
   .top nav .nv-reg { min-height: 44px; margin-left: 2px; padding: 6px 15px; font-size: 15px; }
   /* рядом с «Регистрацией» «Войти» — простым словом, чтобы шапка поместилась в одну строку */
   body.guest:not(.in-app) .top nav #navJoin.g3.g3-sm.btn:not(#_):not(#_):not(#_):not(#_):not(#_) { border: 0; padding: 6px 6px; min-height: 44px; font-size: 15px; }
-  /* вторая кнопка — сразу под калькулятором, до текста */
-  .nv-lead { display: flex; flex-direction: column; margin-top: 18px; }
-  .nv-lead .nv-act { order: -1; margin: 0 0 18px; }
+  /* «Зарегистрироваться бесплатно» — на первом экране, над калькулятором (25.12.2026, просьба владельца);
+     .nv-lead растворяется, чтобы кнопка встала под заголовок, а текст — под калькулятор */
+  .nv-lead { display: contents; }
+  .nv-lead .nv-act { margin: 14px 0 0; gap: 8px; justify-content: center; }
+  .nv-lead .nv-act .nv-btn { padding-inline: 12px; }
+  .nv-lead .nv-small { color: var(--nv-blush); font-size: 15px; }
+  .nv-lead > p:first-child { order: 2; margin-top: 22px; }
 }
 /* узкий телефон: выбор языка — под шапкой справа, иначе логотип упирается в него */
 @media (max-width: 480px) {
@@ -349,7 +353,8 @@ body.in-app .game .round.no { color: #c2225a; }
 #landing .nv-count a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 4px 18px; border: 1px solid rgb(255 255 255 / .55); border-radius: 28px; background: rgb(23 11 18 / .55); color: #fff; font: 500 18px/1.2 'Golos Text', sans-serif; text-decoration: none; }
 .nv-count b { font: 600 26px/1 var(--nv-head); color: var(--nv-pink); }
 @media (max-width: 760px) {
-  .nv-hero::before, .nv-hero::after, #landing .nv-hero-img { height: 356px; }
+  .nv-hero::before, .nv-hero::after, #landing .nv-hero-img { height: 440px; }
+  .nv-hero-in { padding-top: 140px; }
   .nv-count { margin-top: 10px; }
   #landing .nv-count a { font-size: 16px; padding: 2px 16px; }
   .nv-count b { font-size: 22px; }
