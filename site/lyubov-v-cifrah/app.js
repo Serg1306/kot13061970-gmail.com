@@ -3839,9 +3839,12 @@
     adminLogin() {
       if (document.body.classList.contains('in-app')) leaveApp();
       LIVE.authed = false; LIVE.by = 'email';
+      // enterApp закрывает окно входа и убирает #admin-login из адреса, а по адресу решаем, что показывать.
+      if (location.hash !== '#admin-login') history.replaceState(null, '', location.pathname + location.search + '#admin-login');
       $('#codeField').hidden = true; $('#err').textContent = '';
       LIVE.needAuth(true);
-      $('#joined').hidden = true;
+      // у вошедшего форма спрятана: без этого окно открывалось пустым
+      $('#joined').hidden = true; $('.reg').hidden = false;
       $('#regTitle').textContent = 'Вход администратора';
       openJoin();
       $('#fEmail').focus({ preventScroll: true });
