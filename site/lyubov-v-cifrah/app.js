@@ -3917,8 +3917,8 @@
       if (!v || !u?.consentAt || u.consentVersion === v) return;
       const P = (k, ru) => esc(phrase(k, ru, {}));
       $('#dlgBody').innerHTML = `<div data-raw>
-        <div class="head"><h3>${esc(tr('Отметьте два пункта, чтобы продолжить'))}</h3><button class="x" type="button" aria-label="${P('rcLater', 'Позже')}" data-close>×</button></div>
-        <label class="check" style="margin-top:.8rem"><input type="checkbox" id="rcA"> <span>${P('rcA', 'Даю согласие на обработку персональных данных')} (<a href="consent.html" target="_blank" rel="noopener">${P('rcRead', 'прочитать')}</a>)</span></label>
+        <div class="head" style="justify-content:flex-end"><button class="x" type="button" aria-label="${P('rcLater', 'Позже')}" data-close>×</button></div>
+        <label class="check"><input type="checkbox" id="rcA"> <span>${P('rcA', 'Даю согласие на обработку персональных данных')} (<a href="consent.html" target="_blank" rel="noopener">${P('rcRead', 'прочитать')}</a>)</span></label>
         <label class="check" style="margin:.8rem 0"><input type="checkbox" id="rcB"> <span>${P('rcB', 'Разрешаю показывать мою анкету другим пользователям')} (<a href="soglasie-pokaz.html" target="_blank" rel="noopener">${P('rcRead', 'прочитать')}</a>)</span></label>
         <p><a href="privacy.html" target="_blank" rel="noopener">${P('rcPolicy', 'Политика обработки данных')}</a></p>
         <p class="err" id="rcErr" role="alert"></p>
