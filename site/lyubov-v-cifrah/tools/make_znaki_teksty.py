@@ -12,7 +12,7 @@ for k, a, b, c in rows:
         s, n = re.subn(rf'(<h2>{h}</h2><p>).*?(</p>)', lambda m: m[1] + e(t) + m[2], s, count=1, flags=re.S); assert n == 1, (k, h)
     x, y = k.split('-')
     ul = re.search(r'<ul class="grid">.*?</ul>', s, re.S)
-    li = [l for l in re.findall(r'<li>.*?</li>', ul[0]) if set(re.search(r'/([a-z]+-[a-z]+)\.html', l)[1].split('-')) & {x, y} and f'/{k}.html' not in l]
+    li = [l for l in re.findall(r'<li>.*?</li>', ul[0]) if re.search(r'/[a-z]+-[a-z]+\.html', l) and set(re.search(r'/([a-z]+-[a-z]+)\.html', l)[1].split('-')) & {x, y} and f'/{k}.html' not in l]
     assert li, k
     all_ = '<li><a href="https://lyubovvcifrah.ru/sovmestimost-znakov/">Все 78 пар</a></li>'
     s = s.replace(ul[0], '<ul class="grid">' + nl + nl.join(li + [all_]) + nl + '</ul>')
