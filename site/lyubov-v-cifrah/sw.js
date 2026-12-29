@@ -7,7 +7,7 @@
      (личные данные и фото удалённых анкет не должны оседать в кэше).
    - Push: полезная нагрузка JSON { title, body, url } → уведомление; клик открывает или фокусирует вкладку.
    Чтобы обновить кэш у всех, увеличьте VERSION. */
-const VERSION = 'v91';
+const VERSION = 'v92';
 const STATIC = `lvc-static-${VERSION}`;
 const PAGES = `lvc-pages-${VERSION}`;
 const FONTS = `lvc-fonts-${VERSION}`;
@@ -32,7 +32,9 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.filter(n => n.startsWith('lvc-') && !KEEP.includes(n)).map(n => caches.delete(n)));
-    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.enable(); } catch (e) {} }
+    // Предзагрузку страниц выключаем (до v92 была включена): запрос к /api/, который мы не перехватываем, браузер отправлял
+    // дважды, и вход через VK ID и Яндекс ID заканчивался ошибкой «Ссылка для входа устарела».
+    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.disable(); } catch (e) {} }
     await self.clients.claim();
   })());
 });

@@ -75,6 +75,12 @@ async function importAvatar(app, user, url) {
   } catch (e) { app.log.error(`аватарка: ${e.message || e.code}`); }
 }
 
+// Старый service worker (до v92) просил браузер заранее загрузить страницу, и вход уходил на сервер дважды: лишний запрос
+// тратил одноразовое состояние, а человек видел «Ссылка для входа устарела». Лишний запрос узнаём по заголовку
+// и ничего по нему не делаем: его ответ браузер всё равно выбрасывает.
+const isPreload = req => Boolean(req.headers['service-worker-navigation-preload']);
+const skipPreload = res => { res.writeHead(204, { 'cache-control': 'no-store' }); res.end(); };
+
 export default function oauthRoutes(route) {
   const states = new Map();
   const prune = () => { const now = Date.now(); for (const [k, v] of states) if (now - v.t > STATE_TTL) states.delete(k); };
@@ -89,6 +95,7 @@ export default function oauthRoutes(route) {
 
   // Кнопка на сайте ведёт сюда, отсюда — на страницу входа VK или Яндекса.
   route('GET', '/api/oauth/:provider', ({ app, req, res, url, params, ip }) => {
+    if (isPreload(req)) return skipPreload(res);
     const c = conf(app, params.provider);
     app.limiter.check(`oauth:${ip}`, 30, 600e3);
     prune();
@@ -106,6 +113,7 @@ export default function oauthRoutes(route) {
 
   // Возврат от провайдера: код → профиль → аккаунт и сессия. Ошибки показываем на сайте, в окне входа.
   route('GET', '/api/oauth/:provider/callback', async ({ app, req, res, url, params, startSession }) => {
+    if (isPreload(req)) return skipPreload(res);
     const c = conf(app, params.provider);
     const q = url.searchParams, state = q.get('state') || '';
     const saved = STATE_RE.test(state) && states.get(state);

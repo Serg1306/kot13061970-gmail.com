@@ -182,3 +182,18 @@ test('аватарка из VK ID и Яндекс ID становится пер
   await signIn('vk', 14, { extra: '&device_id=d14' });
   assert.equal(photos('+79120000014').length, 0);
 });
+
+test('лишний запрос предзагрузки от старого service worker не портит вход', async () => {
+  const pre = { 'service-worker-navigation-preload': 'true' };
+  const start = await get('/api/oauth/vk?lang=ru');
+  const extra = await fetch(srv.base + '/api/oauth/vk?lang=ru', { redirect: 'manual', headers: pre });
+  assert.equal(extra.status, 204);
+  assert.equal(cookieOf(extra, 'lvc_o'), undefined, 'cookie настоящего запроса не перезаписываем');
+  const to = new URL(start.headers.get('location')), state = to.searchParams.get('state'), cookie = cookieOf(start, 'lvc_o');
+  mock.challenges.set('good-12', to.searchParams.get('code_challenge'));
+  const url = `/api/oauth/vk/callback?code=good-12&device_id=d&state=${state}`;
+  assert.equal((await fetch(srv.base + url, { redirect: 'manual', headers: { ...pre, cookie } })).status, 204);
+  const back = await get(url, cookie);
+  assert.equal(back.headers.get('location'), '/#join');
+  assert.ok(cookieOf(back, 'lvc_s'));
+});

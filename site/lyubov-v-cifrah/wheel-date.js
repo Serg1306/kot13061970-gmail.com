@@ -5,6 +5,8 @@
 // Чтобы оставить у поля обычный календарь, добавьте ему атрибут data-no-wheel.
 // На телефоне: колёсики крутятся пальцем, строки 44 px, значение выбирается, когда колесо остановилось.
 // Если поле стоит внутри <label>, нажатие на колёсико не открывает календарь телефона.
+// Атрибут data-wheel-pick (регистрация): пока человек не выбрал сам, на колёсиках стоит «день», «месяц», «год»,
+// и дата считается введённой, только когда выбраны все три.
 // Внутри фотобудки (.mx-booth) , калькулятора первого экрана (.mx-hcalc) и форм разборов (.mx-rb-form) колёсики компактнее: видно 3 строки по 36 px вместо 5.
 (() => {
   const ROW = 44;
@@ -34,6 +36,10 @@
 .wd-col li.off{opacity:.3}
 .wd::after{content:"";position:absolute;left:0;right:0;top:calc(var(--wd-row) * (var(--wd-rows) - 1) / 2);height:var(--wd-row);border-top:1.5px solid var(--wd-accent);border-bottom:1.5px solid var(--wd-accent);pointer-events:none;border-radius:2px;opacity:.7}
 .wd.wd-empty li.on{color:var(--wd-muted)}
+.wd-col .wd-ph{display:none}
+.wd.pick .wd-col.un li.on{color:transparent}
+.wd-ph{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 1.1rem/1 'Golos Text',system-ui,sans-serif;color:var(--wd-ink)}
+.wd-ph[hidden]{display:none}
 .wd-hidden{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;border:0!important}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -64,6 +70,12 @@
     const M = mk('month', 'Месяц', Array.from({ length: 12 }, (_, k) => k + 1), v => `${pad2(v)}<small>${MONTHS[v - 1]}</small>`);
     const Y = mk('year', 'Год', years, v => String(v));
     const cols = [D, M, Y];
+    const pickAll = input.hasAttribute('data-wheel-pick');
+    if (pickAll) {
+      wrap.classList.add('pick');
+      cols.forEach((c, k) => { c.ph = document.createElement('span'); c.ph.className = 'wd-ph'; c.ph.setAttribute('aria-hidden', 'true'); c.ph.textContent = ['день', 'месяц', 'год'][k]; wrap.appendChild(c.ph); });
+      cols.forEach(c => ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => c.col.addEventListener(t, () => { c.user = true; }, { passive: true })));
+    }
 
     // readOnly: телефон не открывает свой календарь; .value из кода сайта работает как раньше
     input.classList.add('wd-hidden'); input.tabIndex = -1; input.setAttribute('aria-hidden', 'true'); input.readOnly = true;
@@ -80,6 +92,11 @@
         li.classList.toggle('off', c === D && k + 1 > max);
       }));
       cols.forEach(c => { c.col.setAttribute('aria-valuenow', c.items[c.i]); c.col.setAttribute('aria-valuetext', c === M ? MONTHS[c.i] : String(c.items[c.i])); });
+      if (pickAll) cols.forEach(c => {
+        c.col.classList.toggle('un', !c.set); c.ph.hidden = c.set;
+        c.ph.style.left = `${c.col.offsetLeft}px`; c.ph.style.width = `${c.col.offsetWidth}px`;
+        if (!c.set) { c.col.removeAttribute('aria-valuenow'); c.col.setAttribute('aria-valuetext', 'не выбрано'); }
+      });
       wrap.classList.toggle('wd-empty', !nativeValue.get.call(input));
     }
     function scrollTo(c, i, smooth) {
@@ -93,6 +110,7 @@
       let { d, m, y } = cur();
       const max = daysIn(y, m);
       if (d > max) { d = max; scrollTo(D, max - 1, true); }
+      if (pickAll && !cols.every(c => c.set)) return paint();
       const v = `${y}-${pad2(m)}-${pad2(d)}`;
       if (nativeValue.get.call(input) !== v) {
         nativeValue.set.call(input, v);
@@ -104,6 +122,7 @@
     function show(v) {
       const ok = /^\d{4}-\d{2}-\d{2}$/.test(v || '');
       const y = ok ? +v.slice(0, 4) : Math.min(maxY, 1995), m = ok ? +v.slice(5, 7) : 6, d = ok ? +v.slice(8, 10) : 15;
+      cols.forEach(c => { c.set = ok; c.user = false; });
       const yi = years.indexOf(y);
       scrollTo(D, d - 1); scrollTo(M, m - 1); scrollTo(Y, yi < 0 ? 0 : yi);
       paint();
@@ -117,7 +136,9 @@
         if (quiet || finger || !c.col.clientHeight) return;
         if (c.h !== c.col.clientHeight) { scrollTo(c, c.i); return; }
         const i = Math.max(0, Math.min(c.items.length - 1, Math.round(c.col.scrollTop / rowH(c))));
-        if (i === c.i) return;
+        const first = pickAll && c.user && !c.set;
+        if (i === c.i && !first) return;
+        if (!pickAll || c.user) c.set = true;
         c.i = i; touched = true; commit();
       };
       c.col.addEventListener('touchstart', () => { finger = true; clearTimeout(t); }, { passive: true });
@@ -133,12 +154,12 @@
       }, { passive: true });
       c.ul.addEventListener('click', e => {
         const li = e.target.closest('li'); if (!li) return;
-        scrollTo(c, +li.dataset.i, true); touched = true; commit();
+        c.set = true; scrollTo(c, +li.dataset.i, true); touched = true; commit();
       });
       c.col.addEventListener('keydown', e => {
         const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 5, PageUp: -5 }[e.key];
         if (!step) return;
-        e.preventDefault(); scrollTo(c, c.i + step, true); touched = true; commit();
+        e.preventDefault(); c.set = true; scrollTo(c, c.i + step, true); touched = true; commit();
       });
     });
 
@@ -154,7 +175,7 @@
     show(nativeValue.get.call(input));
     requestAnimationFrame(() => cols.forEach(c => scrollTo(c, c.i)));
     // Колёсики в скрытом блоке (вкладка, окно, «Подробнее») получают позицию, когда блок становится видимым
-    new ResizeObserver(() => { if (wrap.clientHeight) cols.forEach(c => scrollTo(c, c.i)); }).observe(wrap);
+    new ResizeObserver(() => { if (wrap.clientHeight) { cols.forEach(c => scrollTo(c, c.i)); if (pickAll) paint(); } }).observe(wrap);
   }
 
   const run = root => root.querySelectorAll('input[type=date]:not([data-no-wheel])').forEach(wheelify);
