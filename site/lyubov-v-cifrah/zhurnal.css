@@ -394,3 +394,15 @@ body.in-app .game .round.no { color: #c2225a; }
 #regForm button[type=submit][hidden], #preMail[hidden] { display: none !important; }
 body:not(.in-app) #join .oauth-post b { background: #f3e8ed; color: #24121b; }
 #regForm.need-auth.pre-save:not(#_) > .err:empty { display: none !important; }
+
+/* ---------- первый экран регистрации: «Я мужчина» / «Я девушка», две галочки (29.12.2026) ---------- */
+#regForm.who:not(#_) > :not(.reg-who):not(.login-switch):not(.err) { display: none !important; }
+#regForm:not(.who) > .reg-who, #regForm.need-auth > .reg-who { display: none !important; }
+.reg-who { display: grid; gap: 12px; }
+.reg-who p { margin: 0 0 4px; font-size: 18px; line-height: 1.4; }
+.reg-who button { min-height: 72px; padding: 12px 24px; border: 1.5px solid var(--nv-field, #cdb6c2); border-radius: 20px; background: #f3e8ed; color: #24121b; font: 600 20px/1.2 'Golos Text', sans-serif; cursor: pointer; transition: transform .15s; }
+.reg-who button:active { transform: scale(.98); }
+.reg-who button:focus-visible { outline: 3px solid #d42a62; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .reg-who button:hover { border-color: #d42a62; background: #fbdfe9; } }
+.reg-two { margin: 0; font-weight: 600; font-size: 16px; }
+.reg-terms { margin: 0; font-size: 14px; line-height: 1.45; }
