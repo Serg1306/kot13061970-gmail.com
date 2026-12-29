@@ -1,7 +1,7 @@
 // Общие правила: как отдавать анкеты, кто кого видит, кто кому может писать.
 import crypto from 'node:crypto';
 import { detailsOut } from './options.mjs';
-import { compatPct } from './compat.mjs';
+import { compatPct, maskedCompat, zodiacIndex } from './compat.mjs';
 
 export const SUPPORT = 'support';
 export const DAY = 24 * 3600 * 1000;
@@ -139,10 +139,13 @@ export function peopleOut(db, users, viewerId, now = Date.now()) {
     const list = giftMap.get(g.to_id) || giftMap.set(g.to_id, []).get(g.to_id);
     list.push(g.from_id && g.from_id === viewerId ? { kind: g.kind, from: g.from_id } : { kind: g.kind });
   }
+  // Скрытый возраст (VIP): дату рождения браузеру не отдаём, проценты для смотрящего считаем здесь.
+  const hides = u => Boolean(u.hide_age) && isVip(u, now);
+  const mine = viewerId && users.some(hides) ? db.get('SELECT birth FROM users WHERE id = ?', viewerId)?.birth : null;
   return users.map(u => {
     const vip = isVip(u, now);
     return {
-      id: u.id, name: u.name, birth: u.birth, g: u.g, city: u.city, about: u.about,
+      id: u.id, name: u.name, ...(hides(u) ? { z: zodiacIndex(u.birth), ...(mine ? { hres: maskedCompat(mine, u.birth) } : {}) } : { birth: u.birth }), g: u.g, city: u.city, about: u.about,
       verified: u.verify_status === 'approved', hideAge: Boolean(u.hide_age) && vip, vip: u.vip_until > now,
       boosted: u.boost_until > now,
       online: !(u.invisible && vip) && now - u.last_seen < ONLINE_MS,

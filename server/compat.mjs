@@ -19,6 +19,15 @@ export const lvc = () => load();
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+// Разбор пары, когда человек скрыл возраст: проценты остаются, а то, по чему можно вычислить дату рождения
+// (число судьбы, восточный год, аркан), не отдаём.
+export function maskedCompat(birthA, birthB) {
+  if (!DATE_RE.test(birthA || '') || !DATE_RE.test(birthB || '')) return null;
+  const r = load().compat(birthA, birthB);
+  return { total: r.total, parts: r.parts.map(p => ({ ...p, why: p.key === 'zod' ? p.why : '' })), pairArcanum: null, arc: null };
+}
+export const zodiacIndex = birth => (DATE_RE.test(birth || '') ? load().zodiac(load().parse(birth)).i : 0);
+
 // Процент совместимости 0–100 или null, если у кого-то нет даты рождения.
 export function compatPct(birthA, birthB) {
   if (!DATE_RE.test(birthA || '') || !DATE_RE.test(birthB || '')) return null;

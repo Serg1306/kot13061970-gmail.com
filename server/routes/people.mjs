@@ -3,7 +3,7 @@ import { fail } from '../http.mjs';
 import {
   addEvent, eventOut, friendsOf, hiddenIds, isVip, likesToday, messageOut, peopleOut, visibleUser, walletOf,
 } from '../model.mjs';
-import { compatPct, lvc } from '../compat.mjs';
+import { compatPct, lvc, maskedCompat } from '../compat.mjs';
 
 const VISIT_GAP = 3600 * 1000;
 const SIGNAL_TTL = 60 * 1000;
@@ -64,7 +64,7 @@ export function guestPeopleOut(db, users, now = Date.now()) {
     const ok = BIRTH_RE.test(b || '');
     if (!ok) return null;
     return {
-      id: o.id, name: o.name, g: o.g, city: o.city, age: ageOfBirth(b), z: L.zodiac(L.parse(b)).i, hideAge: o.hideAge,
+      id: o.id, name: o.name, g: o.g, city: o.city, ...(o.hideAge ? {} : { age: ageOfBirth(b) }), z: L.zodiac(L.parse(b)).i, hideAge: o.hideAge,
       verified: o.verified, vip: o.vip, boosted: o.boosted, online: o.online, media: o.media,
     };
   }).filter(Boolean);
@@ -110,7 +110,7 @@ export default function peopleRoutes(route) {
     const other = app.db.get(`SELECT * FROM users u WHERE u.id = ? AND u.name IS NOT NULL AND u.banned = 0
       AND (u.consent_public_at IS NOT NULL OR EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved'))`, params.id);
     if (!other || !BIRTH_RE.test(other.birth || '')) fail(404, 'not_found');
-    return { res: lvc().compat(birth, other.birth) };
+    return { res: other.hide_age && isVip(other) ? maskedCompat(birth, other.birth) : lvc().compat(birth, other.birth) };
   }, { auth: 'optional' });
 
   route('GET', '/api/people/:id', ({ app, user, params, url }) => {

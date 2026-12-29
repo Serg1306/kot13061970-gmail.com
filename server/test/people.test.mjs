@@ -313,3 +313,29 @@ test('admin.html отдаётся только вошедшему админис
   assert.ok(admin.cookie, 'у клиента есть cookie');
   assert.equal(ok.status, 200);
 });
+
+test('скрытый возраст: дата рождения и возраст не уходят ни участникам, ни гостям, а проценты те же', async tt => {
+  const srv = await startServer();
+  tt.after(() => srv.close());
+  const a = await srv.user('hideage@example.ru', { birth: '1981-07-14' });
+  const b = await srv.user('hideage-viewer@example.ru', { birth: '1990-05-01' });
+  await a.post('/api/photos', { dataUrl: JPEG });
+  const open = (await b.get(`/api/people/${a.id}?peek=1`)).body.person;
+  assert.equal(open.birth, '1981-07-14');
+  const pctOpen = (await srv.client().get('/api/people/compat?birth=1990-05-01')).body.pct[a.id];
+  setVip(srv.app, a.id);
+  await a.put('/api/settings', { hideAge: true });
+  const member = await person(b, a.id), one = (await b.get(`/api/people/${a.id}?peek=1`)).body.person, guest = await person(srv.client(), a.id);
+  for (const p of [member, one, guest]) {
+    assert.equal(p.hideAge, true);
+    assert.equal(p.birth, undefined);
+    assert.equal(p.age, undefined);
+    assert.ok(!JSON.stringify(p).includes('1981'));
+  }
+  assert.equal(member.hres.total, pctOpen);
+  assert.equal(member.hres.arc, null);
+  const res = (await srv.client().get(`/api/people/${a.id}/compat?birth=1990-05-01`)).body.res;
+  assert.equal(res.total, pctOpen);
+  assert.equal(res.pairArcanum, null);
+  assert.deepEqual(res.parts.filter(x => x.why).map(x => x.key), ['zod']);
+});
