@@ -96,6 +96,7 @@ export default function authRoutes(route) {
     metrikaId: app.config.metrikaId,
     // Текущая редакция согласий: у кого записана другая, сайт попросит подтвердить согласие заново.
     consentVersion: app.config.consentVersion,
+    consentAsk: app.config.consentAsk,
     devCodes: app.config.devCodes,
     ...(app.config.iceServers ? { iceServers: app.config.iceServers } : {}),
   }), { auth: 'none' });

@@ -70,6 +70,9 @@ export function loadConfig(env = process.env) {
     metrikaId: env.METRIKA_ID || null,
     // Редакция текста согласий на обработку ПДн: записывается вместе с согласием.
     consentVersion: env.CONSENT_VERSION || '2026-12-29',
+    // Окно с повторным согласием видят только те, чьё согласие старше этой редакции (12.11.2026 сменился оператор данных).
+    // Правка текстов 29.12.2026 — без окна для нынешних участников (решение владельца).
+    consentAsk: '2026-11-12',
     // ICE_SERVERS — JSON-список STUN/TURN для звонков, например [{"urls":"turn:203.0.113.10:3478","username":"u","credential":"p"}]
     iceServers: parseIce(env.ICE_SERVERS),
   };

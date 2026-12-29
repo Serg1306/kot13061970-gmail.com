@@ -3913,8 +3913,8 @@
     // Смена редакции документов (например, нового оператора данных): просим подтвердить оба согласия заново.
     // Окно можно закрыть — тогда оно появится при следующем входе.
     reconsent(u) {
-      const v = LIVE.config?.consentVersion;
-      if (!v || !u?.consentAt || u.consentVersion === v) return;
+      const v = LIVE.config?.consentAsk;
+      if (!v || !u?.consentAt || (u.consentVersion || '') >= v) return;
       const P = (k, ru) => esc(phrase(k, ru, {}));
       $('#dlgBody').innerHTML = `<div data-raw>
         <div class="head" style="justify-content:flex-end"><button class="x" type="button" aria-label="${P('rcLater', 'Позже')}" data-close>×</button></div>
