@@ -2,6 +2,7 @@
 import { pairPage, pairSlug, parsePairSlug } from './para.mjs';
 import { runMatchAlerts } from './matchAlert.mjs';
 import { runWeekly } from './weekly.mjs';
+import { pingIndexNow } from './indexnow.mjs';
 import { giftPage } from './gifts.mjs';
 import { findReportOrder, reportPage, ensureReportKey, reportPath } from './reportPage.mjs';
 import crypto from 'node:crypto';
@@ -294,6 +295,10 @@ export function createApp(env = process.env, { log = console } = {}) {
   const weekly = () => runWeekly(app).catch(e => logger.warn(`пара недели: ${e.message}`));
   const weeklyTimer = setInterval(weekly, 5 * 60e3);
   weeklyTimer.unref();
+  // Сообщить поисковикам об изменённых страницах: через минуту после запуска и дальше раз в 3 часа, если остались неотправленные.
+  const indexNow = () => pingIndexNow(app).catch(e => logger.warn(`IndexNow: ${e.message}`));
+  const indexFirst = setTimeout(indexNow, 60e3), indexTimer = setInterval(indexNow, 3 * 3600e3);
+  indexFirst.unref(); indexTimer.unref();
   // Проверка лиц на уже загруженных фото (после обновления — один раз, дальше только новые без отметки).
   const faces = scanFaces(app);
   // Бот «ПАРА» в сообщениях сообщества ВК (включается командой lyubov-vkbot).
@@ -314,6 +319,8 @@ export function createApp(env = process.env, { log = console } = {}) {
       clearInterval(payTimer);
       clearInterval(alertTimer);
       clearInterval(weeklyTimer);
+      clearTimeout(indexFirst);
+      clearInterval(indexTimer);
       faces.stop();
       vkBot?.stop();
       server.closeAllConnections?.();
