@@ -206,7 +206,7 @@ export function createApp(env = process.env, { log = console } = {}) {
       if (!slug) {
         const a = url.searchParams.get('a') || '', b = url.searchParams.get('b') || '';
         const ok = /^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b) && parsePairSlug(pairSlug(a, b));
-        res.writeHead(ok ? 301 : 302, { location: ok ? '/para/' + pairSlug(a, b) : '/sovmestimost.html' });
+        res.writeHead(ok ? 301 : 302, { location: ok ? '/para/' + pairSlug(a, b) : '/calc' });
         return res.end();
       }
       const pair = parsePairSlug(slug);
@@ -215,6 +215,8 @@ export function createApp(env = process.env, { log = console } = {}) {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': html.length, 'cache-control': 'public, max-age=3600' });
       return res.end(req.method === 'HEAD' ? undefined : html);
     }
+    // Старый калькулятор спорил с /calc в поиске Яндекса (29.12.2026): один адрес, метки и даты в ссылке сохраняются.
+    if (p === '/sovmestimost.html' || p === '/sovmestimost') { res.writeHead(301, { location: '/calc' + url.search }); return res.end(); }
     // Лёгкий калькулятор: /calc без перенаправления на /calc.html (на мобильном интернете каждый лишний запрос — заметная пауза).
     if (p === '/calc' || p === '/calc/' || p === '/calc.html') {
       if (!serveFile(req, res, path.join(config.siteDir, 'calc.html'), 'no-cache')) notFound(req, res, p);

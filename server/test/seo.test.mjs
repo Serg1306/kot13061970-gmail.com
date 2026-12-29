@@ -90,8 +90,14 @@ test('главная: стили и скрипт — отдельными фай
   assert.equal((await get('/app.js')).headers.get('cache-control'), 'no-cache');
 });
 
+test('старый калькулятор ведёт на /calc и сохраняет метки', async () => {
+  const r = await fetch(srv.base + '/sovmestimost.html?utm_source=share&d1=1990-01-02', { redirect: 'manual' });
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), '/calc?utm_source=share&d1=1990-01-02');
+});
+
 test('свои ссылки без utm-меток', async () => {
-  for (const p of ['/sovmestimost.html', '/sovmestimost-chisel/', '/sovmestimost-chisel/muzhchina-4-zhenshchina-1.html', '/para/24-03-1992-i-17-02-1988']) {
+  for (const p of ['/calc', '/sovmestimost-chisel/', '/sovmestimost-chisel/muzhchina-4-zhenshchina-1.html', '/para/24-03-1992-i-17-02-1988']) {
     const html = await (await fetch(srv.base + p)).text();
     assert.doesNotMatch(html.replace(/utm_source=share[^"']*/g, ''), /href="\/[^"]*utm_/, p);
   }
