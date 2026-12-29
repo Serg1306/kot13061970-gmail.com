@@ -34,7 +34,8 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---------- расчёты по дате ---------- */
-  const parse = s => { const [y, m, d] = s.split('-').map(Number); return { y, m, d }; };
+  // «#7» вместо даты — человек скрыл возраст: сервер прислал только знак (индекс), даты у браузера нет.
+  const parse = s => { if (s[0] === '#') return { zi: +s.slice(1) }; const [y, m, d] = s.split('-').map(Number); return { y, m, d }; };
   const digitSum = n => String(n).split('').reduce((a, c) => a + +c, 0);
   function lifePath({ y, m, d }) {
     let n = digitSum(`${d}${m}${y}`);
@@ -48,9 +49,9 @@
     ['Весы', 'воздух', '♎', 10, 22], ['Скорпион', 'вода', '♏', 11, 21], ['Стрелец', 'огонь', '♐', 12, 21]
   ];
   // индекс знака по кругу: Козерог=0 … Стрелец=11
-  function zodiac({ m, d }) {
-    let i = m - 1;
-    if (d > SIGNS[m - 1][4]) i = m % 12;
+  function zodiac({ m, d, zi }) {
+    let i = zi ?? m - 1;
+    if (zi === undefined && d > SIGNS[m - 1][4]) i = m % 12;
     return { i, name: SIGNS[i][0], el: SIGNS[i][1], glyph: SIGNS[i][2] };
   }
   const ANIMALS = ['Крыса', 'Бык', 'Тигр', 'Кролик', 'Дракон', 'Змея', 'Лошадь', 'Коза', 'Обезьяна', 'Петух', 'Собака', 'Свинья'];
@@ -124,6 +125,7 @@
   const verdictOf = t => t >= 85 ? 'Редкое совпадение, пишите первыми' : t >= 72 ? 'Хорошая пара, есть о чём поговорить' : t >= 60 ? 'Можно попробовать' : 'Разные ритмы, но всё решает встреча';
   function ageOf(s) {
     const p = parse(s), now = new Date();
+    if (p.zi !== undefined) return Infinity; // возраст скрыт: 18+ сервер уже проверил, а в окошки по возрасту такая анкета проходит через p.hideAge
     let a = now.getFullYear() - p.y;
     if (now.getMonth() + 1 < p.m || (now.getMonth() + 1 === p.m && now.getDate() < p.d)) a--;
     return a;
@@ -577,7 +579,7 @@
     const u = store.get('user'), f = factsOf(u.birth);
     $('#me').innerHTML = `${avatar(u, true, myPhotos[0]?.src)}
       <div><h2 style="font-size:1.8rem">${esc(u.name)}, ${ageOf(u.birth)}</h2>
-        <div class="facts"><span class="chip">${esc(u.city)}</span>${verifyState().status === 'approved' ? '<span class="chip verified-mark">✓ фото проверено</span>' : ''}<span class="chip">${f.z.glyph} ${f.z.name}</span><span class="chip">Число ${f.life}</span><span class="chip">${f.e.name}</span><span class="chip">Аркан ${f.arc}, ${ARCANA[f.arc][0]}</span></div>${detailsHtml(u)}</div>
+        <div class="facts">${LIVE.on && LIVE.me?.hidden ? '<span class="chip">Анкета скрыта</span>' : ''}<span class="chip">${esc(u.city)}</span>${verifyState().status === 'approved' ? '<span class="chip verified-mark">✓ фото проверено</span>' : ''}<span class="chip">${f.z.glyph} ${f.z.name}</span><span class="chip">Число ${f.life}</span><span class="chip">${f.e.name}</span><span class="chip">Аркан ${f.arc}, ${ARCANA[f.arc][0]}</span></div>${detailsHtml(u)}</div>
       <button class="btn" id="editBtn" type="button">Изменить анкету</button>`;
     $('#editBtn').onclick = startEdit;
     $('#sideMe').innerHTML = `${avatar(u, false, myPhotos[0]?.src)}<span><b>${esc(u.name)}</b><span>${isVip() ? 'VIP, ' : ''}моя страница</span></span>`;
@@ -653,6 +655,7 @@
   });
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-boost]')) return;
+    if (LIVE.me?.hidden) return toast('Анкета скрыта, поднимать её нет смысла. Сначала покажите её в «Настройках».');
     const w2 = wallet();
     if (!w2.full && w2.coins < BOOST_COST) return openShop('try', `Для поднятия анкеты нужно ${BOOST_COST} монет, у вас ${w2.coins}. Можно поднять её и без монет — за ${rub(SHOP.boost_1d.price)}.`);
     if (LIVE.on) return LIVE.boost();
@@ -770,7 +773,7 @@
   function openPartnerPairBuy(p) {
     const u = store.get('user'); if (!p || !u || !valid(u.birth)) return;
     goal('pair_profile_click');
-    const r = compat(u.birth, p.birth);
+    const r = resOf(u.birth, p);
     $('#dlgBody').innerHTML = `
       <div class="head"><div><h3 style="font-size:1.6rem">Полный разбор вашей пары</h3>
         <div style="color:var(--muted)" data-raw>${tr('Вы')} + ${esc(p.name)} · ${r.total}%</div></div>
@@ -1428,7 +1431,7 @@
     const u = store.get('user');
     return PEOPLE
       .filter(p => visible(p) && (u.seek === 'a' || p.g === u.seek))
-      .map(p => ({ ...p, age: ageOf(p.birth), res: compat(u.birth, p.birth) }))
+      .map(p => ({ ...p, age: ageOf(p.birth), res: resOf(u.birth, p) }))
       .filter(p => p.age >= 18)
       .sort((a, b) => b.res.total - a.res.total);
   }
@@ -1451,7 +1454,7 @@
   }
   function goodName(n) { const t = String(n || '').trim(); return t.length >= 2 && /^[\p{L}][\p{L} '’.-]*$/u.test(t) && new Set(t.toLowerCase().replace(/[^\p{L}]/gu, '')).size > 1; };
   function showcase(p) { return p.hasPhoto !== false && (!p.media || p.media.length > 0) && goodName(p.name); }
-  function inAgeWindow(p) { const a = ageOf(p.birth); return a >= +$('#fAgeFrom').value && a <= +$('#fAgeTo').value; }
+  function inAgeWindow(p) { if (p.hideAge) return true; const a = ageOf(p.birth); return a >= +$('#fAgeFrom').value && a <= +$('#fAgeTo').value; }
   function renderPhotoline(all) {
     const box = $('#photoline'); if (!box) return;
     const top = all.filter(p => !blocked.has(p.id) && showcase(p)).sort((a, b) => (b.boosted || b.vip ? 1 : 0) - (a.boosted || a.vip ? 1 : 0) || inAgeWindow(b) - inAgeWindow(a) || b.res.total - a.res.total).slice(0, 16);
@@ -1506,7 +1509,7 @@
       const min = +$('#fMin').value, from = +$('#fAgeFrom').value || 18, to = +$('#fAgeTo').value || 99, city = $('#fCityF').value;
       const goal = $('#fGoalF').value, online = $('#fOnline').checked, withPhoto = $('#fPhoto').checked, verified = $('#fVerified').checked;
       const kids = $('#fKidsF').value, smoke = $('#fSmokeF').value, drink = $('#fDrinkF').value;
-      const base = all.filter(p => !likes.has(p.id) && !passes.has(p.id) && p.res.total >= min && p.age >= from && p.age <= to
+      const base = all.filter(p => !likes.has(p.id) && !passes.has(p.id) && p.res.total >= min && (p.hideAge || (p.age >= from && p.age <= to))
         && (!goal || p.goal === goal) && (!kids || p.kids === kids) && (!smoke || p.smoke === smoke) && (!drink || p.drink === drink) && (!online || p.online) && (!withPhoto || p.hasPhoto !== false) && (!verified || p.verified));
       list = base.filter(p => !city || p.city === city);
       $('#appCities').innerHTML = cityChips(base, city);
@@ -1558,7 +1561,7 @@
         <div class="cover"><img src="${p.media[0].src}" alt="" loading="lazy">
           <span class="badges">${photos ? `<span class="badge">${ICON_CAM}${photos}</span>` : ''}${hasVideo ? `<span class="badge">${ICON_PLAY}видео</span>` : ''}</span></div>
         <div class="body">
-          <div><div class="name">${onlineDot(p)}${p.name}${ageTxt(p)}</div><div class="sub">${p.city}${matches.has(p.id) ? ', <span class="tag">взаимно</span>' : p.verified ? ', фото проверено' : ''}</div><div class="sub">${f.z.glyph} ${f.z.name}, число ${f.life}</div>${tagsOf(p).length ? `<div class="p-tags">${tagsOf(p).map(t => `<span>${t}</span>`).join('')}</div>` : ''}</div>
+          <div><div class="name">${onlineDot(p)}${p.name}${ageTxt(p)}</div><div class="sub">${p.city}${matches.has(p.id) ? ', <span class="tag">взаимно</span>' : p.verified ? ', фото проверено' : ''}</div><div class="sub">${f.z.glyph} ${f.z.name}${p.hideAge ? '' : `, число ${f.life}`}</div>${tagsOf(p).length ? `<div class="p-tags">${tagsOf(p).map(t => `<span>${t}</span>`).join('')}</div>` : ''}</div>
           <div class="score"><span class="n">${p.res.total}%</span><span class="bar">${p.res.parts.map(x => `<i style="width:${x.w * x.v}%;background:${x.c}"></i>`).join('')}</span></div>
         </div>
       </button>`;
@@ -1692,7 +1695,7 @@
     const seed = hashStr(today() + u.birth);
     const picks = best.map((p, i) => ({ p, k: hashStr(seed + ':' + p.id) % 1000 - (16 - i) * 20 })).sort((a, b) => nf(a.p) - nf(b.p) || a.k - b.k).slice(0, 8).map(x => x.p)
       .sort((a, b) => nf(a) - nf(b) || b.res.total - a.res.total);
-    const why = p => { const top = [...p.res.parts].sort((a, b) => b.v - a.v)[0]; return top.key === 'arc' ? `<span>Аркан пары</span> ${top.v}%` : esc(top.why); };
+    const why = p => { const top = p.res.parts.filter(x => x.why).sort((a, b) => b.v - a.v)[0]; return top.key === 'arc' ? `<span>Аркан пары</span> ${top.v}%` : esc(top.why); };
     box.innerHTML = weeklyHtml(all) + `<div class="day"><span class="k">Ваше число дня</span><p style="margin-top:.4rem"><b class="num">${n}</b>${DAY_TEXT[n]}</p></div>` +
       (picks.length ? `<div class="dsel"><div class="dsel-h"><span class="k">Подбор на сегодня</span><span class="dsel-n">обновляется каждый день</span></div>
         <div class="dsel-row">${picks.map(p => `<button class="dsel-card" type="button" data-open="${p.id}" aria-label="${esc(p.name)}${ageTxt(p)}, совместимость ${p.res.total}%">
@@ -1736,7 +1739,7 @@
       return;
     }
     if (act === 'pass') { doPass(p.id); return render(); }
-    if (sendLike(p, compat(store.get('user').birth, p.birth), $('#gameMsg'), false)) render();
+    if (sendLike(p, resOf(store.get('user').birth, p), $('#gameMsg'), false)) render();
   }
   // карточка улетает влево или вправо, потом срабатывает то же, что и кнопки
   function flyOut(act) {
@@ -1789,7 +1792,7 @@
   function openPerson(id, guestBirth) {
     const u = store.get('user'), p = person(id);
     if (LIVE.on && !guestBirth) LIVE.visit(id);
-    const res = p.synth ? p.guestRes : compat(guestBirth || u.birth, p.birth), f = factsOf(p.birth), age = ageOf(p.birth);
+    const res = p.synth ? p.guestRes : resOf(guestBirth || u.birth, p), f = factsOf(p.birth), age = ageOf(p.birth);
     const liked = likes.has(id), matched = matches.has(id);
     $('#dlgBody').innerHTML = `
       <div class="head"><div><h3 style="font-size:1.6rem">${p.name}${ageTxt(p)}${p.vip ? ' <span class="vip-badge">VIP</span>' : ''}</h3>
@@ -1798,11 +1801,11 @@
       ${galleryHtml(p.media)}
       ${p.about ? `<p class="about"${LIVE.on ? ' data-raw' : ''}>${esc(p.about)}</p>` : ''}
       ${detailsHtml(p, guestBirth ? null : u)}
-      <div class="facts" style="display:flex;flex-wrap:wrap;gap:.4rem"><span class="chip">${f.z.glyph} ${f.z.name}</span>${p.synth ? '' : `<span class="chip">Число ${f.life}</span>`}<span class="chip">${f.e.name}</span>${p.synth ? '' : `<span class="chip">Аркан ${f.arc}</span>`}</div>
+      <div class="facts" style="display:flex;flex-wrap:wrap;gap:.4rem"><span class="chip">${f.z.glyph} ${f.z.name}</span>${p.synth || p.hideAge ? '' : `<span class="chip">Число ${f.life}</span>`}${p.hideAge ? '' : `<span class="chip">${f.e.name}</span>`}${p.synth || p.hideAge ? '' : `<span class="chip">Аркан ${f.arc}</span>`}</div>
       <div style="display:flex;align-items:baseline;gap:.6rem"><span style="font-family:var(--font-display);font-size:3rem;line-height:1">${res.total}%</span><span style="color:var(--muted)">${verdictOf(res.total)}</span></div>
       <div class="breakdown">${res.parts.map(x => `<div class="item"><span class="t">${x.t}</span><span class="v">${x.v}</span><span class="meter"><i style="width:${x.v}%;background:${x.c}"></i></span><span class="why">${x.why}</span></div>`).join('')}</div>
-      <div class="arcana"><div class="num">${res.pairArcanum}</div><div><b>Аркан вашей пары: ${res.arc[0]}</b><p style="color:var(--muted);font-size:.93rem">${res.arc[1]}</p></div></div>
-      ${!guestBirth && !p.synth && LIVE.on && LIVE.authed && valid(u?.birth) ? `<div class="pp-buy"><button class="btn ghost" type="button" data-act="pairbuy"><span>Полный разбор вашей пары</span> · ${rub(SHOP.pair_report.price)}</button><span>15 разделов: сильные стороны, ссоры, деньги и быт, удачные месяцы</span></div>` : ''}
+      ${res.arc ? `<div class="arcana"><div class="num">${res.pairArcanum}</div><div><b>Аркан вашей пары: ${res.arc[0]}</b><p style="color:var(--muted);font-size:.93rem">${res.arc[1]}</p></div></div>` : '<p class="note">Человек скрыл возраст, поэтому подробности расчёта не показываем.</p>'}
+      ${!guestBirth && !p.synth && !p.hideAge && LIVE.on && LIVE.authed && valid(u?.birth) ? `<div class="pp-buy"><button class="btn ghost" type="button" data-act="pairbuy"><span>Полный разбор вашей пары</span> · ${rub(SHOP.pair_report.price)}</button><span>15 разделов: сильные стороны, ссоры, деньги и быт, удачные месяцы</span></div>` : ''}
       ${guestBirth ? '' : `<div class="giftbox">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem"><b>Подарок</b><span style="color:var(--muted);font-size:.9rem">Монет: ${wallet().coins}</span></div>
         ${sentGifts[id] ? `<p style="color:var(--muted);font-size:.9rem">Вы подарили: <span class="sent-gifts">${sentGifts[id].map(g => GIFTS.find(x => x[0] === g)[1]).join('')}</span></p>` : ''}
@@ -2034,6 +2037,8 @@
     return new Date(t).toLocaleDateString(loc(), { day: 'numeric', month: 'long' });
   };
   // В живом режиме человек может ещё не быть в списке (написал из другого города) — показываем заглушку и догружаем.
+  // Разбор с человеком: у скрывшего возраст его считает сервер (hres), у остальных — браузер.
+  const resOf = (mine, p) => p.hres || compat(mine, p.birth);
   const person = id => PEOPLE.find(p => p.id === id) || (LIVE.on && id && id !== 'support' ? LIVE.stub(id) : undefined);
   const avatarOf = id => id === 'support' ? '<div class="ava sup-ava" aria-hidden="true">♥</div>' : avatar(person(id), false, person(id).media[0].src);
   const notice = msg => { if (store.get('notify', true)) toast(msg); sysNotify(msg); };
@@ -2355,14 +2360,14 @@
   function icebreakers(id) {
     const u = store.get('user'), p = person(id);
     if (!u || !p || !p.birth) return [];
-    const r = compat(u.birth, p.birth), a = factsOf(u.birth), b = factsOf(p.birth);
+    const r = resOf(u.birth, p), a = factsOf(u.birth), b = factsOf(p.birth);
     const list = [phrase('ice1', `Привет, ${p.name}! У нас совместимость ${r.total}% — проверим, не врут ли цифры?`, { name: p.name, pct: r.total })];
     // общий интерес из анкет — самая живая тема для начала разговора (17.12.2026)
     const common = commonInterests(p, u)[0];
     if (common) list.push(phrase('ice5', `Вижу, ты тоже любишь «${common}» 🙂 Что тебе в этом нравится больше всего?`, { x: tr(common) }));
     if (a.life === b.life) list.push(phrase('ice2', `У нас обоих число судьбы ${a.life} — говорят, такие люди понимают друг друга без слов. Это правда?`, { n: a.life }));
     else list.push(phrase('ice3', `Я ${a.z.name}, а ты ${b.z.name}. Как думаешь, мы сойдёмся?`, { me: tr(a.z.name), you: tr(b.z.name) }));
-    list.push(phrase('ice4', `Наш аркан пары — «${r.arc[0]}». Звучит интригующе 🙂 Как думаешь, что это значит?`, { arc: tr(r.arc[0]) }));
+    if (r.arc) list.push(phrase('ice4', `Наш аркан пары — «${r.arc[0]}». Звучит интригующе 🙂 Как думаешь, что это значит?`, { arc: tr(r.arc[0]) }));
     return list;
   }
 
@@ -2621,6 +2626,7 @@
       <section><h3>Анкета</h3><p class="note">${esc(u.name)}, ${ageOf(u.birth)}, ${esc(u.city)}. Ищу: ${{ m: 'мужчину', f: 'девушку', a: 'не важно' }[u.seek]}.</p>
         <div class="row"><button class="btn" type="button" data-set="edit">Изменить анкету</button><button class="btn" type="button" data-set="preview">Посмотреть глазами других</button><button class="btn" type="button" data-view-go="me">Мои фото</button></div></section>
       <section><h3>Приватность</h3>
+        ${LIVE.on ? `<label class="opt"><input type="checkbox" data-sw="hidden" ${LIVE.me?.hidden ? 'checked' : ''}> Скрыть мою анкету</label><p class="note">Бесплатно. Вас не будет в поиске, на главной и в подборах. Анкету увидят только друзья и те, с кем у вас взаимная симпатия или переписка.</p>` : ''}
         <label class="opt"><input type="checkbox" data-sw="invisible" ${w.invisible ? 'checked' : ''} ${vip ? '' : 'disabled'}> Невидимка: смотреть анкеты, не попадая в гости</label>
         <label class="opt"><input type="checkbox" data-sw="hideAge" ${w.hideAge ? 'checked' : ''} ${vip ? '' : 'disabled'}> Скрыть возраст в анкете</label>
         ${vip ? '' : '<p class="note">Доступно с VIP-статусом. <button class="btn" type="button" data-shop="vip" style="padding:.3rem .8rem;font-size:.85rem">Подключить VIP</button></p>'}</section>
@@ -2668,6 +2674,10 @@
     if (t.dataset.sw === 'notifyEmail') return LIVE.settings({ notifyEmail: t.checked });
     if (t.dataset.sw === 'weekly') { if (t.checked) goal('weekly_on'); return LIVE.settings({ weekly: t.checked }); }
     if (t.dataset.sw === 'matchAlert') { if (t.checked) goal('alert_on'); return LIVE.settings({ matchAlert: t.checked }); }
+    if (t.dataset.sw === 'hidden') {
+      LIVE.settings({ hidden: t.checked }).then(() => { if (LIVE.me?.hidden !== t.checked) return renderSettings(); renderMe(); toast(t.checked ? 'Анкета скрыта.' : 'Анкета снова видна.'); });
+      return;
+    }
     if (t.dataset.sw) { const w = wallet(); w[t.dataset.sw] = t.checked; saveWallet(w); if (LIVE.on) LIVE.settings({ [t.dataset.sw]: t.checked });
       toast(t.dataset.sw === 'invisible' ? (t.checked ? 'Невидимка включена.' : 'Невидимка выключена.') : (t.checked ? 'Возраст скрыт в анкете.' : 'Возраст снова виден.')); }
   });
@@ -2967,6 +2977,8 @@
     "Закончить анкету": "Finish your profile", "Остался один шаг": "One step left", "Прокрутите и выберите дату": "Scroll to choose your date" });
   // Первый экран регистрации и две галочки (29.12.2026)
   Object.assign(EN, {"Давайте знакомиться. Кто вы?": "Let’s get acquainted. Who are you?", "Я мужчина": "I’m a man", "Я девушка": "I’m a woman", "Отметьте два пункта, чтобы продолжить": "Tick both boxes to continue", "Продолжая, вы подтверждаете, что вам есть 18 лет, и принимаете": "By continuing, you confirm that you are at least 18 and accept the", "Укажите, кто вы и кого ищете.": "Tell us who you are and who you’re looking for."});
+  // «Скрыть анкету» и скрытый возраст (29.12.2026)
+  Object.assign(EN, {"Скрыть мою анкету": "Hide my profile", "Бесплатно. Вас не будет в поиске, на главной и в подборах. Анкету увидят только друзья и те, с кем у вас взаимная симпатия или переписка.": "Free. You won’t appear in search, on the home page or in selections. Only friends, matches and people you’ve messaged with will see your profile.", "Анкета скрыта.": "Your profile is hidden.", "Анкета снова видна.": "Your profile is visible again.", "Анкета скрыта": "Profile hidden", "Анкета скрыта, поднимать её нет смысла. Сначала покажите её в «Настройках».": "Your profile is hidden, so there’s no point boosting it. Make it visible in Settings first.", "Человек скрыл возраст, поэтому подробности расчёта не показываем.": "This person has hidden their age, so we don’t show the details."});
   const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Граница слова нужна только там, где ключ начинается или заканчивается буквой: «Одна стихия (» должно совпасть перед «вода».
   const L = 'А-Яа-яЁё';
@@ -3670,6 +3682,7 @@
   // Гостю сервер даёт возраст и знак, а не дату рождения. Из них собираем «дату-заглушку» (середина знака, нужный возраст):
   // по ней работают возраст и знак на карточках; проценты и разбор пары для заглушки приходят с сервера (pctOf, pairRes).
   function synthBirth(x) {
+    if (!x.birth && x.hideAge) return '#' + (x.z ?? 0);
     if (x.birth || typeof x.age !== 'number') return x.birth;
     const m = String((x.z ?? 0) + 1).padStart(2, '0'), Y = new Date().getFullYear();
     let y = Y - x.age, b = `${y}-${m}-05`;
@@ -3684,11 +3697,11 @@
   }
   const pctOf = (mine, p) => {
     if (!valid(mine)) return null;
-    if (!p.synth) return compat(mine, p.birth).total;
+    if (!p.synth) return resOf(mine, p).total;
     if (!GP[mine]) { loadGuestPct(mine); return null; }
     return GP[mine][p.id] ?? null;
   };
-  const toPerson = x => ({ ...x, birth: synthBirth(x), synth: !x.birth, about: x.about || '', likesYou: 1, hasPhoto: Boolean(x.media?.length), media: x.media?.length ? x.media : [{ type: 'photo', src: placeholder(x) }] });
+  const toPerson = x => ({ ...x, birth: synthBirth(x), synth: !x.birth && !x.hres, about: x.about || '', likesYou: 1, hasPhoto: Boolean(x.media?.length), media: x.media?.length ? x.media : [{ type: 'photo', src: placeholder(x) }] });
   const EV_TYPE = { like: 'like', match: 'match', visit: 'guest', friend_req: 'friend', friend_ok: 'friend', gift: 'gift', system: 'info' };
   const EV_TEXT = {
     like: n => `${n} поставил(а) вам симпатию.`, match: n => `Взаимная симпатия: ${n}. Можно написать первым.`, visit: n => `${n} посмотрел(а) вашу анкету.`,
@@ -3961,7 +3974,7 @@
         if (r.events.length) {
           for (const ev of r.events) {
             const n = ev.who ? person(ev.who)?.name : '';
-            if (ev.kind === 'match' && ev.who) { const p = person(ev.who); if (p) celebrate(p, compat(store.get('user').birth, p.birth).total); }
+            if (ev.kind === 'match' && ev.who) { const p = person(ev.who); if (p) celebrate(p, resOf(store.get('user').birth, p).total); }
             else if (ev.kind !== 'visit' || isVip()) notice(LIVE.toEvent(ev).text || 'Новое событие');
             void n;
           }

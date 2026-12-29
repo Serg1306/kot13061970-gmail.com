@@ -1,9 +1,9 @@
 // Люди, состояние кабинета и опрос новостей (/api/sync).
 import { fail } from '../http.mjs';
 import {
-  addEvent, eventOut, friendsOf, hiddenIds, isVip, likesToday, messageOut, peopleOut, visibleUser, walletOf,
+  addEvent, eventOut, friendsOf, hiddenIds, isVip, likesToday, messageOut, peopleOut, SHOWN, visibleUser, walletOf,
 } from '../model.mjs';
-import { compatPct, lvc } from '../compat.mjs';
+import { compatPct, lvc, maskedCompat } from '../compat.mjs';
 
 const VISIT_GAP = 3600 * 1000;
 const SIGNAL_TTL = 60 * 1000;
@@ -64,7 +64,7 @@ export function guestPeopleOut(db, users, now = Date.now()) {
     const ok = BIRTH_RE.test(b || '');
     if (!ok) return null;
     return {
-      id: o.id, name: o.name, g: o.g, city: o.city, age: ageOfBirth(b), z: L.zodiac(L.parse(b)).i, hideAge: o.hideAge,
+      id: o.id, name: o.name, g: o.g, city: o.city, ...(o.hideAge ? {} : { age: ageOfBirth(b) }), z: L.zodiac(L.parse(b)).i, hideAge: o.hideAge,
       verified: o.verified, vip: o.vip, boosted: o.boosted, online: o.online, media: o.media,
     };
   }).filter(Boolean);
@@ -83,6 +83,7 @@ export default function peopleRoutes(route) {
     const me = user ? user.id : '';
     const rows = db.all(`SELECT * FROM users u WHERE u.name IS NOT NULL AND u.banned = 0 AND u.id != :me
         AND (:me != '' OR u.consent_public_at IS NOT NULL OR EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved'))
+        AND ${SHOWN}
         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.from_id = :me AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = :me))
       ORDER BY (:me = '' AND EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved')) DESC, (u.boost_until > :now) DESC, u.boost_until DESC, u.last_seen DESC LIMIT 200`, { me, now });
     if (!user) return { people: guestPeopleOut(db, rows, now), guest: true };
@@ -95,7 +96,7 @@ export default function peopleRoutes(route) {
     const birth = guestBirth(url);
     if (!birth) fail(400, 'bad_birth');
     const { db } = app;
-    const rows = db.all(`SELECT u.id, u.birth FROM users u WHERE u.name IS NOT NULL AND u.banned = 0
+    const rows = db.all(`SELECT u.id, u.birth FROM users u WHERE u.name IS NOT NULL AND u.banned = 0 AND u.hidden IS NOT 1
       AND (u.consent_public_at IS NOT NULL OR EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved')) LIMIT 200`);
     const pct = {};
     for (const r of rows) { const v = compatPct(birth, r.birth); if (v !== null) pct[r.id] = v; }
@@ -107,10 +108,10 @@ export default function peopleRoutes(route) {
     app.limiter.check(`pcompat1:${user ? user.id : ip}`, 60, 600e3);
     const birth = guestBirth(url);
     if (!birth) fail(400, 'bad_birth');
-    const other = app.db.get(`SELECT * FROM users u WHERE u.id = ? AND u.name IS NOT NULL AND u.banned = 0
+    const other = app.db.get(`SELECT * FROM users u WHERE u.id = ? AND u.name IS NOT NULL AND u.banned = 0 AND u.hidden IS NOT 1
       AND (u.consent_public_at IS NOT NULL OR EXISTS (SELECT 1 FROM photos ph WHERE ph.user_id = u.id AND ph.status = 'approved'))`, params.id);
     if (!other || !BIRTH_RE.test(other.birth || '')) fail(404, 'not_found');
-    return { res: lvc().compat(birth, other.birth) };
+    return { res: other.hide_age && isVip(other) ? maskedCompat(birth, other.birth) : lvc().compat(birth, other.birth) };
   }, { auth: 'optional' });
 
   route('GET', '/api/people/:id', ({ app, user, params, url }) => {

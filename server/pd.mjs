@@ -107,7 +107,7 @@ export function exportUser(app, u) {
     exportedAt: new Date().toISOString(),
     profile: {
       id: u.id, email: u.email, receiptEmail: u.receipt_email || null, name: u.name, birth: u.birth, g: u.g, seek: u.seek, city: u.city, about: u.about, lang: u.lang,
-      createdAt: u.created_at, lastSeen: u.last_seen, verifyStatus: u.verify_status, hideAge: Boolean(u.hide_age),
+      createdAt: u.created_at, lastSeen: u.last_seen, verifyStatus: u.verify_status, hideAge: Boolean(u.hide_age), hidden: Boolean(u.hidden),
       invisible: Boolean(u.invisible), notifyEmail: Boolean(u.notify_email), notifyPush: Boolean(u.notify_push), weekly: Boolean(u.weekly), banned: Boolean(u.banned),
       ...detailsOut(u),
     },

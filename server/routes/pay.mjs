@@ -5,7 +5,7 @@ import {
 } from '../tkassa.mjs';
 import { fail, text } from '../http.mjs';
 import { textFor } from '../langs.mjs';
-import { DAY, addEvent, walletOf, visibleUser } from '../model.mjs';
+import { DAY, addEvent, isVip, walletOf, visibleUser } from '../model.mjs';
 import { validBirth } from '../pairReport.mjs';
 import { REPORTS, REPORT_IN, publicReport, orderComplete } from '../reports.mjs';
 import crypto from 'node:crypto';
@@ -160,7 +160,7 @@ export default function payRoutes(route) {
     if (body.partner !== undefined) {
       if (!product.pairReport) fail(400, 'invalid', { field: 'partner' });
       const other = visibleUser(db, user, String(body.partner));
-      if (!other || !validBirth(other.birth) || !validBirth(user.birth)) fail(400, 'invalid', { field: 'partner' });
+      if (!other || (other.hide_age && isVip(other)) || !validBirth(other.birth) || !validBirth(user.birth)) fail(400, 'invalid', { field: 'partner' });
       body.pair = { a: user.birth, b: other.birth };
       partnerId = other.id;
     }
