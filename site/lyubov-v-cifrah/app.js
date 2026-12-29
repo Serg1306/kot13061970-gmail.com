@@ -1626,14 +1626,15 @@
     return n;
   }
   const hashStr = str => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  // Приглашение окном (23.12.2026): почта есть не у всех, поэтому зовём на самом сайте. Три случая — нет анкеты, нет фото,
-  // не участвует в «Паре недели»; каждое окно показываем один раз (lvc.callSeen) и только когда ничего другого не открыто.
+  // Приглашение окном (23.12.2026): почта есть не у всех, поэтому зовём на самом сайте. Четыре случая — нет анкеты, нет фото,
+  // не участвует в «Паре недели», можно позвать друга (29.12.2026, вместо писем: на рекламные письма согласия нет); каждое окно показываем один раз (lvc.callSeen) и только когда ничего другого не открыто.
   const CALLS = {
     join: ['Осталось заполнить анкету', 'Вы вошли, но анкеты пока нет, поэтому другие люди вас не видят. Имя, дата рождения и город — это одна минута.', 'Заполнить анкету'],
     photo: ['Осталось добавить фото', 'С фото можно участвовать в «Паре недели»: каждую среду мы находим участникам по одному человеку, самому совместимому по дате рождения. Это бесплатно.', 'Добавить фото'],
     weekly: ['Выберем вам пару недели', 'Каждую среду в 17:00 по Москве мы находим участникам по одному человеку, самому совместимому по дате рождения. Это бесплатно, выйти можно в любой момент.', 'Участвовать'],
+    friend: ['Позовите подругу или друга', 'Людей на сайте пока немного, и каждый новый человек расширяет выбор. Отправьте свою ссылку тому, кто тоже ищет пару. Когда он создаст анкету и добавит фото, вы оба получите 7 дней VIP.', 'Отправить ссылку'],
   };
-  const callKind = () => (!LIVE.on || !LIVE.authed ? '' : browsing() ? 'join' : !LIVE.me ? '' : !myPhotos.length ? 'photo' : !LIVE.me.weekly && !LIVE.weeklyPair ? 'weekly' : '');
+  const callKind = () => (!LIVE.on || !LIVE.authed ? '' : browsing() ? 'join' : !LIVE.me ? '' : !myPhotos.length ? 'photo' : !LIVE.me.weekly && !LIVE.weeklyPair && !store.get('callSeen', {}).weekly ? 'weekly' : 'friend');
   let callTimer = 0;
   function inviteSoon(delay = 2500, tries = 60) {
     clearTimeout(callTimer);
@@ -1647,7 +1648,7 @@
       goal('call_' + kind);
       const [title, text, btn] = CALLS[kind];
       $('#dlgBody').innerHTML = `<div class="head"><h3>${title}</h3><button class="x" type="button" aria-label="Закрыть" data-close>×</button></div>
-        <p>${text}</p><div class="actions"><button class="btn" type="button" data-close>Не сейчас</button><button class="btn rose" type="button" data-act="call">${btn}</button></div>`;
+        <p>${text}</p><div class="actions"><button class="btn" type="button" data-close>Не сейчас</button><button class="btn rose" type="button" ${kind === 'friend' ? 'data-invite data-close' : 'data-act="call"'}>${btn}</button></div>`;
       showDialog(act => {
         if (act !== 'call') return;
         $('#dlg').close();
@@ -2964,6 +2965,7 @@
   const EN_EXACT = {"день": "day", "месяц": "month", "год": "year", "или": "or", "Поделиться": "Share", "Сохранить": "Save", "по": "under the", "и даю": "and give my", "Войти": "Sign in", "Другое": "Other", "Приложение": "App", "Пью": "Drink", "Вы": "You", "Партнёр": "Partner", "скрыта": "hidden"};
   const CYR = /[А-Яа-яЁё]/;
   // Тексты блока «Кто на сайте подходит вам» (03.12.2026) — отдельной строкой, чтобы не переписывать длинный словарь.
+  Object.assign(EN, {"Позовите подругу или друга": "Invite a friend", "Людей на сайте пока немного, и каждый новый человек расширяет выбор. Отправьте свою ссылку тому, кто тоже ищет пару. Когда он создаст анкету и добавит фото, вы оба получите 7 дней VIP.": "There are not many people here yet, and every newcomer means more choice. Send your link to someone who is also looking for a partner. When they create a profile and add a photo, you both get 7 days of VIP.", "Отправить ссылку": "Send the link"});
   Object.assign(EN, {"Осталось заполнить анкету": "Your profile is almost ready", "Вы вошли, но анкеты пока нет, поэтому другие люди вас не видят. Имя, дата рождения и город — это одна минута.": "You are signed in but have no profile yet, so other people can't see you. Name, birth date and city take one minute.", "Заполнить анкету": "Fill in the profile", "Осталось добавить фото": "One thing left: add a photo", "С фото можно участвовать в «Паре недели»: каждую среду мы находим участникам по одному человеку, самому совместимому по дате рождения. Это бесплатно.": "With a photo you can take part in “Match of the week”: every Wednesday we find one person for everyone taking part, the most compatible by birth date. It's free.", "Добавить фото": "Add a photo", "Выберем вам пару недели": "We'll pick your match of the week", "Каждую среду в 17:00 по Москве мы находим участникам по одному человеку, самому совместимому по дате рождения. Это бесплатно, выйти можно в любой момент.": "Every Wednesday at 17:00 Moscow time we find one person for everyone taking part, the most compatible by birth date. It's free, and you can leave at any time.", "Участвовать": "Take part", "Не сейчас": "Not now"});
   // «Пара недели» (23.12.2026)
   Object.assign(EN, {"Пара недели": "Match of the week", "Мы выбрали вас друг для друга на эту неделю. Напишите первым — это бесплатно.": "We picked you for each other this week. Write first — it's free.", "Открыть анкету": "Open profile", "Каждую среду в 17:00 по Москве мы выбираем вам одного человека, самого совместимого среди участников. Это бесплатно.": "Every Wednesday at 17:00 Moscow time we pick one person for you, the most compatible among those taking part. It's free.", "Участвовать": "Take part", "Вы участвуете. Подбор — в среду в 17:00 по Москве. Если подходящего человека не найдётся, попробуем через неделю.": "You're in. The match comes on Wednesday at 17:00 Moscow time. If nobody suitable turns up, we'll try again next week.", "Добавьте фото: без него подбор вас пропустит.": "Add a photo: without it you'll be skipped.", "Позвать друга": "Invite a friend", "Вы участвуете. Ждите пару в среду.": "You're in. Expect your match on Wednesday.", "Участвовать в «Паре недели» (подбор по средам)": "Take part in “Match of the week” (every Wednesday)"});
