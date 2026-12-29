@@ -114,7 +114,7 @@ export default function profileRoutes(route) {
   route('PUT', '/api/settings', ({ app, user, body }) => {
     const { db } = app;
     const sets = [], vals = [];
-    for (const [key, col] of [['hideAge', 'hide_age'], ['invisible', 'invisible'], ['notifyEmail', 'notify_email'], ['notifyPush', 'notify_push'], ['weekly', 'weekly'], ['hidden', 'hidden']]) {
+    for (const [key, col] of [['hideAge', 'hide_age'], ['invisible', 'invisible'], ['notifyEmail', 'notify_email'], ['notifyPush', 'notify_push'], ['weekly', 'weekly']]) {
       if (body[key] === undefined) continue;
       if (typeof body[key] !== 'boolean') invalid(key);
       if (body[key] && (key === 'hideAge' || key === 'invisible') && !isVip(user)) fail(403, 'vip_required');

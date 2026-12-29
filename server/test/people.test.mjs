@@ -339,30 +339,3 @@ test('скрытый возраст: дата рождения и возраст
   assert.equal(res.pairArcanum, null);
   assert.deepEqual(res.parts.filter(x => x.why).map(x => x.key), ['zod']);
 });
-
-test('«Скрыть анкету»: бесплатно, чужие не видят нигде, друзья и собеседники видят, можно вернуть', async tt => {
-  const srv = await startServer();
-  tt.after(() => srv.close());
-  const a = await srv.user('hidden@example.ru');
-  const stranger = await srv.user('hidden-stranger@example.ru');
-  const pal = await srv.user('hidden-pal@example.ru');
-  await a.post('/api/photos', { dataUrl: JPEG });
-  assert.equal((await pal.post('/api/messages', { to: a.id, text: 'Привет' })).status, 200);
-  await stranger.post('/api/like', { id: a.id });
-  const r = await a.put('/api/settings', { hidden: true });
-  assert.equal(r.status, 200);
-  assert.equal(r.body.user.hidden, true);
-  assert.equal(await person(stranger, a.id), undefined);
-  assert.equal(await person(srv.client(), a.id), undefined);
-  assert.equal((await srv.client().get('/api/people/compat?birth=1990-05-01')).body.pct[a.id], undefined);
-  assert.equal((await srv.client().get(`/api/people/${a.id}/compat?birth=1990-05-01`)).status, 404);
-  assert.equal((await stranger.get(`/api/people/${a.id}`)).status, 404);
-  assert.notEqual((await stranger.post('/api/messages', { to: a.id, text: 'Привет' })).status, 200);
-  assert.ok(!(await stranger.get('/api/state')).body.likes.includes(a.id));
-  assert.ok(await person(pal, a.id));
-  assert.ok((await pal.get('/api/state')).body.chats[a.id]);
-  assert.equal((await a.post('/api/messages', { to: pal.id, text: 'И вам привет' })).status, 200);
-  assert.equal((await a.put('/api/settings', { hidden: false })).body.user.hidden, false);
-  assert.ok(await person(stranger, a.id));
-  assert.ok(await person(srv.client(), a.id));
-});

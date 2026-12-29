@@ -579,7 +579,7 @@
     const u = store.get('user'), f = factsOf(u.birth);
     $('#me').innerHTML = `${avatar(u, true, myPhotos[0]?.src)}
       <div><h2 style="font-size:1.8rem">${esc(u.name)}, ${ageOf(u.birth)}</h2>
-        <div class="facts">${LIVE.on && LIVE.me?.hidden ? '<span class="chip">Анкета скрыта</span>' : ''}<span class="chip">${esc(u.city)}</span>${verifyState().status === 'approved' ? '<span class="chip verified-mark">✓ фото проверено</span>' : ''}<span class="chip">${f.z.glyph} ${f.z.name}</span><span class="chip">Число ${f.life}</span><span class="chip">${f.e.name}</span><span class="chip">Аркан ${f.arc}, ${ARCANA[f.arc][0]}</span></div>${detailsHtml(u)}</div>
+        <div class="facts"><span class="chip">${esc(u.city)}</span>${verifyState().status === 'approved' ? '<span class="chip verified-mark">✓ фото проверено</span>' : ''}<span class="chip">${f.z.glyph} ${f.z.name}</span><span class="chip">Число ${f.life}</span><span class="chip">${f.e.name}</span><span class="chip">Аркан ${f.arc}, ${ARCANA[f.arc][0]}</span></div>${detailsHtml(u)}</div>
       <button class="btn" id="editBtn" type="button">Изменить анкету</button>`;
     $('#editBtn').onclick = startEdit;
     $('#sideMe').innerHTML = `${avatar(u, false, myPhotos[0]?.src)}<span><b>${esc(u.name)}</b><span>${isVip() ? 'VIP, ' : ''}моя страница</span></span>`;
@@ -655,7 +655,6 @@
   });
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-boost]')) return;
-    if (LIVE.me?.hidden) return toast('Анкета скрыта, поднимать её нет смысла. Сначала покажите её в «Настройках».');
     const w2 = wallet();
     if (!w2.full && w2.coins < BOOST_COST) return openShop('try', `Для поднятия анкеты нужно ${BOOST_COST} монет, у вас ${w2.coins}. Можно поднять её и без монет — за ${rub(SHOP.boost_1d.price)}.`);
     if (LIVE.on) return LIVE.boost();
@@ -2626,7 +2625,6 @@
       <section><h3>Анкета</h3><p class="note">${esc(u.name)}, ${ageOf(u.birth)}, ${esc(u.city)}. Ищу: ${{ m: 'мужчину', f: 'девушку', a: 'не важно' }[u.seek]}.</p>
         <div class="row"><button class="btn" type="button" data-set="edit">Изменить анкету</button><button class="btn" type="button" data-set="preview">Посмотреть глазами других</button><button class="btn" type="button" data-view-go="me">Мои фото</button></div></section>
       <section><h3>Приватность</h3>
-        ${LIVE.on ? `<label class="opt"><input type="checkbox" data-sw="hidden" ${LIVE.me?.hidden ? 'checked' : ''}> Скрыть мою анкету</label><p class="note">Бесплатно. Вас не будет в поиске, на главной и в подборах. Анкету увидят только друзья и те, с кем у вас взаимная симпатия или переписка.</p>` : ''}
         <label class="opt"><input type="checkbox" data-sw="invisible" ${w.invisible ? 'checked' : ''} ${vip ? '' : 'disabled'}> Невидимка: смотреть анкеты, не попадая в гости</label>
         <label class="opt"><input type="checkbox" data-sw="hideAge" ${w.hideAge ? 'checked' : ''} ${vip ? '' : 'disabled'}> Скрыть возраст в анкете</label>
         ${vip ? '' : '<p class="note">Доступно с VIP-статусом. <button class="btn" type="button" data-shop="vip" style="padding:.3rem .8rem;font-size:.85rem">Подключить VIP</button></p>'}</section>
@@ -2674,10 +2672,6 @@
     if (t.dataset.sw === 'notifyEmail') return LIVE.settings({ notifyEmail: t.checked });
     if (t.dataset.sw === 'weekly') { if (t.checked) goal('weekly_on'); return LIVE.settings({ weekly: t.checked }); }
     if (t.dataset.sw === 'matchAlert') { if (t.checked) goal('alert_on'); return LIVE.settings({ matchAlert: t.checked }); }
-    if (t.dataset.sw === 'hidden') {
-      LIVE.settings({ hidden: t.checked }).then(() => { if (LIVE.me?.hidden !== t.checked) return renderSettings(); renderMe(); toast(t.checked ? 'Анкета скрыта.' : 'Анкета снова видна.'); });
-      return;
-    }
     if (t.dataset.sw) { const w = wallet(); w[t.dataset.sw] = t.checked; saveWallet(w); if (LIVE.on) LIVE.settings({ [t.dataset.sw]: t.checked });
       toast(t.dataset.sw === 'invisible' ? (t.checked ? 'Невидимка включена.' : 'Невидимка выключена.') : (t.checked ? 'Возраст скрыт в анкете.' : 'Возраст снова виден.')); }
   });
@@ -2977,8 +2971,8 @@
     "Закончить анкету": "Finish your profile", "Остался один шаг": "One step left", "Прокрутите и выберите дату": "Scroll to choose your date" });
   // Первый экран регистрации и две галочки (29.12.2026)
   Object.assign(EN, {"Давайте знакомиться. Кто вы?": "Let’s get acquainted. Who are you?", "Я мужчина": "I’m a man", "Я девушка": "I’m a woman", "Отметьте два пункта, чтобы продолжить": "Tick both boxes to continue", "Продолжая, вы подтверждаете, что вам есть 18 лет, и принимаете": "By continuing, you confirm that you are at least 18 and accept the", "Укажите, кто вы и кого ищете.": "Tell us who you are and who you’re looking for."});
-  // «Скрыть анкету» и скрытый возраст (29.12.2026)
-  Object.assign(EN, {"Скрыть мою анкету": "Hide my profile", "Бесплатно. Вас не будет в поиске, на главной и в подборах. Анкету увидят только друзья и те, с кем у вас взаимная симпатия или переписка.": "Free. You won’t appear in search, on the home page or in selections. Only friends, matches and people you’ve messaged with will see your profile.", "Анкета скрыта.": "Your profile is hidden.", "Анкета снова видна.": "Your profile is visible again.", "Анкета скрыта": "Profile hidden", "Анкета скрыта, поднимать её нет смысла. Сначала покажите её в «Настройках».": "Your profile is hidden, so there’s no point boosting it. Make it visible in Settings first.", "Человек скрыл возраст, поэтому подробности расчёта не показываем.": "This person has hidden their age, so we don’t show the details."});
+  // Скрытый возраст (29.12.2026)
+  Object.assign(EN, {"Человек скрыл возраст, поэтому подробности расчёта не показываем.": "This person has hidden their age, so we don’t show the details."});
   const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Граница слова нужна только там, где ключ начинается или заканчивается буквой: «Одна стихия (» должно совпасть перед «вода».
   const L = 'А-Яа-яЁё';

@@ -30,7 +30,7 @@ export function userOut(u) {
   return {
     id: u.id, email: u.email, name: u.name, birth: u.birth, g: u.g, seek: u.seek, city: u.city, about: u.about,
     lang: u.lang, verified: u.verify_status === 'approved', verifyStatus: u.verify_status,
-    hideAge: Boolean(u.hide_age) && vip, invisible: Boolean(u.invisible) && vip, hidden: Boolean(u.hidden),
+    hideAge: Boolean(u.hide_age) && vip, invisible: Boolean(u.invisible) && vip,
     notifyEmail: Boolean(u.notify_email), notifyPush: Boolean(u.notify_push), matchAlert: Boolean(u.match_alert), weekly: Boolean(u.weekly), writePolicy: writePolicy(u),
     consentAt: u.consent_at, consentPublicAt: u.consent_public_at ?? null, consentVersion: u.consent_version ?? null,
     createdAt: u.created_at, ...detailsOut(u),
@@ -66,29 +66,19 @@ export function addEvent(db, userId, kind, who = null, text = null) {
 export const blockedEither = (db, a, b) =>
   Boolean(db.get('SELECT 1 FROM blocks WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)', a, b, b, a));
 
-// «Скрыть анкету» (бесплатно, 29.12.2026): скрытую анкету видят только те, с кем человек уже связан —
-// переписка, дружба или взаимная симпатия. Остальным её нет нигде: в поиске, на главной, в подборах.
-const TIED = `(EXISTS (SELECT 1 FROM messages m WHERE (m.from_id = :me AND m.to_id = u.id) OR (m.from_id = u.id AND m.to_id = :me))
-    OR EXISTS (SELECT 1 FROM friends f WHERE f.status = 'ok' AND ((f.from_id = :me AND f.to_id = u.id) OR (f.from_id = u.id AND f.to_id = :me)))
-    OR EXISTS (SELECT 1 FROM likes l JOIN likes r ON r.from_id = l.to_id AND r.to_id = l.from_id WHERE l.from_id = :me AND l.to_id = u.id))`;
-export const SHOWN = `(u.hidden IS NOT 1 OR ${TIED})`;
-const shownTo = (db, meId, id) => Boolean(db.get(`SELECT 1 FROM users u WHERE u.id = :id AND ${SHOWN}`, { id, me: meId }));
-
 // Анкета другого человека, если её можно видеть, иначе null.
 export function visibleUser(db, me, id) {
   if (typeof id !== 'string' || id === me.id || id === SUPPORT) return null;
   const u = db.get('SELECT * FROM users WHERE id = ?', id);
   if (!u || !u.name || u.banned || blockedEither(db, me.id, id)) return null;
-  if (u.hidden && !shownTo(db, me.id, id)) return null;
   return u;
 }
 
-// Набор id, которые для меня скрыты (блокировки в обе стороны, баны, незаполненные и скрытые анкеты).
+// Набор id, которые для меня скрыты (блокировки в обе стороны, баны, незаполненные анкеты).
 export function hiddenIds(db, meId) {
   const rows = db.all(`SELECT to_id AS id FROM blocks WHERE from_id = :me
     UNION SELECT from_id FROM blocks WHERE to_id = :me
-    UNION SELECT id FROM users WHERE banned = 1 OR name IS NULL
-    UNION SELECT u.id FROM users u WHERE u.hidden = 1 AND u.id <> :me AND NOT ${TIED}`, { me: meId });
+    UNION SELECT id FROM users WHERE banned = 1 OR name IS NULL`, { me: meId });
   return new Set(rows.map(r => r.id));
 }
 

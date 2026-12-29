@@ -43,7 +43,7 @@ const key = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 export async function makePairs(db, now = Date.now()) {
   const people = db.all(`SELECT u.id, u.birth, u.g, u.seek, u.city,
       (SELECT p.face FROM photos p WHERE p.user_id = u.id AND p.status = 'approved' ORDER BY p.pos, p.id LIMIT 1) AS face FROM users u
-    WHERE u.weekly = 1 AND u.banned = 0 AND u.hidden IS NOT 1 AND u.name IS NOT NULL AND u.birth IS NOT NULL AND u.last_seen > ?
+    WHERE u.weekly = 1 AND u.banned = 0 AND u.name IS NOT NULL AND u.birth IS NOT NULL AND u.last_seen > ?
       AND EXISTS (SELECT 1 FROM photos p WHERE p.user_id = u.id AND p.status = 'approved')`, now - ACTIVE_DAYS * DAY)
     .map(u => ({ ...u, age: age(u.birth, now) })).filter(u => u.age >= 18);
   const no = new Set();
@@ -87,7 +87,7 @@ export async function runWeekly(app, now = Date.now()) {
   let made = 0;
   for (const p of pairs) {
     // Пока считали, человек мог удалить аккаунт или выйти из подбора.
-    const both = [p.a, p.b].map(id => db.get('SELECT * FROM users WHERE id = ? AND banned = 0 AND weekly = 1 AND hidden IS NOT 1', id));
+    const both = [p.a, p.b].map(id => db.get('SELECT * FROM users WHERE id = ? AND banned = 0 AND weekly = 1', id));
     if (both.some(u => !u)) continue;
     db.tx(() => {
       db.run('INSERT INTO weekly_pairs (week, a_id, b_id, pct, t) VALUES (?, ?, ?, ?, ?)', week, p.a, p.b, p.pct, now);
@@ -112,7 +112,7 @@ export function weeklyPair(db, id, now = Date.now()) {
   const r = db.get(`SELECT a_id, b_id, pct FROM weekly_pairs WHERE (a_id = ? OR b_id = ?) AND t > ? ORDER BY t DESC LIMIT 1`, id, id, now - 7 * DAY);
   if (!r) return null;
   const other = r.a_id === id ? r.b_id : r.a_id;
-  const ok = db.get(`SELECT 1 FROM users WHERE id = ? AND banned = 0 AND name IS NOT NULL AND hidden IS NOT 1
+  const ok = db.get(`SELECT 1 FROM users WHERE id = ? AND banned = 0 AND name IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM blocks WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?))`, other, id, other, other, id);
   return ok ? { id: other, pct: r.pct } : null;
 }

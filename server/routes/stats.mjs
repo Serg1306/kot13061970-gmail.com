@@ -10,7 +10,7 @@ export default function statsRoutes(route) {
     const city = String(url.searchParams.get('c') || '').trim().slice(0, 80);
     if (!city) fail(400, 'invalid', { field: 'c' });
     const week = app.db.get(
-      'SELECT COUNT(*) AS n FROM users WHERE city = ? AND name IS NOT NULL AND banned = 0 AND hidden IS NOT 1 AND consent_at > ?',
+      'SELECT COUNT(*) AS n FROM users WHERE city = ? AND name IS NOT NULL AND banned = 0 AND consent_at > ?',
       city, Date.now() - WEEK).n;
     return { city, week };
   }, { auth: 'none' });

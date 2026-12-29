@@ -24,7 +24,7 @@ export const alertOffUrl = (app, id) => `${app.config.publicUrl || ''}/api/match
 // Новые подходящие анкеты для человека: появились (анкета или первое фото) после since.
 export function newMatchesFor(db, me, since, now = Date.now()) {
   const cands = db.all(`SELECT u.* FROM users u
-    WHERE u.id <> ? AND u.name IS NOT NULL AND u.banned = 0 AND u.hidden IS NOT 1 AND u.birth IS NOT NULL
+    WHERE u.id <> ? AND u.name IS NOT NULL AND u.banned = 0 AND u.birth IS NOT NULL
       AND EXISTS (SELECT 1 FROM photos p WHERE p.user_id = u.id AND p.status = 'approved')
       AND (u.created_at > ? OR (SELECT MIN(p.created_at) FROM photos p WHERE p.user_id = u.id AND p.status = 'approved') > ?)
       AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.from_id = ? AND b.to_id = u.id) OR (b.from_id = u.id AND b.to_id = ?))`,
