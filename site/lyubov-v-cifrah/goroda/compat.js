@@ -147,8 +147,32 @@
     return fetch('/api/people', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : { people: [] }).then(d => {
       const n = {};
       (d.people || []).forEach(p => { if (p.city) n[p.city] = (n[p.city] || 0) + 1; });
+      try { livePeople(d.people || []); } catch { /* без живых анкет страница работает как раньше */ }
       return n;
     });
+  }
+  // Живые анкеты города (29.12.2026): люди ищут «знакомства + город без регистрации» — показываем настоящих людей сразу.
+  // Только 18+, с фото, где видно лицо, и с нормальным именем. Мало своих — добавляем соседние города, город подписан.
+  const goodName = n => { const t = String(n || '').trim(); return t.length >= 2 && /^[\p{L}][\p{L} '’.-]*$/u.test(t) && new Set(t.toLowerCase().replace(/[^\p{L}]/gu, '')).size > 1; };
+  function livePeople(people) {
+    const box = document.querySelector('[data-live-city]'), cta = document.querySelector('.hero .cta a[href*="city="]');
+    if (!box || !cta) return;
+    const city = box.dataset.liveCity, near = (box.dataset.near || '').split(',').filter(Boolean);
+    const ok = people.filter(p => p.age >= 18 && goodName(p.name) && p.media?.[0] && !p.media[0].noFace && (p.media[0].poster || p.media[0].src));
+    const own = ok.filter(p => p.city === city), list = [...own, ...ok.filter(p => p.city !== city && near.includes(p.city))].slice(0, 6);
+    if (list.length < 3) return;
+    const grid = box.querySelector('.live-people');
+    for (const p of list) {
+      const a = document.createElement('a'), i = document.createElement('img'), b = document.createElement('b'), s = document.createElement('small');
+      a.href = cta.href; a.dataset.goal = 'cta_click'; a.dataset.from = 'city-people';
+      i.src = new URL(p.media[0].poster || p.media[0].src, location.origin + '/').href; i.alt = ''; i.loading = 'lazy';
+      b.textContent = `${p.name}, ${p.age}`; s.textContent = p.city;
+      a.append(i, b, s); grid.append(a);
+    }
+    if (!own.length) box.querySelector('h2').textContent = 'Уже на сайте: люди из соседних городов';
+    // наверх, под кнопку: на телефоне людей видно раньше калькулятора
+    document.querySelector('.hero > div')?.append(box);
+    box.hidden = false;
   }
   function initCounts() {
     const cta = document.querySelector('.hero .cta a[href*="city="]');
@@ -163,7 +187,7 @@
           : k ? `${city}: пока ${k} ${plural(k)}. Сайт новый — станьте одним из первых, и новые люди из вашего города увидят вас сразу.`
             : `${city}: пока 0 анкет. Станьте первым — новые люди из вашего города увидят вас сразу.`;
         cta.parentElement.after(box);
-        if (k < 30) cta.textContent = 'Стать первым в городе';
+        if (!k) cta.textContent = 'Стать первым в городе';
       }
       links.forEach(a => {
         const k = n[a.textContent.trim()];

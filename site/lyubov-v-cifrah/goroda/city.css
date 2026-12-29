@@ -120,3 +120,14 @@ footer p { margin: .25rem 0; max-width: none; }
 .faq details { border: 1px solid var(--line); border-radius: 14px; margin-top: .6rem; }
 .faq summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; min-height: 44px; }
 .faq details p { margin: 0; padding: 0 1rem .9rem; color: var(--muted); }
+
+/* живые анкеты города (compat.js) */
+.live-people { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: 1rem; }
+.hero #lyudi { border-top: 0; padding: 1.8rem 0 0; }
+.hero #lyudi h2 { font-size: 1.4rem; margin-bottom: .4rem; }
+.live-people a { color: var(--ink); text-decoration: none; }
+.live-people img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; background: var(--line); }
+.live-people b, .live-people small { display: block; }
+.live-people b { margin-top: .45rem; }
+.live-people small { color: var(--muted); }
+@media (max-width: 640px) { .live-people { gap: .5rem; } .live-people b { font-size: .92rem; } }

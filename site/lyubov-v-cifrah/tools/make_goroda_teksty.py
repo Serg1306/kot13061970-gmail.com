@@ -6,8 +6,12 @@ import json, re, html, datetime, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 D = json.load(open(R / 'tools/goroda_teksty.json', encoding='utf-8'))
 DAY = datetime.date.today().isoformat()
-NEAR = {'moskva':'sankt-peterburg nizhniy-novgorod voronezh','sankt-peterburg':'moskva kaliningrad','novosibirsk':'omsk krasnoyarsk','ekaterinburg':'pervouralsk nizhniy-tagil chelyabinsk perm tyumen','pervouralsk':'ekaterinburg nizhniy-tagil chelyabinsk','nizhniy-tagil':'ekaterinburg pervouralsk perm','kazan':'nizhniy-novgorod samara ufa','nizhniy-novgorod':'moskva kazan','krasnodar':'sochi rostov-na-donu','samara':'kazan ufa volgograd','rostov-na-donu':'krasnodar volgograd voronezh','voronezh':'moskva rostov-na-donu','chelyabinsk':'ekaterinburg ufa tyumen','omsk':'novosibirsk tyumen','ufa':'chelyabinsk samara kazan','krasnoyarsk':'novosibirsk irkutsk','perm':'ekaterinburg kazan','volgograd':'rostov-na-donu samara','tyumen':'ekaterinburg omsk chelyabinsk','sochi':'krasnodar rostov-na-donu','kaliningrad':'sankt-peterburg moskva','vladivostok':'irkutsk krasnoyarsk','irkutsk':'krasnoyarsk vladivostok'}
+NEAR = {'moskva':'sankt-peterburg nizhniy-novgorod voronezh','sankt-peterburg':'moskva kaliningrad','novosibirsk':'omsk krasnoyarsk','ekaterinburg':'pervouralsk revda nizhniy-tagil kamensk-uralskiy asbest serov krasnoturinsk chelyabinsk perm tyumen','pervouralsk':'ekaterinburg revda nizhniy-tagil','nizhniy-tagil':'ekaterinburg pervouralsk serov','kamensk-uralskiy':'ekaterinburg asbest chelyabinsk','serov':'krasnoturinsk nizhniy-tagil ekaterinburg','asbest':'ekaterinburg kamensk-uralskiy nizhniy-tagil','revda':'pervouralsk ekaterinburg nizhniy-tagil','krasnoturinsk':'serov nizhniy-tagil ekaterinburg','kazan':'nizhniy-novgorod samara ufa','nizhniy-novgorod':'moskva kazan','krasnodar':'sochi rostov-na-donu','samara':'kazan ufa volgograd','rostov-na-donu':'krasnodar volgograd voronezh','voronezh':'moskva rostov-na-donu','chelyabinsk':'ekaterinburg ufa tyumen','omsk':'novosibirsk tyumen','ufa':'chelyabinsk samara kazan','krasnoyarsk':'novosibirsk irkutsk','perm':'ekaterinburg kazan','volgograd':'rostov-na-donu samara','tyumen':'ekaterinburg omsk chelyabinsk','sochi':'krasnodar rostov-na-donu','kaliningrad':'sankt-peterburg moskva','vladivostok':'irkutsk krasnoyarsk','irkutsk':'krasnoyarsk vladivostok'}
 assert set(NEAR) == set(D)
+# Свердловская область: если в городе мало анкет с фото, показываем людей из соседних (живые анкеты, compat.js).
+OBL = 'ekaterinburg pervouralsk nizhniy-tagil kamensk-uralskiy serov asbest revda krasnoturinsk'.split()
+OBL_NAMES = 'Екатеринбург,Первоуральск,Нижний Тагил,Каменск-Уральский,Полевской,Краснотурьинск,Качканар,Сухой Лог,Сухой лог,Реж,Алапаевск,Кировград,Ревда,Асбест,Серов'
+LIVE = {**{c: OBL_NAMES for c in OBL}, **{c: 'Челябинск,Пермь,Тюмень,Уфа,Екатеринбург' for c in 'chelyabinsk perm tyumen ufa'.split()}}
 e = lambda s: html.escape(s, quote=False)
 read = lambda c: (R / f'goroda/{c}.html').read_text(encoding='utf-8')
 H1 = {c: re.search(r'<h1>(.*?)</h1>', read(c)).group(1) for c in D}
@@ -21,7 +25,14 @@ for c, d in D.items():
     s = read(c); where = H1[c].replace('Знакомства ', '', 1)
     places = '\n'.join(f'        <li><b>{e(a)}</b> — {e(b)}.</li>' for a, b in d['places'])
     qs = d['q'] + [COST]
-    body = f'''  <section class="block" id="svidanie">
+    live = f'''  <section class="block" id="lyudi" data-live-city="{e(NAME[c])}" data-near="{LIVE.get(c, '')}" hidden>
+    <!--noindex--><h2>Уже на сайте</h2>
+    <p>Анкеты можно смотреть без регистрации. Она нужна, чтобы написать, и она бесплатная.</p>
+    <div class="live-people"></div><!--/noindex-->
+  </section>
+
+'''
+    body = live + f'''  <section class="block" id="svidanie">
     <h2>Куда сходить на первое свидание {where}</h2>
     <p>{e(d['meet'])}</p>
     <ul class="ideas places">
@@ -52,14 +63,16 @@ for c, d in D.items():
   </section>
 
 '''
-    s = sub(r'  <section class="block" id="(?:how|svidanie)">.*?(?=  <section class="block final">)', body, s, c + ' body')
+    s = sub(r'  <section class="block" id="(?:how|svidanie|lyudi)"[^>]*>.*?(?=  <section class="block final">)', body, s, c + ' body')
     chips = '\n'.join(f'    <li><a href="{n}.html">{NAME[n]}</a></li>' for n in NEAR[c].split())
     s = sub(r'<h2 id="other">.*?</ul>', f'<h2 id="other">Соседние города</h2>\n    <ul class="chips">\n{chips}\n    <li><a href="./">Все города</a></li>\n    </ul>', s, c + ' chips')
     faq = json.dumps([{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qs], ensure_ascii=False, indent=1)
     s = sub(r'"mainEntity": \[.*?\n   \]', '"mainEntity": ' + faq, s, c + ' faq') if '\n   ]' in s.split('"mainEntity"')[1] else sub(r'"mainEntity": \[.*?\n\]', '"mainEntity": ' + faq, s, c + ' faq2')
-    desc = f'Знакомства {where} по дате рождения: {", ".join(a for a, _ in d["places"][:3])} и другие места для первого свидания. Регистрация бесплатная, 18+.'
+    desc = f'Знакомства {where}: анкеты видны без регистрации, подбор пары по дате рождения. Куда сходить: {", ".join(a for a, _ in d["places"][:2])}. Бесплатно, 18+.'
     old = re.search(r'<meta name="description" content="(.*?)">', s).group(1)
     s = s.replace(old, desc)
+    title = f'Знакомства {where} без регистрации: анкеты с фото, бесплатно' if c in LIVE else f'Знакомства {where}: бесплатный сайт, подбор по дате рождения'
+    s = s.replace(re.search(r'<title>(.*?)</title>', s)[1], title)
     s = sub(r'"dateModified": "[^"]*"', f'"dateModified": "{DAY}"', s, 'date')
     for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S): json.loads(m)
     (R / f'goroda/{c}.html').write_text(s, encoding='utf-8', newline='')
