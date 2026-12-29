@@ -129,7 +129,7 @@ test('llms.txt и разметка: FAQPage на главной и в город
 });
 
 test('Метрика (после согласия на cookie) подключена на всех страницах сайта', async () => {
-  const pages = ['/', '/app.html', '/sovmestimost.html', '/oferta.html', '/privacy.html', '/terms.html', '/consent.html', '/recommendations.html',
+  const pages = ['/', '/app.html', '/sovmestimost.html', '/oferta.html', '/privacy.html', '/terms.html', '/consent.html', '/soglasie-pokaz.html', '/recommendations.html',
     '/goroda/moskva.html', '/sovmestimost-znakov/bliznecy-deva.html', '/sovmestimost-chisel/', '/para/24-03-1992-i-17-02-1988', '/net-takoy-stranicy'];
   for (const p of pages) {
     const html = await (await fetch(srv.base + p)).text();
