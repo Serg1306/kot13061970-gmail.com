@@ -360,7 +360,12 @@
     if (d.city) $('#fCity').value = d.city;
     // строкой показываем только данные самого человека: из VK ID, Яндекс ID или то, что он уже вписал
     regHint = ((h.name && valid(h.birth || '') && h.g) || d.known) && name && birth && ageOf(birth) >= 18 && g ? { name, birth, g } : null;
-    if (regHint) saveDraft();
+    if (regHint) {
+      saveDraft();
+      // Анкета уже была готова и согласия даны до входа: не теряем эту отметку, иначе sendDraft() не сохранит её сам
+      // (так было до v92 у всех, кому VK ID отдал имя, пол и дату: форма открывалась второй раз).
+      if (d.ready) store.set('regDraft', { ...store.get('regDraft'), ready: true, ok: Boolean(d.ok) });
+    }
   }
   function renderReg() {
     const pre = guestReg(), save = pre && preStage === 'save', on = regOn();

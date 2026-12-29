@@ -32,7 +32,9 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.filter(n => n.startsWith('lvc-') && !KEEP.includes(n)).map(n => caches.delete(n)));
-    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.enable(); } catch (e) {} }
+    // Предзагрузку страниц выключаем (до v92 была включена): запрос к /api/, который мы не перехватываем, браузер отправлял
+    // дважды, и вход через VK ID и Яндекс ID заканчивался ошибкой «Ссылка для входа устарела».
+    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.disable(); } catch (e) {} }
     await self.clients.claim();
   })());
 });
