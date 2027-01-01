@@ -1,4 +1,5 @@
 // Модерация: фото, проверка селфи, жалобы, поддержка, статистика. Доступ — только почтам из ADMIN_EMAILS.
+import { visitStats } from '../visits.mjs';
 import path from 'node:path';
 import { fail, serveFile } from '../http.mjs';
 import { textFor } from '../langs.mjs';
@@ -58,6 +59,8 @@ function stats(db) {
     sources: db.all(`SELECT COALESCE(src, 'без метки') AS src, COUNT(*) AS users, SUM(created_at >= :since) AS month,
         SUM(EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id AND o.status = 'paid')) AS payers
       FROM users u GROUP BY COALESCE(src, 'без метки') ORDER BY users DESC LIMIT 50`, { since: now - 30 * 864e5 }),
+    // Переходы по ссылкам с метками (server/visits.mjs).
+    visits: visitStats(db, now),
   };
 }
 

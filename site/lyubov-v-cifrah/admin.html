@@ -360,7 +360,13 @@ select { font: inherit; color: var(--ink); background: var(--card); border: 1px 
       const tiles = [['Анкет', s.users], ['Новых сегодня', s.today], ['Онлайн сейчас', s.online], ['Сообщений сегодня', s.messagesToday],
         ['Оплат всего', s.paid], ['Оплат сегодня', s.paidToday], ['Выручка, ₽', Number(s.revenue).toLocaleString('ru-RU')], ['Забанено', s.banned]];
       const src = s.sources || [];
+      const vis = (s.visits && s.visits.rows) || [], sum = k => vis.reduce((n, r) => n + (r[k] || 0), 0);
       return `<div class="stats">${tiles.map(([k, v]) => `<div class="card stat"><span class="muted">${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+        <div class="card sources"><h2>Переходы на сайт</h2>
+          <p class="muted">Сколько людей открыли сайт по каждой ссылке. Роботы, участники с открытым входом и повторные открытия за день не считаются.${s.visits && s.visits.started ? ` Счёт идёт с ${esc(s.visits.started.split('-').reverse().join('.'))}.` : ''}</p>
+          ${vis.length ? `<table><thead><tr><th>Откуда</th><th>Сегодня</th><th>7 дней</th><th>30 дней</th><th>Регистраций</th></tr></thead>
+          <tbody>${[{ src: 'Всего', today: sum('today'), week: sum('week'), month: sum('month'), users: sum('users') }, ...vis].map(r => `<tr><td>${esc(r.src)}</td><td>${esc(r.today)}</td><td>${esc(r.week)}</td><td>${esc(r.month)}</td><td>${esc(r.users)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Переходов пока нет.</p>'}
+        </div>
         <div class="card sources"><h2>Откуда приходят</h2>
           <p class="muted">Метки из ссылки рекламы: источник / тип / кампания, например <code>?utm_source=vk&amp;utm_medium=cpc&amp;utm_campaign=osen</code>.</p>
           ${src.length ? `<table><thead><tr><th>Метка</th><th>Регистраций</th><th>За 30 дней</th><th>Платили</th></tr></thead>

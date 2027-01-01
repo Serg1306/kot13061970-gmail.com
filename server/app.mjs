@@ -22,6 +22,7 @@ import { destroySelfie, loadSecret, purgeBannedEmails } from './pd.mjs';
 import { createPush } from './push.mjs';
 import { scanFaces } from './photos.mjs';
 import { createSms } from './sms.mjs';
+import { createVisits } from './visits.mjs';
 import { createVkBot } from './vkbot.mjs';
 import actionRoutes from './routes/actions.mjs';
 import adminRoutes from './routes/admin.mjs';
@@ -135,6 +136,8 @@ export function createApp(env = process.env, { log = console } = {}) {
     if (out && out[TEXT]) return sendText(res, out.status, out.body);
     sendJson(res, 200, out === undefined ? { ok: true } : out);
   }
+
+  const visits = createVisits(db);
 
   // Основной домен из PUBLIC_URL (без www), например lyubovvcifrah.ru.
   function canonicalHost() {
@@ -257,7 +260,11 @@ export function createApp(env = process.env, { log = console } = {}) {
     if (isVkApp(url.pathname)) allowVkFrame(res);
     try {
       if (url.pathname.startsWith('/api/')) await handleApi(req, res, url);
-      else handleStatic(req, res, url);
+      else {
+        // Счётчик переходов не должен мешать странице открыться.
+        try { visits.track(req, url, { member: TOKEN_RE.test(parseCookies(req.headers.cookie)[COOKIE] || '') }); } catch (e) { logger.warn(`счётчик переходов: ${e.message}`); }
+        handleStatic(req, res, url);
+      }
     } catch (e) {
       if (res.headersSent) { res.destroy(); return; }
       if (e instanceof HttpError) return sendJson(res, e.status, { error: e.code, ...e.extra });

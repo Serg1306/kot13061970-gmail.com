@@ -209,6 +209,13 @@ CREATE TABLE IF NOT EXISTS weekly_pairs (
 );
 CREATE INDEX IF NOT EXISTS weekly_pairs_b ON weekly_pairs(b_id, t);
 CREATE TABLE IF NOT EXISTS weekly_runs (week TEXT PRIMARY KEY, t INTEGER NOT NULL);
+-- Переходы на сайт по меткам ссылок: только число за день, без данных о людях (server/visits.mjs).
+CREATE TABLE IF NOT EXISTS link_hits (
+  day TEXT NOT NULL,
+  src TEXT NOT NULL,
+  hits INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, src)
+);
 -- Почты удалённых забаненных (только HMAC-хэш), чтобы они не могли зарегистрироваться снова. Хранятся 3 года.
 CREATE TABLE IF NOT EXISTS banned_emails (
   email_hash TEXT PRIMARY KEY,
