@@ -406,3 +406,7 @@ body:not(.in-app) #join .oauth-post b { background: #f3e8ed; color: #24121b; }
 @media (hover: hover) and (pointer: fine) { .reg-who button:hover { border-color: #d42a62; background: #fbdfe9; } }
 .reg-two { margin: 0; font-weight: 600; font-size: 16px; }
 .reg-terms { margin: 0; font-size: 14px; line-height: 1.45; }
+
+/* Главная: строка под калькулятором «Пары ещё нет?» — на страницу по одной дате (02.01.2027, разрешил владелец) */
+#landing .nv-calc .nv-kto { grid-column: 1 / -1; max-width: none; margin: 0; text-align: center; font: 400 16px/1.4 'Golos Text', sans-serif; color: var(--nv-soft); }
+.nv-kto a { display: inline-block; padding: 6px 0; font-weight: 600; color: #b01f4e; text-decoration: underline; text-underline-offset: 3px; }
