@@ -88,3 +88,9 @@ test('страница /cifry: только участнику из списка
   assert.equal((await u.get('/api/admin/queue')).status, 403);
   srv.app.config.statsViewers.delete(u.id);
 });
+
+test('регистрации до начала счёта в таблицу не попадают', () => {
+  const { db } = srv.app, now = Date.now();
+  db.run('UPDATE users SET created_at = ? WHERE email = ?', now - 3 * 864e5, 'tver@example.ru');
+  assert.equal(visitStats(db, now).rows.find(r => r.src === LABEL).users, 0);
+});

@@ -62,9 +62,12 @@ export function createVisits(db) {
 // Для «Статистики» в админке: переходы и регистрации по каждой метке за 30 дней.
 export function visitStats(db, now = Date.now()) {
   const today = mskDay(now), week = mskDay(now - 6 * DAY), month = mskDay(now - 29 * DAY);
-  const since = Date.parse(month + 'T00:00:00Z') - MSK;
+  const started = db.get('SELECT MIN(day) AS d FROM link_hits').d || null;
+  // Регистрации — за те же дни, что и переходы: до начала счёта их сравнивать не с чем.
+  const since = Date.parse((started && started > month ? started : month) + 'T00:00:00Z') - MSK;
   return {
-    started: db.get('SELECT MIN(day) AS d FROM link_hits').d || null,
+    started,
+    newUsers: db.get('SELECT COUNT(*) AS n FROM users WHERE created_at >= ?', since).n,
     rows: db.all(`SELECT src, SUM(CASE WHEN day = :today THEN hits ELSE 0 END) AS today, SUM(CASE WHEN day >= :week THEN hits ELSE 0 END) AS week, SUM(hits) AS month,
         (SELECT COUNT(*) FROM users u WHERE COALESCE(u.src, :direct) = l.src AND u.created_at >= :since) AS users
       FROM link_hits l WHERE day >= :month GROUP BY src ORDER BY month DESC, src LIMIT 100`, { today, week, month, since, direct: DIRECT }),

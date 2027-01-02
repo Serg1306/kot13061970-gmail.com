@@ -28,9 +28,9 @@ export function statsPage(db, now = Date.now()) {
 h1{font-size:1.7rem;line-height:1.2;margin:.5rem 0}p{color:#5d4a54}a{color:#b3204f}.wrap{overflow-x:auto;background:#fff;border:1px solid #ecdfe5;border-radius:16px;margin:1rem 0}
 table{border-collapse:collapse;width:100%}th,td{padding:.6rem .8rem;text-align:right;border-bottom:1px solid #f1e7ec}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}.sum td{font-weight:700;background:#fdf0f5}</style></head>
 <body><main><p><a href="/">← На сайт</a></p><h1>Сколько людей пришло на сайт</h1>
-<p>${v.started ? `Счёт идёт с ${esc(ruDay(v.started))}.` : 'Переходов пока нет.'} Роботы, участники с открытым входом и повторные открытия за день не считаются.</p>
+<p>${v.started ? `Счёт идёт с ${esc(ruDay(v.started))}.` : 'Переходов пока нет.'} Роботы, участники с открытым входом и повторные открытия за день не считаются. Регистрации — за те же дни.</p>
 <div class="wrap"><table><thead><tr><th>Откуда</th><th>Сегодня</th><th>7 дней</th><th>30 дней</th><th>Регистраций</th></tr></thead><tbody>
-${row('Всего', { today: sum('today'), week: sum('week'), month: sum('month'), users: sum('users') }, ' class="sum"')}
+${row('Всего', { today: sum('today'), week: sum('week'), month: sum('month'), users: v.newUsers }, ' class="sum"')}
 ${boards.length ? row('Из них со всех досок ВК', total(boards), ' class="sum"') : ''}
 ${v.rows.map(r => row(sourceName(r.src), r)).join('\n')}
 </tbody></table></div></main></body></html>`;
