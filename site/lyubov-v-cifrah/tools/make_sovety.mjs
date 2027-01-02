@@ -30,6 +30,7 @@ footer{margin-top:2.5rem;color:var(--muted);font-size:.85rem}footer a{color:inhe
 const CTA_BRIEF = from => `<p><a class="cta" href="/#join" data-goal="seo_cta seo_join" data-from="sovety-${from}-join">Создать анкету бесплатно</a><a class="cta ghost" href="/" data-goal="seo_cta" data-from="sovety-${from}">Узнать совместимость</a></p>`;
 const CTA = from => `<div class="card"><h2 style="margin-top:0">Проверьте совместимость — бесплатно</h2>
 <p>Две даты рождения — и сайт посчитает процент по четырём системам: числу судьбы, знаку и стихии, восточному году и аркану. Без регистрации, время и место рождения не нужны.</p>
+<p>Пары ещё нет? <a href="/kto-mne-podhodit.html">Узнайте, кто вам подходит</a>: хватит одной вашей даты.</p>
 <p>Сайт новый, анкет пока немного. Зарегистрируйтесь бесплатно и нажмите «Сообщить мне» — мы напишем на почту, как только появится человек, совместимый с вами от 85%.</p>
 <a class="cta" href="/" data-goal="seo_cta" data-from="sovety-${from}">Узнать совместимость</a><a class="cta ghost" href="/#join" data-goal="seo_cta seo_join" data-from="sovety-${from}-join">Создать анкету бесплатно</a></div>`;
 

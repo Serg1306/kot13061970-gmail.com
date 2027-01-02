@@ -142,3 +142,13 @@ test('Метрика (после согласия на cookie) подключе�
     assert.match(html, /cookie-metrika\.js|app\.js\?v=|mc\.yandex\.ru\/metrika\/tag\.js/, p);
   }
 });
+
+test('«Кто мне подходит»: страница по одной дате открывается, есть в карте сайта, ссылки без utm', async () => {
+  const r = await fetch(srv.base + '/kto-mne-podhodit.html');
+  assert.equal(r.status, 200);
+  const html = await r.text();
+  assert.match(html, /rel="canonical" href="https:\/\/lyubovvcifrah\.ru\/kto-mne-podhodit\.html"/);
+  assert.doesNotMatch(html, /href="\/[^"]*utm_/);
+  assert.equal((await fetch(srv.base + '/kto.js')).status, 200);
+  assert.match(await (await fetch(srv.base + '/sitemap.xml')).text(), /kto-mne-podhodit\.html/);
+});
