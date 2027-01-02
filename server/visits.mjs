@@ -7,7 +7,7 @@ import { clientIp } from './http.mjs';
 import { adSource } from './routes/auth.mjs';
 
 const BOT = /bot|crawl|spider|slurp|preview|scan|monitor|check|fetch|curl|wget|python|java\/|okhttp|go-http|axios|node|headless|lighthouse|vkshare|facebookexternalhit|whatsapp|telegram|yandex(?!browser|search)|ia_archiver/i;
-const SKIP = /^\/(api|uploads|admin|razbor|podarok|vk)(\/|\.|$)/;
+const SKIP = /^\/(api|uploads|admin|cifry|razbor|podarok|vk)(\/|\.|$)/;
 const DAY = 864e5, MSK = 3 * 3600e3, KEEP = 400, MAX_LABELS = 300;
 export const DIRECT = 'без метки';
 

@@ -23,6 +23,7 @@ import { createPush } from './push.mjs';
 import { scanFaces } from './photos.mjs';
 import { createSms } from './sms.mjs';
 import { createVisits } from './visits.mjs';
+import { statsPage } from './statsPage.mjs';
 import { createVkBot } from './vkbot.mjs';
 import actionRoutes from './routes/actions.mjs';
 import adminRoutes from './routes/admin.mjs';
@@ -225,6 +226,14 @@ export function createApp(env = process.env, { log = console } = {}) {
     if (p === '/calc' || p === '/calc/' || p === '/calc.html') {
       if (!serveFile(req, res, path.join(config.siteDir, 'calc.html'), 'no-cache')) notFound(req, res, p);
       return;
+    }
+    // Числа переходов — только участникам из STATS_VIEWERS; остальным «нет такой страницы».
+    if (p === '/cifry') {
+      const u = sessionUser(parseCookies(req.headers.cookie)[COOKIE]);
+      if (!u || u.banned || !config.statsViewers.has(u.id)) return notFound(req, res, p);
+      const html = Buffer.from(statsPage(db));
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': html.length, 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow' });
+      return res.end(req.method === 'HEAD' ? undefined : html);
     }
     // Страница модерации — только вошедшему администратору; остальным она не отдаётся (вход админа — /#admin-login).
     if (p === '/admin.html' || p === '/admin') {

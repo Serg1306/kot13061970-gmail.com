@@ -73,3 +73,18 @@ test('админка: переходы рядом с регистрациями,
   assert.deepEqual({ today: row.today, week: row.week, month: row.month, users: row.users }, { today: 2, week: 2, month: 2, users: 1 });
   assert.ok(visitStats(srv.app.db).started);
 });
+
+test('страница /cifry: только участнику из списка, остальным её нет', async () => {
+  const u = await srv.user('vladelets@example.ru'), other = await srv.user('chuzhoy@example.ru');
+  assert.equal((await u.get('/cifry')).status, 404);
+  srv.app.config.statsViewers.add(u.id);
+  const r = await u.get('/cifry');
+  assert.equal(r.status, 200);
+  assert.match(r.text, /ВК, доска tver/);
+  assert.ok(!/@example\.ru/.test(r.text));
+  assert.match(r.headers.get('cache-control'), /no-store/);
+  assert.equal((await other.get('/cifry')).status, 404);
+  assert.equal((await srv.client().get('/cifry')).status, 404);
+  assert.equal((await u.get('/api/admin/queue')).status, 403);
+  srv.app.config.statsViewers.delete(u.id);
+});

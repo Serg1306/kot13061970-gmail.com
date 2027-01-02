@@ -25,6 +25,8 @@ export function loadConfig(env = process.env) {
     publicUrl: String(env.PUBLIC_URL || '').replace(/\/+$/, ''),
     // Админы: почта или телефон (+79991234567), с которыми они входят.
     adminEmails: new Set(list(env.ADMIN_EMAILS).map(x => (x.includes('@') ? x : normPhone(x))).filter(Boolean)),
+    // Кому видна страница /cifry с числами переходов: id анкет через запятую. По умолчанию — владелец.
+    statsViewers: new Set(String(env.STATS_VIEWERS ?? '2c95fac9e65beee7').split(',').map(x => x.trim()).filter(Boolean)),
     smtp: env.SMTP_HOST ? {
       host: env.SMTP_HOST,
       port: smtpPort,
